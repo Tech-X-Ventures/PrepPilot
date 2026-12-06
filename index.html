@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f5f5f7" />
+<meta name="description" content="PrepPilot — AI study copilot for BTech students. Subjects, syllabus topics, customised timetable, practice questions, mock tests, flashcards, sources and more. A Tech-X-Ventures product." />
+<title>PrepPilot — AI Study Copilot</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f5f7;--surface:#ffffff;--surface-alt:#e8e8ed;--text:#1d1d1f;--dim:#6e6e73;--border:#d2d2d7;--accent:#0071e3;--accent-ink:#ffffff;--go:#1f7a38;--red:#d70015;--amber:#b25000;--radius:20px}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--surface:#1d1d1f;--surface-alt:#2d2d2f;--text:#f5f5f7;--dim:#a1a1a6;--border:#424245;--accent:#2997ff;--go:#30d158;--red:#ff6961;--amber:#ff9f0a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,ui-sans-system,system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem;font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.frosted{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
+.nav-inner{margin:0 auto;display:flex;min-height:48px;width:100%;max-width:1024px;align-items:center;justify-content:space-between;gap:16px;padding:6px 20px}
+.brand{font-size:15px;font-weight:600;letter-spacing:-.01em;background:none;border:0;cursor:pointer;padding:0}
+.nav-links{display:flex;align-items:center;gap:26px}
+.nav-links button{background:none;border:0;cursor:pointer;font-size:12px;color:var(--dim);padding:4px 0;min-height:0}
+.nav-links button:hover{color:var(--text)}
+.nav-links button.active{font-weight:600;color:var(--text)}
+.nav-right{font-size:12px;font-weight:500;color:var(--accent);background:none;border:0;cursor:pointer;min-height:0;padding:4px 0}
+.nav-right.plain{color:var(--dim);cursor:default}
+.mobile-nav{display:none;margin:0 auto;width:100%;max-width:1024px;grid-template-columns:repeat(4,1fr);padding:0 12px 8px;gap:2px}
+.mobile-nav button{background:none;border:0;cursor:pointer;border-radius:999px;padding:6px 2px;font-size:12px;color:var(--dim);min-height:0}
+.mobile-nav button.active{font-weight:600;color:var(--text)}
+@media(max-width:640px){.nav-links{display:none}.mobile-nav{display:grid}}
+.wrap{margin:0 auto;width:100%;max-width:980px;padding:0 20px}
+@media(min-width:640px){.wrap{padding:0 24px}}
+.privacy{margin-top:20px;display:flex;gap:10px;border-radius:18px;background:var(--surface);padding:12px 16px;border:1px solid color-mix(in srgb,var(--border) 45%,transparent);font-size:13px;color:var(--dim);line-height:1.55}
+.privacy b{color:var(--text);font-weight:600}
+.card{background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 45%,transparent);border-radius:20px}
+.glass{background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 45%,transparent);border-radius:20px}
+.hover-lift,.hover-lift-sm{transition:background-color .25s ease,border-color .25s ease}
+.hover-lift:hover,.hover-lift-sm:hover{border-color:color-mix(in srgb,var(--border) 80%,transparent)}
+.btn-glow{transition:background-color .2s ease,opacity .2s ease,filter .2s ease}
+.btn-glow:hover{filter:brightness(1.07)}
+.btn-glow:active{filter:brightness(.97)}
+#build-plan{scroll-margin-top:104px}
+#add-subject{scroll-margin-top:104px}
+.hero{padding:32px 8px 16px;text-align:center}
+@media(min-width:640px){.hero{padding-top:56px}}
+.hero .eyebrow{font-size:14px;font-weight:500;color:var(--dim);margin:0}
+.hero h1{margin:16px auto 0;max-width:672px;font-size:40px;font-weight:700;line-height:1.08;letter-spacing:-.02em}
+@media(min-width:640px){.hero h1{font-size:56px}}
+.hero .lede{margin:16px auto 0;max-width:576px;font-size:18px;line-height:1.6;color:var(--dim)}
+.steps{margin:28px auto 0;max-width:448px;text-align:left;display:grid;gap:10px}
+.step{display:flex;align-items:center;gap:12px;border-radius:16px;background:var(--surface);padding:12px 16px;border:1px solid color-mix(in srgb,var(--border) 45%,transparent);font-size:14px;font-weight:500}
+.step .n{display:flex;height:28px;width:28px;flex:none;align-items:center;justify-content:center;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700}
+.countdown{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cd-cell{background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 45%,transparent);border-radius:16px;padding:10px 14px;min-width:74px}
+.cd-cell .v{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.cd-cell .l{font-size:11px;color:var(--dim);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;cursor:pointer;border-radius:999px;padding:9px 22px;min-height:44px;font-size:14px;font-weight:500;text-decoration:none;background:var(--surface-alt);color:var(--text);transition:background-color .2s ease,filter .2s ease}
+.btn:hover{filter:brightness(1.05)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.go{background:var(--go);color:#fff}
+.btn.danger{background:var(--red);color:#fff}
+.btn.ghost{background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.btn.small{padding:6px 14px;min-height:38px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;border-radius:999px;padding:7px 14px;min-height:36px;font-size:13px;font-weight:500;background:var(--surface-alt);color:var(--text);transition:background-color .2s ease}
+.chip.active{background:var(--accent);color:#fff}
+.chip.go.active{background:var(--go)}
+.icon-btn{border:0;background:transparent;cursor:pointer;border-radius:8px;width:36px;height:36px;min-height:36px;font-size:15px;color:var(--dim);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.icon-btn:hover{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red)}
+.icon-btn.ok:hover{background:color-mix(in srgb,var(--go) 12%,transparent);color:var(--go)}
+</style>
+</head>
+<body>
+<style>
+h2.sec{font-size:20px;font-weight:600;letter-spacing:-.015em;margin:0}
+h3.sub{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}
+.dim{color:var(--dim)}
+.small{font-size:13px}
+.mt4{margin-top:16px}.mt6{margin-top:24px}.mt8{margin-top:32px}
+.grid2{display:grid;gap:16px}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 16px}
+.stat-num{font-size:28px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.stat-label{margin-top:6px;font-size:13px;color:var(--dim)}
+.bar{height:6px;width:100%;overflow:hidden;border-radius:999px;background:var(--border)}
+.bar>div{height:100%;border-radius:999px;background:var(--accent);transition:width .4s ease}
+.bar>div.green{background:var(--go)}
+label.field{display:block;font-size:13px;font-weight:500;color:var(--dim);margin-bottom:14px}
+label.field>span{display:block;margin-bottom:6px}
+input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="email"],input[type="url"],select,textarea{width:100%;padding:10px 14px;border-radius:14px;border:1px solid transparent;background:var(--bg);font-size:15px;outline:none;color:var(--text)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical;line-height:1.55}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.form-row{grid-template-columns:1fr}}
+.err{display:none;background:color-mix(in srgb,var(--red) 9%,var(--surface));color:var(--red);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:500;margin-bottom:14px}
+.err.show{display:block}
+.okmsg{display:none;background:color-mix(in srgb,var(--go) 10%,var(--surface));color:var(--go);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:500;margin-bottom:14px}
+.okmsg.show{display:block}
+.task{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--bg);margin-bottom:8px}
+.task .t-main{flex:1;min-width:0}
+.task .t-title{font-weight:600;font-size:15px}
+.task .t-title.done{text-decoration:line-through;color:var(--dim)}
+.task .t-meta{font-size:12.5px;color:var(--dim)}
+.toggle-btn{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:transparent;cursor:pointer;font-size:15px;color:transparent;display:flex;align-items:center;justify-content:center;min-height:36px}
+.toggle-btn:hover{border-color:var(--go)}
+.toggle-btn.on{background:var(--go);border-color:var(--go);color:#fff}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.badge.red{background:color-mix(in srgb,var(--red) 10%,var(--surface));color:var(--red)}
+.badge.amber{background:color-mix(in srgb,var(--amber) 12%,var(--surface));color:var(--amber)}
+.badge.green{background:color-mix(in srgb,var(--go) 12%,var(--surface));color:var(--go)}
+.badge.blue{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
+.badge.grey{background:var(--surface-alt);color:var(--dim)}
+.empty{border:1.5px dashed var(--border);border-radius:20px;padding:28px 22px;text-align:center;color:var(--dim);background:var(--surface)}
+.empty strong{color:var(--text);display:block;font-size:16px;margin-bottom:4px}
+.empty p{margin:0 auto 12px;max-width:460px;font-size:14px}
+.topic-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);margin-bottom:7px;font-size:14.5px}
+.topic-row .tt{flex:1;min-width:0}
+.topic-row .tt.done{text-decoration:line-through;color:var(--dim)}
+.status-btn{border:0;cursor:pointer;border-radius:999px;padding:5px 12px;min-height:30px;font-size:12px;font-weight:600;flex:none}
+.status-todo{background:var(--surface-alt);color:var(--dim)}
+.status-learning{background:color-mix(in srgb,var(--amber) 14%,var(--surface));color:var(--amber)}
+.status-done{background:color-mix(in srgb,var(--go) 14%,var(--surface));color:var(--go)}
+.qcard{padding:16px 18px;border-radius:14px;background:var(--bg);margin-bottom:10px}
+.qcard .q-text{font-weight:600;font-size:15.5px;line-height:1.45}
+.qcard .q-meta{font-size:12.5px;color:var(--dim);margin-top:3px}
+.qcard .q-ans{display:none;margin-top:10px;font-size:14px;color:var(--text);border-top:1px solid var(--border);padding-top:10px;line-height:1.6;white-space:pre-wrap}
+.qcard .q-ans.show{display:block}
+.q-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.file-label{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;padding:9px 20px;cursor:pointer;background:var(--surface-alt);font-size:14px;font-weight:500;min-height:44px}
+input[type="file"]{display:none}
+.flash-stage{border-radius:18px;background:var(--bg);padding:34px 22px;text-align:center;cursor:pointer;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid color-mix(in srgb,var(--border) 45%,transparent)}
+.flash-stage .f-front{font-size:19px;font-weight:600;line-height:1.4}
+.flash-stage .f-back{font-size:15.5px;line-height:1.6;color:var(--text);white-space:pre-wrap}
+.pomo-clock{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:0;cursor:pointer;border-radius:999px;padding:7px 14px;min-height:36px;font-size:13px;font-weight:500;background:var(--bg);color:var(--dim)}
+.seg button.active{background:var(--accent);color:#fff;font-weight:600}
+.strat-grid{display:grid;gap:8px}
+@media(min-width:640px){.strat-grid{grid-template-columns:1fr 1fr}}
+.strat{border:1px solid color-mix(in srgb,var(--border) 60%,transparent);background:var(--bg);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;min-height:0}
+.strat.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.strat .s-label{font-weight:600;font-size:14.5px}
+.strat .s-desc{font-size:12.5px;color:var(--dim);margin-top:2px}
+.day-head{font-weight:700;font-size:14px;color:var(--dim);margin:18px 0 8px}
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.modal{background:var(--surface);border-radius:24px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+.modal .m-sub{color:var(--dim);font-size:15px;margin:0 0 20px;line-height:1.55}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:200;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.chat-msg{border-radius:16px;padding:12px 14px;margin-bottom:10px;font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+.chat-user{background:color-mix(in srgb,var(--accent) 10%,var(--surface));margin-left:36px}
+.chat-bot{background:var(--bg);margin-right:36px}
+.week-bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:14px}
+.week-bars .wb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.week-bars .wb .col{width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:var(--accent);min-height:3px}
+.week-bars .wb .d{font-size:11px;color:var(--dim)}
+.checkline{display:flex;align-items:center;gap:9px;font-size:14.5px;padding:6px 0;cursor:pointer}
+.checkline input{width:18px;height:18px;accent-color:var(--accent)}
+footer{margin:0 auto;max-width:980px;padding:48px 20px;text-align:center;color:var(--dim);font-size:12px;line-height:1.6}
+.view{display:none}.view.active{display:block}
+ details.src-body{margin-top:8px}
+details.src-body summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent)}
+details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:var(--text);background:var(--bg);border-radius:12px;padding:12px;max-height:260px;overflow:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<header class="frosted">
+  <div class="nav-inner">
+    <button class="brand" type="button" data-action="goto" data-view="today">PrepPilot</button>
+    <nav class="nav-links" aria-label="PrepPilot sections" id="navLinks"></nav>
+    <button class="nav-right" type="button" id="navNextExam" data-action="goto" data-view="today"></button>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile sections" id="mobileNav"></nav>
+</header>
+<div class="wrap">
+  <div class="privacy"><span aria-hidden="true">🔒</span><p style="margin:0"><b>Your private study space.</b> Everything here — your subjects, exam dates, topics and progress — belongs only to you. In this standalone edition it is saved only in this browser (localStorage) on this device. Nobody else can see it, and it never mixes with anyone else's workspace.</p></div>
+  <main id="appMain"></main>
+  <div id="globalCards"></div>
+</div>
+<footer>
+  <p style="margin:0">PrepPilot — AI study copilot for BTech students. A Tech-X-Ventures product.</p>
+  <p style="margin:6px 0 0">Your subjects, your exam dates, your plan — private to your workspace.</p>
+</footer>
+<div class="overlay" id="confirmOverlay">
+  <div class="modal" role="alertdialog" aria-modal="true" style="max-width:400px">
+    <h2 id="confirmTitle" style="font-size:21px">Are you sure?</h2>
+    <p class="m-sub" id="confirmText"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn danger" id="confirmYesBtn" type="button" style="flex:1">Delete</button>
+      <button class="btn" id="confirmNoBtn" type="button" style="flex:1">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ PrepPilot Standalone — all data in this browser (localStorage) ============ */
+var LS_KEY="preppilot-standalone-v2";
+var TABS=[{id:"today",label:"Dashboard"},{id:"subjects",label:"Subjects"},{id:"practice",label:"Practice"},{id:"revise",label:"Revise"},{id:"sources",label:"Sources"},{id:"tests",label:"Tests"},{id:"log",label:"Progress"}];
+var STRATEGIES=[{id:"balanced",label:"Balanced",desc:"Sab subjects barabar, exam date ke order mein"},{id:"exam_first",label:"Exam first",desc:"Sabse paas wala exam pehle, baaki baad mein"},{id:"weak_first",label:"Weak topics first",desc:"Jahan galti zyada hui, wo topics pehle"},{id:"rotation",label:"Rotation",desc:"Har din har subject thoda-thoda, round-robin"}];
+var COLORS=["#0071e3","#248a3d","#bf4800","#8944ab","#d70015","#008299","#c41e6b","#5a5ac8"];
+function emptyState(){return{subjects:[],topics:[],tasks:[],questions:[],sessions:[],unitTests:[],formulas:[],flashcards:[],mockAttempts:[],sources:[],promoSubscribers:[],dailyQuizAttempts:[],pyqs:[],settings:{dailyMinutes:120,ttStartTime:"09:00",ttFocus:45,ttBreak:10,ttStrategy:"balanced"}}}
+var state=emptyState();
+try{var raw=localStorage.getItem(LS_KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"){var base=emptyState();Object.keys(base).forEach(function(k){if(parsed[k]!=null)base[k]=parsed[k]});base.settings=Object.assign(emptyState().settings,parsed.settings||{});state=base}}}catch(e){}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("Storage full hai — backup export karke kuch data hata do.")}}
+var uidN=Date.now()%100000;
+function uid(){return "id"+(++uidN)+"_"+Date.now().toString(36)}
+function todayStr(off){var d=new Date();d.setDate(d.getDate()+(off||0));return toStr(d)}
+function toStr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parseD(s){return new Date(s+"T00:00:00")}
+function addDaysStr(s,n){var d=parseD(s);d.setDate(d.getDate()+n);return toStr(d)}
+function daysBetween(a,b){return Math.round((parseD(b)-parseD(a))/86400000)}
+function fmtDate(s){if(!s)return"No date set";var d=parseD(s);if(isNaN(d))return s;return d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+function fmtShort(s){var d=parseD(s);if(isNaN(d))return s;return d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function subjById(id){for(var i=0;i<state.subjects.length;i++)if(state.subjects[i].id===id)return state.subjects[i];return null}
+function topicById(id){for(var i=0;i<state.topics.length;i++)if(state.topics[i].id===id)return state.topics[i];return null}
+function subjTopics(sid){return state.topics.filter(function(t){return t.subjectId===sid})}
+function subjColor(s){return s&&s.color?s.color:"#0071e3"}
+function timeToMin(v){var p=(v||"09:00").split(":");return(parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0)}
+function minToTime(t){t=((t%1440)+1440)%1440;var h=Math.floor(t/60),m=t%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
+function fmtClock(v){if(!v)return"";var p=v.split(":"),h=parseInt(p[0],10)||0,m=p[1]||"00";var per=h>=12?"PM":"AM";var h12=h%12===0?12:h%12;return h12+":"+m+" "+per}
+function weakScore(topicId){var w=0;state.questions.forEach(function(q){if(q.topicId===topicId)w+=q.wrongCount*2});state.flashcards.forEach(function(c){if(c.topicId===topicId)w+=c.misses});return w}
+var toastTimer=null;
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2800)}
+function showErr(id,msg){var el=document.getElementById(id);if(!el)return;el.textContent=msg;el.classList.add("show")}
+function showOk(id,msg){var el=document.getElementById(id);if(!el)return;el.textContent=msg;el.classList.add("show")}
+var confirmCb=null;
+function askConfirm(title,text,yesLabel,cb){document.getElementById("confirmTitle").textContent=title;document.getElementById("confirmText").textContent=text;document.getElementById("confirmYesBtn").textContent=yesLabel||"Delete";confirmCb=cb;document.getElementById("confirmOverlay").classList.add("show")}
+document.getElementById("confirmYesBtn").addEventListener("click",function(){document.getElementById("confirmOverlay").classList.remove("show");if(confirmCb){var cb=confirmCb;confirmCb=null;cb()}});
+document.getElementById("confirmNoBtn").addEventListener("click",function(){document.getElementById("confirmOverlay").classList.remove("show");confirmCb=null});
+function barHTML(pct,green){return '<div class="bar"><div class="'+(green?"green":"")+'" style="width:'+Math.max(0,Math.min(100,Math.round(pct)))+'%"></div></div>'}
+function emptyHTML(title,text,btnHTML){return '<div class="empty"><strong>'+esc(title)+'</strong><p>'+esc(text)+'</p>'+(btnHTML||"")+"</div>"}
+</script>
+<script>
+"use strict";
+/* ============ File reading in the browser (PDF / .docx / .txt / .md) ============ */
+var NOTES_ACCEPT=".pdf,.docx,.txt,.md,.markdown";
+var libPromises={};
+function loadLib(key,url){if(!libPromises[key]){libPromises[key]=new Promise(function(res,rej){var s=document.createElement("script");s.src=url;s.onload=function(){res()};s.onerror=function(){rej(new Error("Library load nahi hui — internet connection check karke dobara try karo."))};document.head.appendChild(s)})}return libPromises[key]}
+async function extractFileText(file){
+  if(file.size>10*1024*1024)throw new Error("That file is too big — pick one under 10 MB.");
+  var name=file.name.toLowerCase();
+  var text="";
+  if(/\.(txt|md|markdown)$/.test(name)){text=await file.text()}
+  else if(/\.docx$/.test(name)){
+    await loadLib("mammoth","https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js");
+    var buf=await file.arrayBuffer();
+    var r=await window.mammoth.extractRawText({arrayBuffer:buf});
+    text=r.value||"";
+  } else if(/\.pdf$/.test(name)){
+    await loadLib("pdfjs","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    var pdfjs=window.pdfjsLib;
+    pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var data=await file.arrayBuffer();
+    var pdf=await pdfjs.getDocument({data:data}).promise;
+    var pages=[];
+    for(var p=1;p<=pdf.numPages;p++){
+      var page=await pdf.getPage(p);
+      var tc=await page.getTextContent();
+      var lines={},order=[];
+      tc.items.forEach(function(it){var y=Math.round(it.transform[5]);if(!(y in lines)){lines[y]=[];order.push(y)}lines[y].push(it.str)});
+      order.sort(function(a,b){return b-a});
+      pages.push(order.map(function(y){return lines[y].join(" ")}).join("\n"));
+    }
+    text=pages.join("\n\n");
+    if(!text.trim())throw new Error("Is PDF se koi text nahi mila — ye scanned/image PDF lagti hai. Text wala PDF upload karo, ya notes paste kar do.");
+  } else {throw new Error("That file type isn't supported — upload a PDF, a Word .docx, a .txt or a .md file.")}
+  var truncated=false;
+  if(text.length>20000){text=text.slice(0,20000);truncated=true}
+  return{text:text,truncated:truncated};
+}
+function handleNotesFile(input,textareaId,noteId){
+  var file=input.files&&input.files[0];input.value="";
+  if(!file)return;
+  var note=document.getElementById(noteId);
+  if(note)note.textContent="“"+file.name+"” padh rahe hain…";
+  extractFileText(file).then(function(r){
+    var ta=document.getElementById(textareaId);
+    if(ta){ta.value=r.text;ta.dispatchEvent(new Event("input"))}
+    if(note)note.textContent="“"+file.name+"” se text aa gaya"+(r.truncated?" — file lambi thi, pehle 20,000 characters hi liye gaye hain.":"")+" Neeche review karke aage badho.";
+  }).catch(function(e){if(note)note.textContent="";toast(e.message||"File padh nahi paye.")});
+}
+/* ============ Local extraction: topics / formulas from text ============ */
+function cleanLine(s){return s.replace(/^[\s•\-*▪◦]+/,"").replace(/^\d+[\).\:\-]\s*/,"").replace(/\s+/g," ").trim()}
+function extractTopicsLocal(text){
+  var lines=text.split(/\n+/).map(function(l){return l.trim()}).filter(Boolean);
+  var topics=[],unit="",seen={};
+  function push(title,u){title=cleanLine(title);if(title.length<3||title.length>180)return;var k=title.toLowerCase();if(seen[k])return;seen[k]=1;topics.push({unit:u||"",title:title})}
+  lines.forEach(function(line){
+    var um=line.match(/^(unit|chapter|module|section|part)\s*[\d\-–.:)]*\s*(.*)$/i);
+    if(um&&line.length<90){unit=line.replace(/:$/,"");return}
+    if(/^(syllabus|course|subject|contents?|index)\b/i.test(line)&&line.length<60)return;
+    if(line.length>180)return;
+    var parts=line.split(/;|,(?![^()]*\))/);
+    if(parts.length>1&&line.length<220){parts.forEach(function(p){push(p,unit)});return}
+    push(line,unit);
+  });
+  return topics.slice(0,200);
+}
+function extractFormulasLocal(text){
+  var out=[],seen={};
+  text.split(/\n+/).forEach(function(raw){
+    var line=raw.trim();
+    if(!line)return;
+    var hasEq=line.indexOf("=")>=0;
+    var hasMath=/[∑√πθλΔΩ±×÷≤≥→]|(\^|_)\{|sin|cos|tan|log|integral|derivative/i.test(line);
+    if(!hasEq&&!hasMath)return;
+    if(line.length>220)return;
+    var title="",formula=line,note="";
+    var m=line.match(/^([^:=]{3,60})[:\-]\s*(.+)$/);
+    if(m&&m[2].indexOf("=")>=0){title=m[1].trim();formula=m[2].trim()}
+    if(!title){var before=formula.split("=")[0].trim();title=before.length<=50?before:"Formula"}
+    var k=formula.toLowerCase();if(seen[k])return;seen[k]=1;
+    out.push({title:title,formula:formula,note:note});
+  });
+  return out.slice(0,100);
+}
+var Q_TEMPLATES=[
+ {kind:"Explain",marks:5,q:function(t){return"Explain "+t+" with a suitable example."},a:function(t){return"Definition: Start with a precise one-line definition of "+t+".\nKey points: List the main features / steps in order.\nExample: Give one worked example and show the result.\nUse: Close with where "+t+" is used in practice."}},
+ {kind:"Short note",marks:5,q:function(t){return"Write a short note on "+t+". Include syntax, steps or a diagram wherever applicable."},a:function(t){return"Definition → main features → syntax/steps → one example → one common mistake to avoid when writing about "+t+"."}},
+ {kind:"Program",marks:8,q:function(t){return"Write a program / worked solution that demonstrates "+t+", and show its output."},a:function(t){return"Write clean code for "+t+", then dry-run it line by line in a small table and state the final output. Step marks milte hain dry run ke liye."}},
+ {kind:"Output",marks:3,q:function(t){return"Predict the output of a code snippet based on "+t+" and justify each step."},a:function(t){return"Track values step by step in a table. Most marks are in the justification, not just the final answer."}},
+ {kind:"Compare",marks:5,q:function(t,o){return o?"Differentiate between "+t+" and "+o+" with examples.":"Compare "+t+" with an alternative approach, with examples."},a:function(t){return"Use a table: basis of comparison down the side, the two items across the top, and an example in the last row."}},
+ {kind:"Why / How",marks:3,q:function(t){return"Why is "+t+" important? Explain with a real-world use case."},a:function(t){return"Reason first, then the mechanism, then one concrete real-world example of "+t+"."}},
+ {kind:"Define",marks:2,q:function(t){return"Define "+t+" and give two examples."},a:function(t){return"A precise one-or-two-line definition earns the first mark; two correct, distinct examples earn the second."}},
+ {kind:"Application",marks:5,q:function(t){return"Solve a problem using "+t+": state the approach, work through the steps, and verify the result."},a:function(t){return"Approach in words first, then the steps, then a quick check that the result makes sense."}}
+];
+function makeQuestionsForTopic(topic,otherTitle,count,offset){
+  var out=[];
+  for(var i=0;i<count;i++){var tpl=Q_TEMPLATES[(offset+i)%Q_TEMPLATES.length];out.push({question:tpl.q(topic.title,otherTitle),answer:tpl.a(topic.title),kind:tpl.kind,marks:tpl.marks,topicId:topic.id})}
+  return out;
+}
+function splitSentences(text){return text.replace(/\s+/g," ").split(/(?<=[.!?])\s+/).map(function(s){return s.trim()}).filter(function(s){return s.length>25})}
+function buildStudyGuide(sourceList){
+  var allText=sourceList.map(function(s){return s.content}).join("\n");
+  var sentences=splitSentences(allText);
+  var summary=sentences.slice(0,4).join(" ");
+  var points=[],seen={};
+  allText.split(/\n+/).forEach(function(l){var t=cleanLine(l);if(t.length>=20&&t.length<=220){var k=t.toLowerCase();if(!seen[k]){seen[k]=1;points.push(t)}}});
+  if(points.length<4)sentences.forEach(function(s){if(s.length<=220&&points.indexOf(s)<0)points.push(s)});
+  points=points.slice(0,10);
+  var faqs=[];
+  points.slice(0,5).forEach(function(p,idx){
+    var core=p.replace(/[.:]+$/,"");
+    faqs.push({q:"Q"+(idx+1)+". "+(core.length>90?core.slice(0,90)+"…":core)+" — samjhao?",a:p});
+  });
+  return{summary:summary||"Selected sources mein summary banane layak text kam hai — thode lambe notes select karo.",points:points,faqs:faqs};
+}
+function askNotesLocal(question,sourceList){
+  var words=question.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(function(w){return w.length>2});
+  var scored=[];
+  sourceList.forEach(function(src){
+    splitSentences(src.content).forEach(function(sent){
+      var low=sent.toLowerCase(),score=0;
+      words.forEach(function(w){if(low.indexOf(w)>=0)score++});
+      if(score>0)scored.push({sent:sent,score:score,src:src.title});
+    });
+  });
+  scored.sort(function(a,b){return b.score-a.score});
+  var top=scored.slice(0,4);
+  var need=Math.max(1,Math.ceil(words.length*0.25));
+  if(!top.length||top[0].score<need)return{answer:"Ye tumhare selected sources mein nahi mila. Sources mein jo hai usi se jawab milta hai — topic ke notes add karke dobara poochho.",inSources:false};
+  return{answer:top.map(function(t){return t.sent}).join(" "),inSources:true};
+}
+</script>
+<script>
+"use strict";
+/* ============ Plan builders (rule-based) ============ */
+function unfinishedTopics(){return state.topics.filter(function(t){return t.status!=="done"})}
+function buildPlan(dailyMinutes){
+  var unfinished=unfinishedTopics();
+  if(!unfinished.length)throw new Error("Add syllabus topics first — there are no unfinished topics to plan yet. Paste a syllabus in Subjects, then build your plan.");
+  var start=todayStr();
+  var plannable={};
+  state.subjects.forEach(function(s){if(addDaysStr(s.examDate,-1)>=start&&unfinished.some(function(t){return t.subjectId===s.id}))plannable[s.id]=1});
+  state.tasks=state.tasks.filter(function(t){return!(t.date>=start&&!t.done&&plannable[t.subjectId])});
+  var doneRev={};state.tasks.forEach(function(t){if(t.kind==="revise"&&t.done)doneRev[t.subjectId+"|"+t.date]=1});
+  var drafts=[];
+  state.subjects.slice().sort(function(a,b){return a.examDate<b.examDate?-1:1}).forEach(function(s){
+    var lastDay=addDaysStr(s.examDate,-1);if(lastDay<start)return;
+    var days=[];for(var d=start;d<=lastDay;d=addDaysStr(d,1))days.push(d);
+    if(!days.length)return;
+    var pending=unfinished.filter(function(t){return t.subjectId===s.id});
+    if(!pending.length)return;
+    pending.forEach(function(topic,i){var idx=Math.min(days.length-1,Math.floor(i*days.length/Math.max(1,pending.length)));drafts.push({date:days[idx],subjectId:s.id,topicId:topic.id,title:topic.title,kind:"learn"})});
+    if(!doneRev[s.id+"|"+lastDay])drafts.push({date:lastDay,subjectId:s.id,topicId:null,title:"Full revision — "+s.name,kind:"revise"});
+  });
+  if(!drafts.length)throw new Error("Add syllabus topics first — there are no unfinished topics to plan yet. Paste a syllabus in Subjects, then build your plan.");
+  var distinctDays={};drafts.forEach(function(d){distinctDays[d.date]=1});
+  var totalBudget=Object.keys(distinctDays).length*dailyMinutes;
+  var base=Math.floor(totalBudget/drafts.length),rem=totalBudget-base*drafts.length;
+  drafts.forEach(function(d){var extra=rem>0?1:0;rem-=extra;state.tasks.push({id:uid(),date:d.date,subjectId:d.subjectId,topicId:d.topicId,title:d.title,kind:d.kind,minutes:Math.max(1,base+extra),startTime:"",endTime:"",done:false})});
+  state.tasks.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.startTime||"")<(b.startTime||"")?-1:1});
+  return drafts.length;
+}
+function buildCustomTimetable(opts){
+  var unfinished=unfinishedTopics();
+  if(!unfinished.length)throw new Error("Add syllabus topics first — there are no unfinished topics to plan yet. Paste a syllabus in Subjects, then build your timetable.");
+  state.settings.dailyMinutes=opts.dailyMinutes;state.settings.ttStartTime=opts.startTime;state.settings.ttFocus=opts.focusMinutes;state.settings.ttBreak=opts.breakMinutes;state.settings.ttStrategy=opts.strategy;
+  var start=todayStr();
+  var plannableIds=state.subjects.filter(function(s){return addDaysStr(s.examDate,-1)>=start&&unfinished.some(function(t){return t.subjectId===s.id})}).map(function(s){return s.id});
+  if(!plannableIds.length)throw new Error("No upcoming exams with unfinished topics — add topics or check your exam dates.");
+  var doneRev={};state.tasks.forEach(function(t){if(t.kind==="revise"&&t.done)doneRev[t.subjectId+"|"+t.date]=1});
+  state.tasks=state.tasks.filter(function(t){return!(t.date>=start&&!t.done&&plannableIds.indexOf(t.subjectId)>=0)});
+  var enriched=unfinished.filter(function(t){return plannableIds.indexOf(t.subjectId)>=0}).map(function(t){var s=subjById(t.subjectId);return{topic:t,examDate:s.examDate,lastDay:addDaysStr(s.examDate,-1),weak:weakScore(t.id)}});
+  var queue=[];
+  if(opts.strategy==="weak_first")queue=enriched.slice().sort(function(a,b){return b.weak-a.weak||(a.examDate<b.examDate?-1:1)||0});
+  else if(opts.strategy==="exam_first")queue=enriched.slice().sort(function(a,b){return(a.examDate<b.examDate?-1:a.examDate>b.examDate?1:b.weak-a.weak)});
+  else if(opts.strategy==="rotation"){
+    var bySubj={};enriched.forEach(function(e){(bySubj[e.topic.subjectId]=bySubj[e.topic.subjectId]||[]).push(e)});
+    var order=Object.keys(bySubj).sort(function(a,b){var sa=subjById(a),sb=subjById(b);return sa.examDate<sb.examDate?-1:1});
+    var progressed=true;while(progressed){progressed=false;order.forEach(function(sid){var nxt=bySubj[sid].shift();if(nxt){queue.push(nxt);progressed=true}})}
+  } else queue=enriched.slice().sort(function(a,b){return(a.examDate<b.examDate?-1:a.examDate>b.examDate?1:0)});
+  var blocksPerDay=Math.max(1,Math.floor(opts.dailyMinutes/opts.focusMinutes));
+  var maxLastDay=enriched.reduce(function(m,e){return e.lastDay>m?e.lastDay:m},start);
+  var revSlots={};
+  plannableIds.forEach(function(sid){var s=subjById(sid);var rd=addDaysStr(s.examDate,-1);if(!doneRev[sid+"|"+rd])revSlots[rd]=(revSlots[rd]||0)+1});
+  var draftsByDate={};
+  function addDraft(d){(draftsByDate[d.date]=draftsByDate[d.date]||[]).push(d)}
+  var remaining=queue.slice();
+  for(var date=start;date<=maxLastDay&&remaining.length;date=addDaysStr(date,1)){
+    var capacity=Math.max(0,blocksPerDay-(revSlots[date]||0));
+    var todays=[],next=[],picked={},deferred=[];
+    remaining.forEach(function(e){
+      if(todays.length>=capacity){next.push(e);return}
+      if((opts.strategy==="rotation"||opts.strategy==="balanced")&&picked[e.topic.subjectId]&&remaining.some(function(r){return r!==e&&!picked[r.topic.subjectId]&&todays.indexOf(r)<0})){deferred.push(e);return}
+      todays.push(e);picked[e.topic.subjectId]=1;
+    });
+    deferred.forEach(function(e){if(todays.length<capacity)todays.push(e);else next.push(e)});
+    remaining=next.filter(function(e){return todays.indexOf(e)<0});
+    deferred.forEach(function(e){if(todays.indexOf(e)<0&&remaining.indexOf(e)<0)remaining.push(e)});
+    todays.forEach(function(e){addDraft({date:date,subjectId:e.topic.subjectId,topicId:e.topic.id,title:e.topic.title,kind:"learn"})});
+  }
+  remaining.forEach(function(e){addDraft({date:e.lastDay,subjectId:e.topic.subjectId,topicId:e.topic.id,title:e.topic.title,kind:"learn"})});
+  plannableIds.forEach(function(sid){var s=subjById(sid);var rd=addDaysStr(s.examDate,-1);if(!doneRev[sid+"|"+rd])addDraft({date:rd,subjectId:sid,topicId:null,title:"Full revision — "+s.name,kind:"revise"})});
+  var all=[],dates=Object.keys(draftsByDate).sort();
+  dates.forEach(function(d){
+    var day=draftsByDate[d];day.sort(function(a,b){return a.kind===b.kind?0:a.kind==="revise"?1:-1});
+    var overflow=day.length>blocksPerDay+(revSlots[d]||0);
+    var cursor=timeToMin(opts.startTime);
+    day.forEach(function(draft,idx){
+      var mins;
+      if(overflow){mins=Math.max(15,Math.floor(opts.dailyMinutes/day.length));if(idx===day.length-1)mins=Math.max(15,opts.dailyMinutes-mins*(day.length-1))}
+      else mins=Math.min(opts.focusMinutes,opts.dailyMinutes);
+      draft.minutes=mins;draft.startTime=minToTime(cursor);draft.endTime=minToTime(cursor+mins);cursor+=mins+opts.breakMinutes;all.push(draft);
+    });
+  });
+  if(!all.length)throw new Error("Add syllabus topics first — there are no unfinished topics to plan yet.");
+  all.forEach(function(d){state.tasks.push({id:uid(),date:d.date,subjectId:d.subjectId,topicId:d.topicId,title:d.title,kind:d.kind,minutes:d.minutes,startTime:d.startTime,endTime:d.endTime,done:false})});
+  state.tasks.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.startTime||"")<(b.startTime||"")?-1:1});
+  return{taskCount:all.length,daysCount:dates.length};
+}
+function toggleTaskDone(id,done){
+  var t=null;state.tasks.forEach(function(x){if(x.id===id)t=x});if(!t)return;
+  t.done=done;
+  if(t.topicId&&t.kind==="learn"){var topic=topicById(t.topicId);if(topic)topic.status=done?"done":"learning"}
+  save();
+}
+function streakCount(){
+  var active={};state.tasks.forEach(function(t){if(t.done)active[t.date]=1});state.sessions.forEach(function(s){active[s.date]=1});
+  var streak=0,cursor=new Date();if(!active[toStr(cursor)])cursor.setDate(cursor.getDate()-1);
+  while(active[toStr(cursor)]){streak++;cursor.setDate(cursor.getDate()-1)}return streak;
+}
+</script>
+<script>
+"use strict";
+/* ============ UI state (not saved) ============ */
+var ui={view:"today",expandedSubject:null,practiceSubject:null,practiceFilter:"all",reviseSubject:null,flashIdx:0,flashFlipped:false,flashTopic:"all",srcSelected:{},chat:[],guide:null,guideSelKey:"",quiz:null,pomo:{mode:"focus",running:false,left:25*60,focusMin:25,breakMin:5,subjectId:""},mock:null,pyqSubject:null,notesDraft:null,formulaDraft:null,syllabusDraft:null};
+function nextExam(){var t=todayStr();var fut=state.subjects.filter(function(s){return s.examDate>=t});fut.sort(function(a,b){return a.examDate<b.examDate?-1:1});return fut[0]||null}
+function renderNav(){
+  var links=TABS.map(function(t){return '<button type="button" class="'+(ui.view===t.id?"active":"")+'" data-action="goto" data-view="'+t.id+'">'+t.label+"</button>"}).join("");
+  document.getElementById("navLinks").innerHTML=links;
+  document.getElementById("mobileNav").innerHTML=links;
+  var ne=nextExam(),btn=document.getElementById("navNextExam");
+  if(ne){btn.textContent=daysBetween(todayStr(),ne.examDate)+" days to "+ne.code;btn.className="nav-right"}
+  else{btn.textContent="Private workspace";btn.className="nav-right plain"}
+}
+function switchView(name){ui.view=name;renderAll();window.scrollTo({top:0,behavior:"smooth"})}
+function renderAll(){
+  renderNav();
+  var main=document.getElementById("appMain");
+  if(ui.view==="today")main.innerHTML=viewDashboard();
+  else if(ui.view==="subjects")main.innerHTML=viewSubjects();
+  else if(ui.view==="practice")main.innerHTML=viewPractice();
+  else if(ui.view==="revise")main.innerHTML=viewRevise();
+  else if(ui.view==="sources")main.innerHTML=viewSources();
+  else if(ui.view==="tests")main.innerHTML=viewTests();
+  else if(ui.view==="log")main.innerHTML=viewProgress();
+  document.getElementById("globalCards").innerHTML=globalCardsHTML();
+  afterRender();
+}
+function afterRender(){
+  if(ui.view==="today"){startCountdownTick()}
+  if(ui.view==="revise"){/* flashcard state kept in ui */}
+}
+/* ---- countdown tick ---- */
+var cdTimer=null;
+function startCountdownTick(){
+  if(cdTimer)clearInterval(cdTimer);
+  function tick(){
+    var el=document.getElementById("cdCells");if(!el){clearInterval(cdTimer);cdTimer=null;return}
+    var ne=nextExam();if(!ne)return;
+    var target=parseD(ne.examDate);if(ne.examTime){var tm=ne.examTime.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);if(tm){var h=parseInt(tm[1],10)%12;if(/PM/i.test(tm[3]||""))h+=12;target.setHours(h,parseInt(tm[2],10),0,0)}}
+    var diff=Math.max(0,target-new Date());
+    var d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+    el.innerHTML=cdCell(d,"days")+cdCell(h,"hrs")+cdCell(m,"min")+cdCell(s,"sec");
+  }
+  tick();cdTimer=setInterval(tick,1000);
+}
+function cdCell(v,l){return '<div class="cd-cell"><div class="v">'+v+'</div><div class="l">'+l+"</div></div>"}
+function taskHTML(t,showDate){
+  var s=subjById(t.subjectId);
+  var overdue=!t.done&&t.date<todayStr(),isToday=t.date===todayStr();
+  var badge=overdue?' <span class="badge red">Overdue</span>':isToday?' <span class="badge blue">Today</span>':"";
+  var time=t.startTime?fmtClock(t.startTime)+(t.endTime?" – "+fmtClock(t.endTime):"")+" · ":"";
+  return '<div class="task"><button class="toggle-btn'+(t.done?" on":"")+'" type="button" data-action="toggle-task" data-id="'+t.id+'" aria-label="Mark task done">✓</button>'
+   +'<div class="t-main"><div class="t-title'+(t.done?" done":"")+'">'+esc(t.title)+badge+'</div>'
+   +'<div class="t-meta">'+(s?esc(s.code)+" · ":"")+time+(showDate?esc(fmtDate(t.date))+" · ":"")+t.minutes+' min'+(t.kind==="revise"?" · Full revision":"")+'</div></div>'
+   +'<button class="icon-btn" type="button" data-action="delete-task" data-id="'+t.id+'" aria-label="Delete task">✕</button></div>';
+}
+</script>
+<script>
+"use strict";
+/* ============ DASHBOARD ============ */
+function viewDashboard(){
+  var today=todayStr(),ne=nextExam(),h="";
+  /* HERO */
+  h+='<section class="hero">';
+  if(ne){
+    var dleft=daysBetween(today,ne.examDate);
+    h+='<p class="eyebrow">'+esc(fmtDate(today))+" · "+esc(ne.code)+(ne.examTime?" · "+esc(ne.examTime):"")+'</p>'
+      +'<h1>'+dleft+" "+(dleft===1?"day":"days")+" to your "+esc(ne.code)+" exam.</h1>"
+      +'<p class="lede">'+esc(ne.name)+" — "+esc(fmtDate(ne.examDate))+". A plan for every day between now and then.</p>"
+      +'<div style="margin-top:20px"><div class="countdown" id="cdCells"></div></div>'
+      +'<div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add syllabus topics →</button><a class="btn" href="#build-plan">Build my plan</a></div>';
+  } else if(state.subjects.length===0){
+    h+='<p class="eyebrow">'+esc(fmtDate(today))+" · Your workspace starts empty</p>"
+      +"<h1>Your exams. Your dates. Your plan.</h1>"
+      +'<p class="lede">This private workspace starts empty on purpose — everyone has different exams and different unit tests. Add your own subjects with their exam dates and times, add your syllabus (upload the file or paste it), and PrepPilot builds your daily plan from that.</p>'
+      +'<div class="steps">'
+      +'<div class="step"><span class="n">1</span><span>Add your subjects with their exam dates &amp; times</span></div>'
+      +'<div class="step"><span class="n">2</span><span>Paste each syllabus — topics are extracted for you</span></div>'
+      +'<div class="step"><span class="n">3</span><span>Build your daily plan and practise with questions</span></div></div>'
+      +'<div style="margin-top:28px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add my first subject →</button></div>';
+  } else {
+    h+="<h1>All your exams are behind you — nice work.</h1>";
+  }
+  h+="</section>";
+  /* OVERVIEW + EXAM SCHEDULE */
+  var todaysTasks=state.tasks.filter(function(t){return t.date===today});
+  var doneToday=todaysTasks.filter(function(t){return t.done});
+  var plannedMinutes=todaysTasks.reduce(function(s,t){return s+t.minutes},0);
+  var doneTopics=state.topics.filter(function(t){return t.status==="done"}).length;
+  var mastered=state.questions.filter(function(q){return q.mastered}).length;
+  h+='<section class="grid2" style="margin-top:40px"><div class="card" style="padding:24px 28px"><h2 class="sec" style="font-size:15px">Your overview</h2><div class="stat-grid" style="margin-top:20px">'
+    +statCell(doneToday.length+"/"+todaysTasks.length,"Tasks done today")+statCell(plannedMinutes,"Minutes planned today")+statCell(doneTopics+"/"+state.topics.length,"Topics done")+statCell(mastered,"Questions mastered")
+    +'</div></div><div class="card" style="padding:24px 28px"><h2 class="sec" style="font-size:15px">Exam schedule</h2><div style="margin-top:14px">';
+  if(!state.subjects.length)h+='<p class="dim small" style="margin:0">No subjects yet — add one in Subjects and its exam will show here.</p>';
+  state.subjects.slice().sort(function(a,b){return a.examDate<b.examDate?-1:1}).forEach(function(s){
+    var left=daysBetween(today,s.examDate);
+    var badge=left<0?' <span class="badge grey">Done</span>':left===0?' <span class="badge red">Today</span>':left<=7?' <span class="badge amber">'+left+" days left</span>":' <span class="badge blue">'+left+" days left</span>";
+    h+='<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 40%,transparent)"><span style="font-weight:600;font-size:14.5px">'+esc(s.code)+'</span><span class="small dim">'+esc(fmtShort(s.examDate))+(s.examTime?" · "+esc(s.examTime):"")+badge+"</span></div>";
+  });
+  h+="</div></div></section>";
+  /* TODAY'S TIMETABLE */
+  h+='<section class="card mt6" style="overflow:hidden"><div style="padding:24px 28px 8px"><h2 class="sec">Today’s timetable</h2><p class="dim small" style="margin:4px 0 0">'+esc(fmtDate(today))+" · "+todaysTasks.length+" block"+(todaysTasks.length===1?"":"s")+" · "+plannedMinutes+' min planned</p></div><div style="padding:8px 20px 20px">';
+  if(todaysTasks.length)h+=todaysTasks.map(function(t){return taskHTML(t,false)}).join("");
+  else h+='<p class="dim" style="font-size:14.5px;padding:8px">Nothing scheduled yet. Paste your syllabus in Subjects, PrepPilot will extract the topics, then build your plan below.</p>';
+  h+="</div></section>";
+  /* OVERDUE */
+  var overdue=state.tasks.filter(function(t){return!t.done&&t.date<today});
+  if(overdue.length){
+    h+='<section class="card mt4" style="padding:24px 28px"><h2 class="sec">Overdue — catch up</h2><p class="dim small" style="margin:4px 0 14px">'+overdue.length+" block"+(overdue.length===1?"":"s")+" from past days are still unticked.</p>"+overdue.slice(0,10).map(function(t){return taskHTML(t,true)}).join("")+"</section>";
+  }
+  h+=pomodoroHTML()+dailyQuizHTML()+syllabusTrackerHTML()+examCountdownPyqHTML()+timetableBuilderHTML()+comingDaysHTML();
+  return h;
+}
+function statCell(v,l){return '<div><p class="stat-num" style="margin:0">'+esc(v)+'</p><p class="stat-label">'+esc(l)+"</p></div>"}
+function comingDaysHTML(){
+  var today=todayStr();
+  var future=state.tasks.filter(function(t){return t.date>today});
+  var h='<section style="margin-top:48px"><h2 class="sec">Coming days — full timetable</h2>';
+  if(!future.length){h+='<div class="mt4">'+emptyHTML("No upcoming blocks","Build your plan or custom timetable above and the coming days will fill in here.")+"</div></section>";return h}
+  var byDate={};future.forEach(function(t){(byDate[t.date]=byDate[t.date]||[]).push(t)});
+  Object.keys(byDate).sort().slice(0,14).forEach(function(d){
+    h+='<div class="day-head">'+esc(fmtDate(d))+"</div>"+byDate[d].map(function(t){return taskHTML(t,false)}).join("");
+  });
+  return h+"</section>";
+}
+</script>
+<script>
+"use strict";
+/* ============ POMODORO ============ */
+function fmtClockSec(sec){sec=Math.max(0,Math.round(sec));return String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function pomodoroHTML(){
+  var p=ui.pomo;
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Pomodoro focus timer"><div style="display:flex;align-items:center;gap:8px"><h2 class="sec">🍅 Pomodoro timer</h2>'
+    +(p.running?'<span class="badge green" style="margin-left:auto">'+(p.mode==="focus"?"Focusing":"Break")+" · chal raha hai</span>":'<span class="badge grey" style="margin-left:auto">Ready</span>')
+    +'</div><p class="dim small" style="margin:6px 0 0">Focus block khatam hote hi session tumhare study log mein auto-save ho jayega.</p>'
+    +'<div class="pomo-clock" id="pomoClock" style="margin:18px 0 4px">'+fmtClockSec(p.left)+'</div>'
+    +'<p class="dim small" style="text-align:center;margin:0 0 16px" id="pomoModeLabel">'+(p.mode==="focus"?"Focus time — sirf padhai":"Break — thoda rest lo")+"</p>"
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">'
+    +(p.running?'<button class="btn" type="button" data-action="pomo-pause">Pause</button>':'<button class="btn primary" type="button" data-action="pomo-start">▶ Start '+(p.mode==="focus"?"focus":"break")+"</button>")
+    +'<button class="btn" type="button" data-action="pomo-reset">Reset</button>'
+    +'<button class="btn ghost" type="button" data-action="pomo-skip">Skip → '+(p.mode==="focus"?"break":"focus")+"</button></div>"
+    +'<div class="form-row" style="margin-top:20px"><label class="field"><span>Focus length</span><span class="seg" role="group" aria-label="Pomodoro focus length">'
+    +[15,25,45,60].map(function(n){return '<button type="button" class="'+(p.focusMin===n?"active":"")+'" data-action="pomo-focus" data-n="'+n+'">'+n+" min</button>"}).join("")
+    +'</span></label><label class="field"><span>Break length</span><span class="seg" role="group" aria-label="Pomodoro break length">'
+    +[5,10,15].map(function(n){return '<button type="button" class="'+(p.breakMin===n?"active":"")+'" data-action="pomo-break" data-n="'+n+'">'+n+" min</button>"}).join("")
+    +'</span></label></div>'
+    +'<label class="field" style="margin-bottom:0"><span>Subject (auto-log ke liye)</span><select id="pomoSubject"><option value="">General study</option>'
+    +state.subjects.map(function(s){return '<option value="'+s.id+'"'+(p.subjectId===s.id?" selected":"")+">"+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")
+    +"</select></label></section>";
+  return h;
+}
+var pomoTimer=null;
+function pomoTick(){
+  var p=ui.pomo;
+  if(!p.running){clearInterval(pomoTimer);pomoTimer=null;return}
+  p.left--;
+  var el=document.getElementById("pomoClock");if(el)el.textContent=fmtClockSec(p.left);
+  if(p.left<=0){
+    clearInterval(pomoTimer);pomoTimer=null;p.running=false;
+    if(p.mode==="focus"){
+      var mins=p.focusMin;
+      state.sessions.unshift({id:uid(),date:todayStr(),subjectId:p.subjectId||null,minutes:mins,note:"Pomodoro focus session"});
+      save();p.mode="break";p.left=p.breakMin*60;
+      toast("Focus complete — "+mins+" min study log mein save ho gaya. Break time!");
+    }else{p.mode="focus";p.left=p.focusMin*60;toast("Break khatam — next focus block ke liye ready?")}
+    if(ui.view==="today")renderAll();
+  }
+}
+function pomoStart(){var p=ui.pomo;var sel=document.getElementById("pomoSubject");if(sel)p.subjectId=sel.value;p.running=true;if(pomoTimer)clearInterval(pomoTimer);pomoTimer=setInterval(pomoTick,1000);renderAll()}
+function pomoPause(){ui.pomo.running=false;if(pomoTimer){clearInterval(pomoTimer);pomoTimer=null}renderAll()}
+/* ============ DAILY QUIZ ============ */
+function dailyQuizPick(){
+  var today=todayStr();
+  var pool=state.questions.slice();
+  pool.sort(function(a,b){return weakScore(b.topicId)-weakScore(a.topicId)||(a.id<b.id?-1:1)});
+  var seed=0;for(var i=0;i<today.length;i++)seed+=today.charCodeAt(i);
+  var rotated=pool.length?pool.slice(seed%pool.length).concat(pool.slice(0,seed%pool.length)):pool;
+  return rotated.slice(0,5);
+}
+function quizStreak(){
+  var days={};state.dailyQuizAttempts.forEach(function(a){days[a.date]=1});
+  var cursor=days[todayStr()]?todayStr():addDaysStr(todayStr(),-1),n=0;
+  while(days[cursor]){n++;cursor=addDaysStr(cursor,-1)}return n;
+}
+function dailyQuizHTML(){
+  var today=todayStr(),attempt=state.dailyQuizAttempts.filter(function(a){return a.date===today})[0];
+  var qs=dailyQuizPick(),streak=quizStreak(),q=ui.quiz;
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Daily quiz"><div style="display:flex;align-items:center;gap:8px"><h2 class="sec">✦ Daily quiz</h2>'
+    +(streak>0?'<span class="badge amber" style="margin-left:auto">🔥 '+streak+" day"+(streak===1?"":"s")+"</span>":"")
+    +'</div><p class="dim small" style="margin:6px 0 0">Roz ek chhota quiz — tumhare apne topics aur saved questions se. Weak topics wale questions pehle aate hain.</p>';
+  if(!qs.length){
+    h+='<div class="mt4">'+emptyHTML("Quiz ke liye questions chahiye","Pehle Practice mein apne topics se questions generate karo — phir roz ka quiz yahin se banega.",'<button class="btn primary" type="button" data-action="goto" data-view="practice">Go to Practice</button>')+"</div>";
+  } else if(attempt&&(!q||!q.finished)){
+    h+='<div class="mt4" style="background:var(--bg);border-radius:14px;padding:16px 18px"><b>Aaj ka quiz ho gaya ✓</b><p class="dim small" style="margin:4px 0 10px">Score: '+attempt.correct+"/"+attempt.total+" ("+Math.round(attempt.correct/attempt.total*100)+'%) — kal phir naya quiz milega.</p><button class="btn small" type="button" data-action="quiz-start">Dobara try karo</button></div>';
+  } else if(!q||(!q.started&&!q.finished)){
+    h+='<div class="mt4"><button class="btn primary" type="button" data-action="quiz-start">Start today\'s quiz ('+qs.length+' questions)</button></div>';
+  } else if(q.finished){
+    var correct=qs.filter(function(x){return q.answers[x.id]===true}).length;
+    h+='<div class="mt4" style="text-align:center"><p class="dim small" style="margin:0">Aaj ka score</p><p style="font-size:52px;font-weight:700;margin:4px 0;line-height:1">'+correct+'<span class="dim">/'+qs.length+'</span></p><p class="dim">'+Math.round(correct/qs.length*100)+"% sahi — result save ho gaya hai.</p><button class=\"btn\" type=\"button\" data-action=\"quiz-start\">Ek baar aur</button></div>";
+  } else {
+    var cur=qs[q.idx];
+    h+='<p class="dim small" style="margin:14px 0 0">Question '+(q.idx+1)+" of "+qs.length+"</p>"+barHTML(q.idx/qs.length)
+      +'<h3 class="sub" style="font-size:17px;margin-top:14px;line-height:1.45">'+esc(cur.question)+"</h3>";
+    if(q.revealed){
+      h+='<div class="qcard" style="margin-top:12px"><div class="small" style="font-weight:700;color:var(--dim)">MODEL ANSWER</div><div style="white-space:pre-wrap;margin-top:6px;font-size:14.5px;line-height:1.6">'+esc(cur.answer)+'</div></div>'
+        +'<p style="font-weight:500;margin:14px 0 8px">Be honest — did you get it right?</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn go" type="button" data-action="quiz-mark" data-ok="1" style="flex:1">✓ I got it right</button><button class="btn danger" type="button" data-action="quiz-mark" data-ok="0" style="flex:1">✕ I got it wrong</button></div>';
+    } else {
+      h+='<button class="btn" type="button" data-action="quiz-reveal" style="margin-top:14px">Reveal model answer →</button>';
+    }
+  }
+  return h+"</section>";
+}
+function quizStart(){ui.quiz={started:true,idx:0,revealed:false,answers:{},finished:false};renderAll()}
+function quizMark(ok){
+  var qs=dailyQuizPick(),q=ui.quiz;if(!q)return;
+  var cur=qs[q.idx];if(!cur)return;
+  q.answers[cur.id]=ok;
+  if(!ok)cur.wrongCount=(cur.wrongCount||0)+1;
+  if(q.idx+1<qs.length){q.idx++;q.revealed=false}
+  else{
+    q.finished=true;
+    var correct=qs.filter(function(x){return q.answers[x.id]===true}).length;
+    state.dailyQuizAttempts=state.dailyQuizAttempts.filter(function(a){return a.date!==todayStr()});
+    state.dailyQuizAttempts.unshift({id:uid(),date:todayStr(),total:qs.length,correct:correct});
+  }
+  save();renderAll();
+}
+</script>
+<script>
+"use strict";
+/* ============ SYLLABUS TRACKER ============ */
+function syllabusTrackerHTML(){
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Syllabus tracker"><h2 class="sec">☰ Syllabus tracker</h2><p class="dim small" style="margin:6px 0 0">Har subject mein kitna syllabus complete hua — topics ke status se khud banta hai.</p>';
+  if(!state.subjects.length){h+='<div class="mt4">'+emptyHTML("No subjects yet","Subjects add karoge to har subject ka completion % yahan dikhega.")+"</div></section>";return h}
+  h+='<div style="margin-top:16px;display:grid;gap:14px">';
+  state.subjects.forEach(function(s){
+    var tops=subjTopics(s.id),done=tops.filter(function(t){return t.status==="done"}).length,learning=tops.filter(function(t){return t.status==="learning"}).length;
+    var pct=tops.length?done/tops.length*100:0;
+    h+='<div><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span style="font-weight:600;font-size:14.5px">'+esc(s.code)+" — "+esc(s.name)+'</span><span class="small dim">'+done+"/"+tops.length+" done"+(learning?" · "+learning+" learning":"")+" · "+Math.round(pct)+'%</span></div><div style="margin-top:6px">'+barHTML(pct,pct===100)+"</div></div>";
+  });
+  return h+"</div></section>";
+}
+/* ============ EXAM COUNTDOWN + PYQ ============ */
+function examCountdownPyqHTML(){
+  var today=todayStr();
+  if(!ui.pyqSubject||!subjById(ui.pyqSubject))ui.pyqSubject=(state.subjects.filter(function(s){return s.examDate>=today})[0]||state.subjects[0]||{}).id||null;
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Exam countdown and previous year questions"><h2 class="sec">🗓 Exam countdown &amp; PYQ</h2><p class="dim small" style="margin:6px 0 0;max-width:560px">Har exam ka live countdown, aur usi subject ke previous year papers ek jagah. PYQ bank bahar se nahi aata — jo paper tum save karoge (college se mila, senior se mila, ya portal par hai) wahi yahan rahega.</p>';
+  if(!state.subjects.length){h+='<div class="mt4">'+emptyHTML("No subjects yet","Subject add karte hi uska countdown aur PYQ section yahan ban jayega.")+"</div></section>";return h}
+  h+='<div style="display:grid;gap:12px;margin-top:16px">';
+  state.subjects.slice().sort(function(a,b){return a.examDate<b.examDate?-1:1}).forEach(function(s){
+    var left=daysBetween(today,s.examDate),pyqCount=state.pyqs.filter(function(p){return p.subjectId===s.id}).length;
+    var label=left<0?"Exam ho gaya":left===0?"Aaj exam hai!":left+" din bache";
+    h+='<div style="background:var(--bg);border-radius:14px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-weight:600">'+esc(s.code)+" — "+esc(s.name)+'</span><span style="display:flex;gap:6px;align-items:center"><span class="badge '+(left<0?"grey":left<=7?"red":"blue")+'">'+label+'</span><span class="badge grey">'+pyqCount+' PYQ</span></span></div><p class="dim small" style="margin:4px 0 0">'+esc(fmtDate(s.examDate))+(s.examTime?" · "+esc(s.examTime):"")+"</p></div>";
+  });
+  h+='</div><h3 class="sub" style="margin-top:22px">Previous year questions (PYQ)</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px" role="group" aria-label="Choose a subject for PYQs">'
+    +state.subjects.map(function(s){return '<button type="button" class="chip'+(ui.pyqSubject===s.id?" active":"")+'" data-action="pyq-subject" data-id="'+s.id+'">'+esc(s.code)+"</button>"}).join("")+"</div>";
+  var mine=state.pyqs.filter(function(p){return p.subjectId===ui.pyqSubject});
+  if(!mine.length)h+='<p class="dim small" style="margin-top:12px">Is subject ka koi PYQ save nahi hai abhi. Neeche paper ka link ya questions paste karke save kar lo — exam se pehle yahin se milega.</p>';
+  mine.forEach(function(p){
+    h+='<div class="task" style="margin-top:10px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div>"
+      +(p.kind==="link"&&p.link?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener" class="small">Paper kholo →</a>':"")
+      +(p.kind==="note"&&p.note?'<details class="src-body"><summary>Questions dekho</summary><pre>'+esc(p.note)+"</pre></details>":"")
+      +'</div><button class="icon-btn" type="button" data-action="delete-pyq" data-id="'+p.id+'" aria-label="Delete PYQ">✕</button></div>';
+  });
+  h+='<div style="margin-top:16px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><div class="err" id="pyqError"></div>'
+    +'<div class="form-row"><label class="field"><span>Paper title</span><input type="text" id="pyqTitle" placeholder="End Term Paper" /></label><label class="field"><span>Year (optional)</span><input type="text" id="pyqYear" placeholder="2025" /></label></div>'
+    +'<span class="seg" role="group" aria-label="PYQ type"><button type="button" class="active" data-action="pyq-kind" data-kind="link" id="pyqKindLink">Link</button><button type="button" data-action="pyq-kind" data-kind="note" id="pyqKindNote">Paste questions</button></span>'
+    +'<input type="hidden" id="pyqKind" value="link" />'
+    +'<div id="pyqLinkWrap"><input type="url" id="pyqLink" placeholder="https://… (Drive / college portal ka paper link)" style="margin-top:12px" /></div>'
+    +'<div id="pyqNoteWrap" style="display:none"><textarea id="pyqNote" placeholder="Paper ke questions yahan paste karo…" style="margin-top:12px"></textarea></div>'
+    +'<button class="btn primary" type="button" data-action="add-pyq" style="margin-top:14px">+ PYQ save karo</button></div></section>';
+  return h;
+}
+/* ============ CUSTOMISED TIMETABLE BUILDER ============ */
+function timetableBuilderHTML(){
+  var st=state.settings;
+  var h='<section id="build-plan" class="card mt4" style="padding:24px 28px" aria-label="Customised learning timetable"><h2 class="sec">Customised learning timetable</h2>'
+    +'<p class="dim small" style="margin:6px 0 0;max-width:560px">Apni timing aur style set karo — timetable tumhare exam dates, weak topics aur roz ke time se khud banega.</p>'
+    +'<div class="err" id="ttError" style="margin-top:14px"></div><div class="okmsg" id="ttOk"></div>'
+    +'<div class="form-row" style="margin-top:6px"><label class="field"><span>Roz padhai kab shuru karte ho?</span><input type="time" id="ttStart" value="'+esc(st.ttStartTime||"09:00")+'" /></label>'
+    +'<label class="field"><span>Roz kitne minute padhoge?</span><input type="number" id="ttDaily" value="'+(st.dailyMinutes||120)+'" min="30" max="720" step="15" /></label></div>'
+    +'<div class="form-row"><label class="field"><span>Ek focus block kitna lamba?</span><span class="seg" id="ttFocusSeg">'
+    +[25,45,60,90].map(function(n){return '<button type="button" data-action="tt-focus" data-n="'+n+'" class="'+((st.ttFocus||45)===n?"active":"")+'">'+n+" min</button>"}).join("")
+    +'</span><span class="small dim" style="display:block;margin-top:6px">25 = Pomodoro style · 45–60 = normal padhai ke liye best</span></label>'
+    +'<label class="field"><span>Blocks ke beech break</span><span class="seg" id="ttBreakSeg">'
+    +[0,5,10,15].map(function(n){return '<button type="button" data-action="tt-break" data-n="'+n+'" class="'+((st.ttBreak==null?10:st.ttBreak)===n?"active":"")+'">'+n+" min</button>"}).join("")
+    +"</span></label></div>"
+    +'<span style="display:block;font-size:13px;font-weight:500;color:var(--dim);margin-bottom:8px">Timetable kis style mein bane?</span><div class="strat-grid" role="group" aria-label="Timetable strategy">'
+    +STRATEGIES.map(function(s){return '<button type="button" class="strat'+(st.ttStrategy===s.id?" active":"")+'" data-action="tt-strategy" data-id="'+s.id+'"><span class="s-label">'+s.label+'</span><span class="s-desc" style="display:block">'+s.desc+"</span></button>"}).join("")
+    +'</div><p class="small dim" style="margin:14px 0 0;line-height:1.6"><b style="color:var(--text)">Ye kaise kaam karta hai:</b> Exam jitna paas, subject utna pehle · Weak topics ko zyada weight · Har din utne hi focus blocks jitne tumhare daily minutes mein fit hon, har block ke beech tumhara break · Jis din topics kam, din jaldi khatam — koi block zabardasti lamba nahi hota. Rebuild karne par jo tick ho chuka hai wo nahi udta.</p>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" type="button" data-action="build-timetable">✦ Build my custom timetable</button><button class="btn" type="button" data-action="build-plan-simple">Simple daily plan banao</button></div>'
+    +'<input type="hidden" id="ttFocus" value="'+(st.ttFocus||45)+'" /><input type="hidden" id="ttBreak" value="'+(st.ttBreak==null?10:st.ttBreak)+'" /><input type="hidden" id="ttStrategy" value="'+esc(st.ttStrategy||"balanced")+'" />'
+    +"</section>";
+  return h;
+}
+</script>
+<script>
+"use strict";
+/* ============ SUBJECTS ============ */
+function viewSubjects(){
+  var today=todayStr(),h="";
+  h+='<section class="hero"><h1>Subjects &amp; syllabus.</h1><p class="lede">Paste a subject\'s syllabus or your notes and PrepPilot pulls out the topic list for you. Tap a topic\'s status to move it from To do → Learning → Done.</p></section>';
+  if(!state.subjects.length){
+    h+='<div class="card mt6" style="padding:24px 28px;text-align:center"><h2 class="sec" style="font-size:18px">Set up your own subjects</h2><p class="dim small" style="margin:8px auto 0;max-width:460px;line-height:1.6">Your workspace starts empty because it\'s private to you — nobody\'s subjects, exam dates or unit tests are loaded in. Add your own:</p><div class="steps">'
+      +'<div class="step"><span class="n">1</span><span>Add each subject below with its exam date and time</span></div>'
+      +'<div class="step"><span class="n">2</span><span>Open the subject and add your syllabus — upload the file or paste it, topics are extracted for you</span></div>'
+      +'<div class="step"><span class="n">3</span><span>Go to the Dashboard and build your daily plan</span></div></div>'
+      +'<div style="margin-top:20px"><a class="btn primary" href="#add-subject">Add your first subject</a></div></div>';
+  }
+  h+='<div style="margin-top:40px;display:grid;gap:16px">';
+  state.subjects.forEach(function(s){h+=subjectCardHTML(s,today)});
+  h+="</div>"+addSubjectHTML();
+  return h;
+}
+function subjectCardHTML(s,today){
+  var tops=subjTopics(s.id),done=tops.filter(function(t){return t.status==="done"}).length,left=daysBetween(today,s.examDate);
+  var open=ui.expandedSubject===s.id;
+  var h='<section class="glass hover-lift-sm" style="overflow:hidden"><button type="button" data-action="toggle-subject" data-id="'+s.id+'" aria-expanded="'+open+'" style="width:100%;background:none;border:0;cursor:pointer;text-align:left;padding:14px 18px;min-height:0">'
+    +'<div style="display:flex;justify-content:space-between;gap:12px"><div style="min-width:0"><p style="margin:0;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)">'+esc(s.code)+'</p><h2 style="margin:2px 0 0;font-size:16px;font-weight:700;line-height:1.3">'+esc(s.name)+'</h2><p class="dim" style="margin:2px 0 0;font-family:ui-monospace,monospace;font-size:12px">EXAM '+esc(fmtDate(s.examDate).toUpperCase())+(s.examTime?" · "+esc(s.examTime):"")+" · "+(left<0?"DONE":left===0?"TODAY":left+" DAYS LEFT")+'</p></div><span aria-hidden="true" style="color:var(--dim)">'+(open?"▴":"▾")+"</span></div>"
+    +'<div style="display:flex;align-items:center;gap:8px;margin-top:10px">'+barHTML(tops.length?done/tops.length*100:0)+'<span class="small dim" style="font-family:ui-monospace,monospace">'+done+"/"+tops.length+"</span></div></button>";
+  if(open){
+    h+='<div style="border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding:18px">'
+      +examEditorHTML(s)+syllabusHTML(s)+notesStudySetHTML(s)+topicListHTML(s)+addTopicHTML(s)
+      +'<div style="margin-top:18px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:14px"><button class="btn danger small" type="button" data-action="delete-subject" data-id="'+s.id+'">Delete '+esc(s.code)+" and all its data</button></div></div>";
+  }
+  return h+"</section>";
+}
+function examEditorHTML(s){
+  return '<div style="margin-bottom:20px"><h3 class="sub">Exam date &amp; time</h3><div class="err" id="examErr-'+s.id+'" style="margin-top:10px"></div><div class="okmsg" id="examOk-'+s.id+'"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Exam date</span><input type="date" id="examDate-'+s.id+'" value="'+esc(s.examDate)+'" /></label><label class="field"><span>Exam time (e.g. 10:00 AM – 12:30 PM)</span><input type="text" id="examTime-'+s.id+'" value="'+esc(s.examTime||"")+'" placeholder="10:00 AM" /></label></div><button class="btn small" type="button" data-action="save-exam" data-id="'+s.id+'">Save exam date</button></div>';
+}
+function syllabusHTML(s){
+  var h='<div style="margin-bottom:20px"><h3 class="sub">Add topics from your syllabus</h3><p class="dim small" style="margin:4px 0 10px">Upload the syllabus file — PDF, Word, .txt or .md — or paste the text. Topics nikal kar pehle review ke liye dikhenge.</p>'
+    +'<textarea id="syllabusText-'+s.id+'" placeholder="Syllabus yahan paste karo — Unit 1, Unit 2 ke topics ke saath…"></textarea>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="syllabusFile-'+s.id+'">📄 Upload syllabus file</label><input type="file" id="syllabusFile-'+s.id+'" accept="'+NOTES_ACCEPT+'" data-file-for="syllabusText-'+s.id+'" data-note-for="syllabusNote-'+s.id+'" /><button class="btn primary small" type="button" data-action="extract-syllabus" data-id="'+s.id+'">Extract topics</button></div>'
+    +'<p class="dim small" id="syllabusNote-'+s.id+'" style="margin:8px 0 0"></p>';
+  var d=ui.syllabusDraft;
+  if(d&&d.subjectId===s.id){
+    if(!d.topics.length)h+='<p class="small" style="color:var(--red);margin-top:10px">Nothing extractable found in that text — try pasting a longer section.</p>';
+    else{
+      h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">'+d.topics.length+' topics mile — review karo:</b>';
+      d.topics.forEach(function(t,i){h+='<div class="topic-row" style="background:var(--surface)"><span class="tt">'+esc(t.title)+(t.unit?' <span class="badge grey">'+esc(t.unit)+"</span>":"")+'</span><button class="icon-btn" type="button" data-action="draft-topic-remove" data-i="'+i+'" aria-label="Remove topic">✕</button></div>'});
+      h+='<button class="btn go small" type="button" data-action="save-syllabus-draft" data-id="'+s.id+'">Save '+d.topics.length+" topics</button></div>";
+    }
+  }
+  return h+"</div>";
+}
+function notesStudySetHTML(s){
+  var h='<div style="margin-bottom:20px"><h3 class="sub">Turn your notes into a study set</h3><p class="dim small" style="margin:4px 0 10px">Upload your notes file — PDF, Word, .txt or .md — or paste the text. PrepPilot pulls out the topics, writes practice questions with model answers, and collects every formula — review each set, then save what you want.</p>'
+    +'<textarea id="notesText-'+s.id+'" placeholder="Apne notes yahan paste karo…"></textarea>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="notesFile-'+s.id+'">📄 Upload notes file</label><input type="file" id="notesFile-'+s.id+'" accept="'+NOTES_ACCEPT+'" data-file-for="notesText-'+s.id+'" data-note-for="notesNote-'+s.id+'" /><button class="btn primary small" type="button" data-action="make-studyset" data-id="'+s.id+'">Make study set</button></div>'
+    +'<p class="dim small" id="notesNote-'+s.id+'" style="margin:8px 0 0"></p>';
+  var d=ui.notesDraft;
+  if(d&&d.subjectId===s.id){
+    h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">Study set ready — review:</b>'
+      +'<p class="small" style="margin:8px 0">Topics: <b>'+d.topics.length+'</b> · Practice questions: <b>'+d.questions.length+'</b> · Formulas: <b>'+d.formulas.length+"</b></p>"
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-action="save-studyset-topics" data-id="'+s.id+'">Save topics</button><button class="btn small" type="button" data-action="save-studyset-questions" data-id="'+s.id+'">Save questions</button><button class="btn small" type="button" data-action="save-studyset-formulas" data-id="'+s.id+'">Save formulas</button><button class="btn ghost small" type="button" data-action="clear-studyset">Discard</button></div></div>';
+  }
+  return h+"</div>";
+}
+function topicListHTML(s){
+  var tops=subjTopics(s.id);
+  var h='<div><h3 class="sub">Topics ('+tops.length+")</h3>";
+  if(!tops.length)h+='<p class="dim small" style="margin:8px 0 0">Abhi koi topic nahi — upar syllabus se extract karo ya neeche haath se add karo.</p>';
+  tops.forEach(function(t){
+    var label=t.status==="done"?"Done":t.status==="learning"?"Learning":"To do";
+    h+='<div class="topic-row" style="margin-top:7px"><span class="tt'+(t.status==="done"?" done":"")+'">'+esc(t.title)+(t.unit?' <span class="badge grey">'+esc(t.unit)+"</span>":"")+'</span><button class="status-btn status-'+t.status+'" type="button" data-action="cycle-topic" data-id="'+t.id+'" title="Tap to change status">'+label+'</button><button class="icon-btn" type="button" data-action="delete-topic" data-id="'+t.id+'" aria-label="Delete topic">✕</button></div>';
+  });
+  return h+"</div>";
+}
+function addTopicHTML(s){
+  return '<div style="margin-top:16px"><h3 class="sub">Add a topic by hand</h3><div class="form-row" style="margin-top:10px"><label class="field"><span>Topic title</span><input type="text" id="newTopicTitle-'+s.id+'" placeholder="e.g. Loops and conditionals" /></label><label class="field"><span>Unit (optional)</span><input type="text" id="newTopicUnit-'+s.id+'" placeholder="Unit 2" /></label></div><button class="btn small" type="button" data-action="add-topic" data-id="'+s.id+'">Add topic</button></div>';
+}
+function addSubjectHTML(){
+  var h='<div id="add-subject" class="card mt8" style="padding:24px 28px"><h2 class="sec" style="font-size:16px">Add a subject</h2><div class="err" id="subjectError" style="margin-top:12px"></div>'
+    +'<label class="field" style="margin-top:12px"><span>Subject name</span><input type="text" id="subName" placeholder="e.g. Programming for Problem Solving Using Python" /></label>'
+    +'<div class="form-row"><label class="field"><span>Subject code</span><input type="text" id="subCode" placeholder="e.g. CSE101" /></label><label class="field"><span>Colour</span><select id="subColor">'
+    +COLORS.map(function(c,i){return '<option value="'+c+'">'+["Blue","Green","Orange","Purple","Red","Teal","Pink","Indigo"][i]+"</option>"}).join("")
+    +'</select></label></div>'
+    +'<div class="form-row"><label class="field"><span>Exam date</span><input type="date" id="subExam" /></label><label class="field"><span>Exam time (optional)</span><input type="text" id="subExamTime" placeholder="10:00 AM – 12:30 PM" /></label></div>'
+    +'<button class="btn primary" type="button" data-action="add-subject">Add subject</button></div>';
+  return h;
+}
+</script>
+<script>
+"use strict";
+/* ============ PRACTICE ============ */
+function effSubject(saved,list){if(saved&&subjById(saved))return saved;var t=todayStr();var fut=state.subjects.filter(function(s){return s.examDate>=t});return(fut[0]||list[0]||{}).id||null}
+function subjectChips(current,action){
+  return '<div style="display:flex;gap:6px;flex-wrap:wrap" role="group">'+state.subjects.map(function(s){return '<button type="button" class="chip'+(current===s.id?" active":"")+'" data-action="'+action+'" data-id="'+s.id+'">'+esc(s.code)+"</button>"}).join("")+"</div>";
+}
+function viewPractice(){
+  var h='<section class="hero"><h1>Practice like it\'s the real exam.</h1><p class="lede">Exam-style questions with model answers, generated from your own syllabus topics. Mark yourself honestly — galtiyan hi tumhare weak topics banati hain.</p></section>';
+  if(!state.subjects.length){h+='<div class="mt6">'+emptyHTML("Practice questions","Add a subject first — questions are generated from your own syllabus topics.",'<button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button>')+"</div>";return h}
+  ui.practiceSubject=effSubject(ui.practiceSubject,state.subjects);
+  var sid=ui.practiceSubject,subj=subjById(sid),tops=subjTopics(sid);
+  var allQ=state.questions.filter(function(q){return q.subjectId===sid});
+  var mastered=allQ.filter(function(q){return q.mastered}).length;
+  h+='<div class="mt6"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 class="sub" style="color:var(--dim);text-transform:uppercase;font-size:13px;letter-spacing:.05em">Choose subject</h3><span class="small dim">'+state.subjects.length+' subjects</span></div><div style="margin-top:10px">'+subjectChips(sid,"practice-subject")+"</div></div>";
+  /* Generate */
+  h+='<section class="glass hover-lift mt6" style="padding:20px 24px" aria-label="Generate questions"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 class="sec" style="font-size:17px">✦ Generate a practice set</h2><p class="dim small" style="margin:4px 0 0">Pick a topic, choose how many, and get exam-style questions with model answers.</p></div><span class="badge grey">From your topics</span></div>'
+    +'<div class="err" id="qError" style="margin-top:12px"></div><div class="form-row" style="margin-top:12px"><label class="field"><span>Topic</span><select id="genTopic"><option value="all">All topics</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>How many</span><span class="seg" id="genCountSeg">'+[5,10,15].map(function(n){return '<button type="button" data-action="gen-count" data-n="'+n+'" class="'+(n===10?"active":"")+'">'+n+"</button>"}).join("")+'</span></label></div>'
+    +'<input type="hidden" id="genCount" value="10" /><button class="btn primary" type="button" data-action="generate-questions">Generate questions</button></section>';
+  /* Filter + list */
+  var filter=ui.practiceFilter;
+  var qs=allQ.filter(function(q){return filter==="all"?true:filter==="mastered"?q.mastered:!q.mastered});
+  h+='<div style="margin-top:32px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h2 class="sec" style="font-size:19px">'+(filter==="all"?"All questions":filter==="mastered"?"Mastered questions":"Still learning")+'</h2><p class="dim small" style="margin:2px 0 0">'+qs.length+" shown • "+mastered+"/"+allQ.length+" mastered in "+esc(subj.code)+'</p></div><span class="seg"><button type="button" data-action="q-filter" data-f="all" class="'+(filter==="all"?"active":"")+'">All</button><button type="button" data-action="q-filter" data-f="learning" class="'+(filter==="learning"?"active":"")+'">Learning</button><button type="button" data-action="q-filter" data-f="mastered" class="'+(filter==="mastered"?"active":"")+'">Mastered</button></span></div>';
+  if(!qs.length)h+='<div class="mt4">'+emptyHTML("No questions here yet",tops.length?"Generate a practice set above — questions from your topics will land here.":"Is subject mein pehle topics add karo (Subjects tab), phir questions banege.")+"</div>";
+  qs.forEach(function(q){h+=questionCardHTML(q)});
+  h+=addQuestionHTML(sid)+weakTopicsHTML();
+  return h;
+}
+function questionCardHTML(q){
+  var t=q.topicId?topicById(q.topicId):null,s=subjById(q.subjectId);
+  return '<div class="qcard" style="margin-top:10px"><div class="q-text">'+esc(q.question)+(q.mastered?' <span class="badge green">Mastered</span>':"")+(q.wrongCount?' <span class="badge red">'+q.wrongCount+"× wrong</span>":"")+'</div><div class="q-meta">'+(s?esc(s.code)+" · ":"")+(t?esc(t.title)+" · ":"")+"Self-check question</div>"
+    +'<div class="q-ans" id="ans-'+q.id+'"><b>Model answer:</b>\n'+esc(q.answer)+"</div>"
+    +'<div class="q-actions"><button class="btn small" type="button" data-action="q-reveal" data-id="'+q.id+'">Model answer</button>'
+    +'<button class="btn small" type="button" data-action="q-right" data-id="'+q.id+'">✓ I got it right</button>'
+    +'<button class="btn small danger" type="button" data-action="q-wrong" data-id="'+q.id+'">✕ I got it wrong</button>'
+    +'<button class="btn small ghost" type="button" data-action="q-mastered" data-id="'+q.id+'">'+(q.mastered?"Unmark mastered":"Mark mastered")+"</button>"
+    +'<button class="icon-btn" type="button" data-action="delete-question" data-id="'+q.id+'" aria-label="Delete question">✕</button></div></div>';
+}
+function addQuestionHTML(sid){
+  return '<section class="glass mt6" style="padding:20px 24px"><h2 class="sec" style="font-size:16px">Add your own question</h2><p class="dim small" style="margin:4px 0 12px">From class, PYQs, or your notes — save it here for revision.</p><div class="err" id="addQError"></div><label class="field"><span>Question</span><textarea id="ownQ" placeholder="e.g. What is the difference between a list and a tuple?"></textarea></label><label class="field"><span>Model answer</span><textarea id="ownA" placeholder="Answer yahan likho…"></textarea></label><button class="btn primary small" type="button" data-action="add-question" data-id="'+sid+'">Save question</button></section>';
+}
+function weakTopicsHTML(){
+  var rows=state.topics.map(function(t){return{topic:t,score:weakScore(t.id),subj:subjById(t.subjectId)}}).filter(function(r){return r.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,10);
+  var h='<section class="card mt8" style="padding:24px 28px" aria-label="Weak topics"><h2 class="sec">Weak topics</h2><p class="dim small" style="margin:6px 0 0">Ye list tumhari asli galtiyon se banti hai — practice/mock mein wrong hue questions aur flashcard misses. Sabse weak sabse upar.</p>';
+  if(!rows.length){h+='<p class="dim" style="font-size:14.5px;margin-top:12px">Abhi koi weak topic nahi — jaise hi tum questions galat karoge ya flashcards miss karoge, wo topics yahan aa jayenge.</p></section>';return h}
+  rows.forEach(function(r){h+='<div class="topic-row" style="margin-top:8px"><span class="tt">'+esc(r.topic.title)+' <span class="badge grey">'+esc(r.subj?r.subj.code:"")+'</span></span><span class="badge red">weak score '+r.score+"</span></div>"});
+  return h+"</section>";
+}
+</script>
+<script>
+"use strict";
+/* ============ REVISE: FLASHCARDS + FORMULA SHEET ============ */
+function viewRevise(){
+  var h='<section class="hero"><h1>Revise in minutes.</h1><p class="lede">Flashcards aur formula sheet — exam se pehle ki tez revision ke liye.</p></section>';
+  if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Flashcards &amp; formula sheet</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — flashcards and formulas are made from your own topics and notes.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
+  ui.reviseSubject=effSubject(ui.reviseSubject,state.subjects);
+  var sid=ui.reviseSubject;
+  h+='<div class="mt6"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 class="sub" style="color:var(--dim);text-transform:uppercase;font-size:13px;letter-spacing:.05em">Choose subject</h3><span class="small dim">'+state.subjects.length+' subjects</span></div><div style="margin-top:10px">'+subjectChips(sid,"revise-subject")+"</div></div>";
+  h+=flashcardsHTML(sid)+formulaSheetHTML(sid);
+  return h;
+}
+function flashcardsHTML(sid){
+  var tops=subjTopics(sid);
+  var cards=state.flashcards.filter(function(c){return c.subjectId===sid&&(ui.flashTopic==="all"||c.topicId===ui.flashTopic)});
+  var allCards=state.flashcards.filter(function(c){return c.subjectId===sid});
+  var known=allCards.filter(function(c){return c.known}).length;
+  if(ui.flashIdx>=cards.length)ui.flashIdx=0;
+  var card=cards[ui.flashIdx];
+  var h='<section style="margin-top:40px" aria-label="Flashcards"><h2 class="sec">▦ Flashcards</h2><p class="dim small" style="margin:6px 0 0">'+known+"/"+allCards.length+" known · Card par tap karke answer dekho, phir honestly mark karo.</p>"
+    +'<div class="form-row" style="margin-top:14px"><label class="field"><span>Topic</span><select id="flashGenTopic"><option value="all">All topics</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>Deck filter</span><select id="flashFilter"><option value="all"'+(ui.flashTopic==="all"?" selected":"")+">All topics</option>"+tops.map(function(t){return '<option value="'+t.id+'"'+(ui.flashTopic===t.id?" selected":"")+">"+esc(t.title)+"</option>"}).join("")+"</select></label></div>"
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="generate-flashcards" data-id="'+sid+'">Generate flashcards</button></div>';
+  if(card){
+    h+='<div class="flash-stage" data-action="flash-flip" role="button" aria-label="Flashcard — tap to flip" style="margin-top:16px">'
+      +(ui.flashFlipped?'<div class="small" style="font-weight:700;color:var(--dim)">ANSWER</div><div class="f-back">'+esc(card.back)+'</div><div class="small dim">Tap karke question dobara dekho</div>':'<div class="f-front">'+esc(card.front)+'</div><div class="small dim">Tap to reveal the answer</div>')
+      +"</div>"
+      +'<p class="dim small" style="text-align:center;margin:10px 0 0">Card '+(ui.flashIdx+1)+" of "+cards.length+(card.known?' · <span class="badge green">Known</span>':"")+(card.misses?' · <span class="badge red">'+card.misses+" misses</span>":"")+"</p>"
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn" type="button" data-action="flash-prev">← Prev</button><button class="btn go" type="button" data-action="flash-known" data-id="'+card.id+'">✓ I know this</button><button class="btn danger" type="button" data-action="flash-miss" data-id="'+card.id+'">✕ Still learning</button><button class="btn" type="button" data-action="flash-next">Next →</button><button class="icon-btn" type="button" data-action="delete-flashcard" data-id="'+card.id+'" aria-label="Delete flashcard">✕</button></div>';
+  } else {
+    h+='<div class="mt4">'+emptyHTML("No flashcards yet","Generate flashcards from this subject's topics, or add your own below.")+"</div>";
+  }
+  h+='<section class="glass mt6" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add your own flashcard</h3><div class="err" id="flashError" style="margin-top:10px"></div><label class="field" style="margin-top:10px"><span>Front (question / prompt)</span><textarea id="flashFront" placeholder="e.g. What does len() do in Python?"></textarea></label><label class="field"><span>Back (answer)</span><textarea id="flashBack" placeholder="Returns the number of items in a list, string, tuple…"></textarea></label><button class="btn primary small" type="button" data-action="add-flashcard" data-id="'+sid+'">Save flashcard</button></section></section>';
+  return h;
+}
+function formulaSheetHTML(sid){
+  var forms=state.formulas.filter(function(f){return f.subjectId===sid});
+  var h='<section style="margin-top:48px" aria-label="Formula sheet"><h2 class="sec">∑ Formula sheet</h2>';
+  if(!forms.length)h+='<div class="mt4">'+emptyHTML("No formulas yet for this subject","Add your notes below — upload a file or paste — and PrepPilot will pull the formulas out.")+"</div>";
+  forms.forEach(function(f){
+    h+='<div class="qcard" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:10px"><div><div style="font-weight:600">'+esc(f.title)+'</div><div style="font-family:ui-monospace,monospace;font-size:15px;margin-top:4px">'+esc(f.formula)+"</div>"+(f.note?'<div class="dim small" style="margin-top:4px">'+esc(f.note)+"</div>":"")+'</div><button class="icon-btn" type="button" data-action="delete-formula" data-id="'+f.id+'" aria-label="Delete formula">✕</button></div></div>';
+  });
+  var d=ui.formulaDraft;
+  h+='<section class="glass mt6" style="padding:20px 24px"><h3 class="sub">Extract formulas from notes</h3><textarea id="formulaText-'+sid+'" placeholder="Paste the part of your notes with formulas and equations — or upload the file below…" style="margin-top:12px"></textarea>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="formulaFile-'+sid+'">📄 Upload notes file</label><input type="file" id="formulaFile-'+sid+'" accept="'+NOTES_ACCEPT+'" data-file-for="formulaText-'+sid+'" data-note-for="formulaNote-'+sid+'" /><button class="btn primary small" type="button" data-action="extract-formulas" data-id="'+sid+'">Extract formulas</button></div><p class="dim small" id="formulaNote-'+sid+'" style="margin:8px 0 0"></p>';
+  if(d&&d.subjectId===sid){
+    if(!d.formulas.length)h+='<p class="small" style="color:var(--red);margin-top:10px">In notes mein koi formula nahi mila — equations wali lines (jisme = ho) paste karo.</p>';
+    else{h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">'+d.formulas.length+" formulas mile:</b>"+d.formulas.map(function(f){return '<div class="topic-row" style="background:var(--surface)"><span class="tt"><b>'+esc(f.title)+'</b> — <span style="font-family:ui-monospace,monospace">'+esc(f.formula)+"</span></span></div>"}).join("")+'<button class="btn go small" type="button" data-action="save-formula-draft" data-id="'+sid+'">Save '+d.formulas.length+" formulas</button></div>"}
+  }
+  h+='</section><section class="glass mt4" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add a formula</h3><div class="err" id="formulaError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Name</span><input type="text" id="formulaTitle" placeholder="e.g. Bayes\' theorem" /></label><label class="field"><span>Formula</span><input type="text" id="formulaValue" placeholder="P(A|B) = P(B|A) × P(A) / P(B)" /></label></div><label class="field"><span>Note (optional)</span><input type="text" id="formulaNoteText" placeholder="What it\'s used for…" /></label><button class="btn primary small" type="button" data-action="add-formula" data-id="'+sid+'">Save formula</button></section></section>';
+  return h;
+}
+</script>
+<script>
+"use strict";
+/* ============ TESTS: MOCK + UT TRACKER ============ */
+function viewTests(){
+  var h='<section class="hero"><h1>Test yourself.</h1><p class="lede">Mock tests exam conditions mein, aur unit tests ka pura record ek jagah.</p></section>';
+  if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Mock tests &amp; unit tests</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — mock tests are built from your saved practice questions.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
+  return h+mockHTML()+utHTML();
+}
+function mockHTML(){
+  var m=ui.mock;
+  var h='<section style="margin-top:40px" aria-label="Mock test"><h2 class="sec">⏱ Mock test mode</h2><p class="dim small" style="margin:6px 0 0;max-width:560px">Exam conditions: a timer, your saved questions one at a time, no peeking until you reveal — then a score at the end.</p>';
+  if(!m||m.phase==="setup"){
+    var sid=effSubject(m?m.subjectId:null,state.subjects);ui.mock=Object.assign({},m||{},{phase:"setup",subjectId:sid,count:(m&&m.count||10),minsPerQ:(m&&m.minsPerQ||2)});
+    m=ui.mock;
+    var sq=state.questions.filter(function(q){return q.subjectId===sid});
+    var attempts=state.mockAttempts.filter(function(a){return a.subjectId===sid});
+    h+='<div class="card mt4" style="padding:20px 24px"><div style="display:flex;gap:6px;flex-wrap:wrap" role="group">'
+      +state.subjects.map(function(s){var n=state.questions.filter(function(q){return q.subjectId===s.id}).length;return '<button type="button" class="chip'+(sid===s.id?" active":"")+'" data-action="mock-subject" data-id="'+s.id+'">'+esc(s.code)+" · "+n+" Qs</button>"}).join("")+"</div>";
+    if(!sq.length){
+      h+='<div style="margin-top:16px;background:var(--bg);border-radius:18px;padding:16px 18px" class="small dim">No saved questions for this subject yet — a mock test needs questions to draw from. Generate a practice set first.<div style="margin-top:10px"><button class="btn small primary" type="button" data-action="goto" data-view="practice">Go to Practice →</button></div></div>';
+    } else {
+      h+='<div class="form-row" style="margin-top:18px"><label class="field"><span>Questions</span><span class="seg">'+[5,10,15,20].map(function(n){return '<button type="button" data-action="mock-count" data-n="'+n+'" class="'+(m.count===n?"active":"")+'">'+n+"</button>"}).join("")+'</span><span class="small dim" style="display:block;margin-top:6px">'+sq.length+" questions available — the test uses up to "+Math.min(m.count,sq.length)+".</span></label>"
+        +'<label class="field"><span>Minutes per question</span><span class="seg">'+[1,2,3].map(function(n){return '<button type="button" data-action="mock-mpq" data-n="'+n+'" class="'+(m.minsPerQ===n?"active":"")+'">'+n+"m</button>"}).join("")+'</span><span class="small dim" style="display:block;margin-top:6px">Total time: '+Math.min(m.count,sq.length)*m.minsPerQ+" minutes. When it runs out, the test ends.</span></label></div>"
+        +'<button class="btn primary" type="button" data-action="mock-start">▶ Start mock test</button>';
+    }
+    if(attempts.length){
+      h+='<div style="margin-top:20px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:14px"><h3 class="sub" style="font-size:14px">Past attempts — '+esc(subjById(sid).code)+"</h3>"
+        +attempts.slice(0,5).map(function(a){return '<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0" class="small"><span>'+a.correct+"/"+a.total+" correct · "+(a.total?Math.round(a.correct/a.total*100):0)+'%</span><span class="dim">'+esc(fmtShort(a.takenAt.slice(0,10)))+" · "+fmtClockSec(a.durationSeconds)+"</span></div>"}).join("")+"</div>";
+    }
+    return h+"</div></section>";
+  }
+  if(m.phase==="running"){
+    var cur=m.qs[m.idx];
+    var answered=Object.keys(m.answers).length;
+    h+='<div class="card mt4" style="padding:20px 24px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span class="small dim" style="font-weight:500">Question '+(m.idx+1)+" of "+m.qs.length+" · "+answered+' answered</span><span class="badge '+(m.left<=60?"red":"grey")+'" id="mockClock" style="font-size:13px;padding:5px 12px">⏱ '+fmtClockSec(m.left)+"</span></div>"
+      +'<div style="margin-top:12px">'+barHTML(m.qs.length?answered/m.qs.length:0)+'</div><h3 class="sub" style="font-size:19px;margin-top:18px;line-height:1.45">'+esc(cur.question)+"</h3>";
+    var tp=cur.topicId?topicById(cur.topicId):null;
+    if(tp)h+='<p class="dim small" style="margin-top:6px">'+esc(tp.unit?tp.unit+" • ":"")+esc(tp.title)+"</p>";
+    if(m.revealed){
+      h+='<div class="qcard" style="margin-top:14px"><div class="small" style="font-weight:700;color:var(--dim)">MODEL ANSWER</div><div style="white-space:pre-wrap;margin-top:6px;font-size:14.5px;line-height:1.6">'+esc(cur.answer)+'</div></div><p style="font-weight:500;margin:14px 0 8px">Be honest — did you get it right?</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn go" type="button" data-action="mock-mark" data-ok="1" style="flex:1">✓ I got it right</button><button class="btn danger" type="button" data-action="mock-mark" data-ok="0" style="flex:1">✕ I got it wrong</button></div>';
+    } else h+='<button class="btn" type="button" data-action="mock-reveal" style="margin-top:16px">Reveal model answer →</button>';
+    h+='<div style="margin-top:16px"><button class="btn ghost small" type="button" data-action="mock-finish">End test early</button></div></div></section>';
+    return h;
+  }
+  /* done */
+  var correct=m.qs.filter(function(q){return m.answers[q.id]===true}).length;
+  h+='<div class="card mt4" style="padding:28px;text-align:center"><p class="dim small" style="margin:0">Your score — '+esc(subjById(m.subjectId).code)+'</p><p style="font-size:56px;font-weight:700;line-height:1;margin:8px 0">'+correct+'<span class="dim">/'+m.qs.length+'</span></p><p class="dim">'+(m.qs.length?Math.round(correct/m.qs.length*100):0)+"% · finished in "+fmtClockSec(m.elapsed)+'</p><div style="max-width:380px;margin:18px auto 0">'+barHTML(m.qs.length?correct/m.qs.length:0)+"</div>"
+    +'<div style="max-width:520px;margin:20px auto 0;text-align:left">'+m.qs.map(function(q,i){var a=m.answers[q.id];return '<div class="task"><span style="flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:'+(a===true?"var(--go)":"var(--red)")+'">'+(a===true?"✓":"✕")+'</span><span style="flex:1;font-size:14px"><b>Q'+(i+1)+".</b> "+esc(q.question)+(a===undefined?' <span class="dim">(not answered)</span>':"")+"</span></div>"}).join("")+"</div>"
+    +'<button class="btn primary" type="button" data-action="mock-reset" style="margin-top:20px">Take another test</button></div></section>';
+  return h;
+}
+var mockTimer=null;
+function mockStartTimer(){
+  if(mockTimer)clearInterval(mockTimer);
+  mockTimer=setInterval(function(){
+    var m=ui.mock;if(!m||m.phase!=="running"){clearInterval(mockTimer);mockTimer=null;return}
+    m.left--;m.elapsed++;
+    var el=document.getElementById("mockClock");if(el){el.textContent="⏱ "+fmtClockSec(m.left);if(m.left<=60)el.className="badge red"}
+    if(m.left<=0)mockFinish();
+  },1000);
+}
+function mockFinish(){
+  var m=ui.mock;if(!m||m.phase!=="running")return;
+  if(mockTimer){clearInterval(mockTimer);mockTimer=null}
+  var correct=m.qs.filter(function(q){return m.answers[q.id]===true}).length;
+  state.mockAttempts.unshift({id:uid(),subjectId:m.subjectId,total:m.qs.length,correct:correct,durationSeconds:m.elapsed,takenAt:new Date().toISOString()});
+  m.phase="done";save();renderAll();toast("Mock test save ho gaya — score: "+correct+"/"+m.qs.length);
+}
+function utHTML(){
+  var today=todayStr();
+  var upcoming=state.unitTests.filter(function(u){return u.date>=today}).sort(function(a,b){return a.date<b.date?-1:1});
+  var results=state.unitTests.filter(function(u){return u.date<today||u.marks!=null}).sort(function(a,b){return a.date>b.date?-1:1});
+  function utRow(u,showMarks){
+    var s=subjById(u.subjectId);
+    var h='<div class="task"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(u.title)+' <span class="badge grey">'+esc(s?s.code:"")+'</span></div><div class="t-meta">'+esc(fmtDate(u.date))+"</div></div>";
+    if(showMarks){
+      if(u.marks!=null)h+='<span class="badge '+(u.marks/u.maxMarks>=0.6?"green":u.marks/u.maxMarks>=0.4?"amber":"red")+'">'+u.marks+"/"+u.maxMarks+" · "+Math.round(u.marks/u.maxMarks*100)+"%</span>";
+      else h+='<span style="display:flex;gap:6px;align-items:center"><input type="number" id="utMarks-'+u.id+'" placeholder="Marks" min="0" max="'+u.maxMarks+'" style="width:90px;padding:6px 10px" /><button class="btn small" type="button" data-action="ut-save-marks" data-id="'+u.id+'">Save</button></span>';
+    } else h+='<span class="badge blue">'+daysBetween(today,u.date)+" days</span>";
+    return h+'<button class="icon-btn" type="button" data-action="delete-ut" data-id="'+u.id+'" aria-label="Delete unit test">✕</button></div>';
+  }
+  var h='<section style="margin-top:48px" aria-label="Unit test tracker"><h2 class="sec">▤ Unit test tracker</h2>'
+    +'<h3 class="sub" style="margin-top:18px;font-size:14px">Coming up</h3>'+(upcoming.length?upcoming.map(function(u){return utRow(u,false)}).join(""):'<p class="dim small" style="margin-top:8px">Koi upcoming UT nahi.</p>')
+    +'<h3 class="sub" style="margin-top:22px;font-size:14px">Results</h3>'+(results.length?results.map(function(u){return utRow(u,true)}).join(""):'<p class="dim small" style="margin-top:8px">Abhi koi result nahi — UT ho jaye to marks yahan save karo.</p>')
+    +'<section class="glass mt6" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add a unit test</h3><div class="err" id="utError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Subject</span><select id="utSubject">'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label><label class="field"><span>Title</span><input type="text" id="utTitle" placeholder="UT-1" /></label></div><div class="form-row"><label class="field"><span>Date</span><input type="date" id="utDate" /></label><label class="field"><span>Max marks</span><input type="number" id="utMax" value="20" min="1" max="200" /></label></div><button class="btn primary small" type="button" data-action="add-ut">Add unit test</button></section></section>';
+  return h;
+}
+</script>
+<script>
+"use strict";
+/* ============ SOURCES ============ */
+function viewSources(){
+  var h='<section class="hero"><h1>Your notes, working for you.</h1><p class="lede">Save your notes as sources — upload a PDF, Word, .txt or .md file, or paste the text — one per subject or topic. Then build a study guide from them, or ask questions and get answers grounded only in what you saved. If it\'s not in your sources, PrepPilot will say so.</p></section>';
+  if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Sources</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — sources are filed under your subjects and topics.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
+  h+='<section style="margin-top:40px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 class="sec">Your sources</h2><span class="small dim">'+state.sources.length+" saved</span></div>";
+  if(!state.sources.length)h+='<div class="mt4">'+emptyHTML("No sources yet","Neeche apne notes add karo — file upload ya paste. Phir unse study guide aur sawalon ke jawab banege.")+"</div>";
+  state.sources.forEach(function(src){
+    var s=subjById(src.subjectId),t=src.topicId?topicById(src.topicId):null,sel=!!ui.srcSelected[src.id];
+    h+='<div class="qcard" style="margin-top:10px"><label class="checkline" style="padding:0"><input type="checkbox" data-action-change="src-select" data-id="'+src.id+'"'+(sel?" checked":"")+' /><span style="font-weight:600">'+esc(src.title)+'</span></label><div class="q-meta">'+esc(s?s.code:"")+(t?" · "+esc(t.title):"")+" · "+src.content.length+' characters</div><details class="src-body"><summary>Notes dekho</summary><pre>'+esc(src.content)+'</pre></details><div class="q-actions"><button class="btn small danger" type="button" data-action="delete-source" data-id="'+src.id+'">Delete source</button></div></div>';
+  });
+  h+="</section>";
+  /* Study guide */
+  var selSources=state.sources.filter(function(s){return ui.srcSelected[s.id]});
+  h+='<section class="card mt8" style="padding:24px 28px" aria-label="Study guide"><h2 class="sec">📖 Study guide</h2><p class="dim small" style="margin:6px 0 0">Upar sources tick karo, phir unse summary, key points aur FAQs banao — sirf tumhare notes se.</p><button class="btn primary" type="button" data-action="make-guide" style="margin-top:14px">Build study guide ('+selSources.length+' selected)</button><div id="guideOut">';
+  if(ui.guide){
+    var g=ui.guide;
+    h+='<h3 class="sub" style="margin-top:20px">Summary</h3><p style="line-height:1.65;margin:8px 0 0">'+esc(g.summary)+'</p><h3 class="sub" style="margin-top:18px">Key points</h3><ul style="margin:8px 0 0;padding-left:20px;line-height:1.65">'+g.points.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+'</ul>';
+    if(g.faqs.length)h+='<h3 class="sub" style="margin-top:18px">FAQs from your sources</h3>'+g.faqs.map(function(f){return '<div class="qcard" style="margin-top:8px"><div class="q-text" style="font-size:14.5px">'+esc(f.q)+'</div><div style="font-size:14px;margin-top:6px;line-height:1.6">'+esc(f.a)+"</div></div>"}).join("");
+  }
+  h+="</div></section>";
+  /* Ask your notes */
+  h+='<section class="card mt4" style="padding:24px 28px" aria-label="Ask your notes"><h2 class="sec">✎ Ask your notes</h2><p class="dim small" style="margin:6px 0 0">Sawal poochho — jawab sirf selected sources se milega. Sources mein nahi hoga to saaf bol diya jayega.</p><div style="margin-top:14px" id="chatBox">'
+    +(ui.chat.length?ui.chat.map(function(m){
+      if(m.role==="user")return '<div class="chat-msg chat-user">'+esc(m.text)+"</div>";
+      return '<div class="chat-msg chat-bot"><span class="badge '+(m.inSources?"green":"amber")+'">'+(m.inSources?"From your sources":"Not in your sources")+'</span><div style="margin-top:6px">'+esc(m.text)+"</div></div>";
+    }).join(""):'<p class="dim small">Abhi koi sawal nahi — pehla sawal neeche likho.</p>')
+    +'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="askInput" placeholder="Apne notes se kuch poochho…" style="flex:1;min-width:200px" /><button class="btn primary" type="button" data-action="ask-notes">Ask</button></div></section>';
+  /* Add a source */
+  var firstSubj=state.subjects[0];
+  h+='<section class="glass mt6" style="padding:20px 24px"><h2 class="sec" style="font-size:17px">Add a source</h2><p class="dim small" style="margin:4px 0 12px;max-width:560px">Upload your notes file — PDF, Word (.docx), .txt or .md — or paste the text, give it a title, and file it under a subject (and a topic, if it belongs to one). PrepPilot reads the text out of the file; the file itself isn\'t stored.</p><div class="err" id="srcError"></div>'
+    +'<div class="form-row"><label class="field"><span>Subject</span><select id="srcSubject">'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label><label class="field"><span>Title</span><input type="text" id="srcTitle" placeholder="e.g. Unit 3 class notes" /></label></div>'
+    +'<label class="field"><span>Notes text</span><textarea id="srcText" placeholder="Notes yahan paste karo, ya file upload karo…" style="min-height:130px"></textarea></label>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="file-label" for="srcFile">📄 Upload notes file</label><input type="file" id="srcFile" accept="'+NOTES_ACCEPT+'" data-file-for="srcText" data-note-for="srcNote" /><button class="btn primary small" type="button" data-action="add-source">Save source</button></div><p class="dim small" id="srcNote" style="margin:8px 0 0"></p></section>';
+  return h;
+}
+</script>
+<script>
+"use strict";
+/* ============ PROGRESS / STUDY LOG ============ */
+function viewProgress(){
+  var today=todayStr(),h='<section class="hero"><h1>Study log.</h1><p class="lede">Every session counts. Log minutes, watch your streak grow, and see topics turn done.</p></section>';
+  var totalMin=state.sessions.reduce(function(s,x){return s+x.minutes},0);
+  var weekMin=state.sessions.filter(function(x){return x.date>=addDaysStr(today,-6)}).reduce(function(s,x){return s+x.minutes},0);
+  h+='<section class="grid2 mt6"><div class="card" style="padding:24px 28px"><h2 class="sec" style="font-size:15px">Your streak &amp; totals</h2><div class="stat-grid" style="margin-top:18px">'
+    +statCell(streakCount()+" days","Current streak")+statCell(totalMin+" min","Total logged ("+(totalMin/60).toFixed(1)+" hrs)")+statCell(weekMin+" min","Last 7 days")+statCell(state.sessions.length,"Sessions logged")
+    +"</div></div>"
+    +'<div class="card" style="padding:24px 28px"><h2 class="sec" style="font-size:15px">Log a session</h2><div class="err" id="logError" style="margin-top:12px"></div><div class="form-row"><label class="field"><span>Minutes studied</span><input type="number" id="logMinutes" min="5" max="720" step="5" placeholder="45" /></label><label class="field"><span>Subject (optional)</span><select id="logSubject"><option value="">General study</option>'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label></div><label class="field"><span>Note (optional)</span><input type="text" id="logNote" placeholder="e.g. Python Unit 3 — file handling" /></label><button class="btn primary" type="button" data-action="add-log">Add to study log</button></div></section>';
+  h+=weeklyReportHTML();
+  h+='<section style="margin-top:32px"><h2 class="sec" style="font-size:17px">Recent sessions</h2>';
+  if(!state.sessions.length)h+='<div class="mt4">'+emptyHTML("No sessions yet","Upar pehla session log karo — minutes aur streak yahin se banege.")+"</div>";
+  state.sessions.slice(0,15).forEach(function(l){
+    var s=l.subjectId?subjById(l.subjectId):null;
+    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+l.minutes+" min"+(l.note?" — "+esc(l.note):"")+'</div><div class="t-meta">'+esc(fmtDate(l.date))+(s?" · "+esc(s.code):"")+'</div></div><button class="icon-btn" type="button" data-action="delete-log" data-id="'+l.id+'" aria-label="Delete log entry">✕</button></div>';
+  });
+  return h+"</section>";
+}
+function weeklyReportHTML(){
+  var today=todayStr(),weekStart=addDaysStr(today,-6),prevStart=addDaysStr(today,-13),prevEnd=addDaysStr(today,-7);
+  var weekSessions=state.sessions.filter(function(x){return x.date>=weekStart});
+  var prevSessions=state.sessions.filter(function(x){return x.date>=prevStart&&x.date<=prevEnd});
+  var weekMin=weekSessions.reduce(function(s,x){return s+x.minutes},0),prevMin=prevSessions.reduce(function(s,x){return s+x.minutes},0);
+  var weekTasks=state.tasks.filter(function(t){return t.date>=weekStart&&t.date<=today});
+  var weekDone=weekTasks.filter(function(t){return t.done}).length;
+  var weekQuizzes=state.dailyQuizAttempts.filter(function(a){return a.date>=weekStart});
+  var quizAvg=weekQuizzes.length?Math.round(weekQuizzes.reduce(function(s,a){return s+a.correct/Math.max(1,a.total)},0)/weekQuizzes.length*100):null;
+  var weekMocks=state.mockAttempts.filter(function(a){return a.takenAt.slice(0,10)>=weekStart});
+  var overdue=state.tasks.filter(function(t){return!t.done&&t.date<today});
+  var unfinished=unfinishedTopics().length;
+  var hasData=state.sessions.length||weekTasks.length||weekQuizzes.length||weekMocks.length;
+  var h='<section class="glass mt6" style="padding:20px 24px;border-radius:16px" aria-label="Weekly report"><h2 class="sec" style="font-size:16px">📊 Weekly report</h2>';
+  if(!hasData){h+='<p class="dim small" style="margin:8px 0 0;line-height:1.6">Is hafte ka report banne ke liye pehle kuch logged hona chahiye — session log karo, Pomodoro chalao ya daily quiz do. Jaise-jaise data aayega, hafte bhar ka hisaab yahin dikhega.</p></section>';return h}
+  var byDay={};for(var i=0;i<7;i++)byDay[addDaysStr(today,-6+i)]=0;
+  weekSessions.forEach(function(x){if(byDay[x.date]!=null)byDay[x.date]+=x.minutes});
+  var maxDay=Math.max(1,Math.max.apply(null,Object.values(byDay)));
+  h+='<div class="week-bars">'+Object.keys(byDay).sort().map(function(d){var v=byDay[d];return '<div class="wb"><div class="small" style="font-weight:600">'+v+'</div><div class="col" style="height:'+Math.max(3,Math.round(v/maxDay*64))+'px"></div><div class="d">'+parseD(d).toLocaleDateString("en-IN",{weekday:"narrow"})+"</div></div>"}).join("")+"</div>"
+    +'<p style="font-size:14.5px;line-height:1.65;margin:14px 0 0">Is hafte <b>'+weekMin+' min</b> padhai'+(prevMin?" (pichle hafte "+prevMin+" min — "+(weekMin>=prevMin?"▲ "+(weekMin-prevMin)+" min zyada":"▼ "+(prevMin-weekMin)+" min kam")+")":"")+" · Plan tasks: <b>"+weekDone+"/"+weekTasks.length+"</b> done"
+    +(quizAvg!=null?" · Daily quiz average: <b>"+quizAvg+"%</b> ("+weekQuizzes.length+" quiz)":"")
+    +(weekMocks.length?" · Mock tests: <b>"+weekMocks.length+"</b> ("+weekMocks.reduce(function(s,a){return s+a.correct},0)+"/"+weekMocks.reduce(function(s,a){return s+a.total},0)+" sahi)":"")+"</p>"
+    +'<h3 class="sub" style="margin-top:16px;font-size:14px">Kya reh gaya</h3><ul style="margin:8px 0 0;padding-left:20px;line-height:1.7;font-size:14.5px">'
+    +(overdue.length?'<li><b style="color:var(--red)">'+overdue.length+" overdue block</b> <span class='dim'>— pichle dino ke blocks abhi tick nahi hue. Dashboard par “Overdue — catch up” mein milenge.</span></li>":"")
+    +(unfinished?'<li><b>'+unfinished+" topics</b> <span class='dim'>abhi unfinished hain — timetable rebuild karne se wo aane wale dino mein aa jayenge.</span></li>":"")
+    +(!overdue.length&&!unfinished?'<li><span class="dim">Sab clear — koi overdue block nahi, saare topics done. 🎉</span></li>':"")
+    +"</ul></section>";
+  return h;
+}
+</script>
+<script>
+"use strict";
+/* ============ GLOBAL CARDS: INSTALL + PROMO + WORKSPACE ============ */
+var deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstallPrompt=e;if(ui.view)renderAll()});
+function isStandaloneMode(){return window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true}
+function globalCardsHTML(){
+  var h="";
+  /* INSTALL */
+  var standalone=isStandaloneMode();
+  h+='<section class="card mt4" style="padding:24px 28px" aria-label="Install PrepPilot as an app"><h2 class="sec">Install as app</h2>';
+  if(standalone)h+='<p class="dim small" style="margin:6px 0 0;line-height:1.6"><b style="color:var(--go)">Tum pehle se app mode mein ho</b> — PrepPilot home screen se khula hai, bina browser UI ke. Study data is browser mein save hota hai, isliye apna backup (neeche Workspace card se) time-time par export kar lena.</p>';
+  else h+='<p class="dim small" style="margin:6px 0 0;line-height:1.6;max-width:560px">PrepPilot ko phone par app ki tarah install karo — home screen par icon aayega aur app full-screen khulega, bina browser UI ke. Jab tum PrepPilot ko phone ke browser (Chrome/Safari) mein khologe, install wahin se hoga; study data is browser mein hi rehta hai, isliye backup export karna yaad rakhna.</p>'
+    +'<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="button" data-action="install-app">'+(deferredInstallPrompt?"Install PrepPilot":"Install options dikhao")+'</button></div><div id="installHelp"></div>';
+  h+="</section>";
+  /* PROMO */
+  var mine=state.promoSubscribers[0]||null;
+  var subscribed=mine&&mine.status==="subscribed";
+  h+='<section class="card mt4" style="padding:24px 28px" aria-label="Promotional mails"><h2 class="sec">Promotional mails</h2><p class="dim small" style="margin:6px 0 0;max-width:560px;line-height:1.6">Get PrepPilot mails about website changes, new features and study offers on your email. Only the kinds you tick — unsubscribe anytime.</p><div class="err" id="promoError" style="margin-top:12px"></div><div class="okmsg" id="promoOk"></div>';
+  if(subscribed){
+    h+='<p style="font-size:14.5px;margin:12px 0 0">✓ <b>'+esc(mine.email)+'</b> subscribed hai — '+( [mine.updates?"Product updates":null,mine.features?"New features":null,mine.tips?"Study tips & offers":null].filter(Boolean).join(", ")||"koi kind nahi")+'</p><button class="btn small" type="button" data-action="promo-unsubscribe" style="margin-top:12px">Unsubscribe</button>';
+  } else {
+    if(mine&&mine.status==="unsubscribed")h+='<p class="dim small" style="margin:10px 0 0">Tum pehle unsubscribe kar chuke ho — dobara subscribe kar sakte ho.</p>';
+    h+='<label class="field" style="margin-top:12px"><span>Your email</span><input type="email" id="promoEmail" placeholder="you@example.com" value="'+(mine?esc(mine.email):"")+'" /></label>'
+      +'<label class="checkline"><input type="checkbox" id="promoUpdates" checked /> Product updates</label>'
+      +'<label class="checkline"><input type="checkbox" id="promoFeatures" checked /> New features</label>'
+      +'<label class="checkline"><input type="checkbox" id="promoTips" /> Study tips &amp; offers</label>'
+      +'<button class="btn primary" type="button" data-action="promo-subscribe" style="margin-top:10px">Subscribe</button>';
+  }
+  h+='<p class="dim" style="font-size:12.5px;margin:14px 0 0;line-height:1.6">No mail server is connected to PrepPilot yet, so subscribing only saves your email and choices here — nothing is sent automatically. Update mails are sent by the PrepPilot team from their own mailbox, only to people who opted in.</p>'
+    +promoOwnerHTML()
+    +"</section>";
+  /* WORKSPACE */
+  var counts=state.subjects.length+" subjects · "+state.topics.length+" topics · "+state.questions.length+" questions · "+state.flashcards.length+" flashcards · "+state.formulas.length+" formulas · "+state.sources.length+" sources · "+state.pyqs.length+" PYQs · "+state.dailyQuizAttempts.length+" daily quizzes · "+state.unitTests.length+" unit tests · "+state.sessions.length+" logged sessions";
+  h+='<section class="card mt4" style="padding:24px 28px" aria-label="Your workspace"><h2 class="sec">Your private workspace</h2><p class="dim small" style="margin:6px 0 0;line-height:1.6">'+counts+" — all stored only in this browser on this device, visible only to you.</p>"
+    +'<h3 class="sub" style="margin-top:18px">Backup — export / import</h3><p class="dim small" style="margin:4px 0 12px;line-height:1.6">Ye standalone file GitHub Pages par chalegi — data browser ke localStorage mein rehta hai. Browser data clear hone se pehle JSON backup export kar lo; naye browser/device par wahi backup import kar dena, sab wapas aa jayega.</p>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-action="export-backup">Export backup (.json)</button><label class="file-label" for="importFile">Import backup</label><input type="file" id="importFile" accept=".json,application/json" /></div><div class="err" id="importError" style="margin-top:12px"></div>'
+    +'<h3 class="sub" style="margin-top:20px">Start fresh</h3><p class="dim small" style="margin:4px 0 12px">Saara data is browser se hata kar khaali workspace se shuru karo. Ye wapas nahi aayega — pehle backup le lena.</p><button class="btn danger" type="button" data-action="wipe-all">Delete everything &amp; start fresh</button></section>';
+  return h;
+}
+function promoOwnerHTML(){
+  var subs=state.promoSubscribers.filter(function(s){return s.status==="subscribed"});
+  var h='<div style="margin-top:20px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><h3 class="sub">Send a promotional mail <span class="dim" style="font-weight:400">(owner)</span></h3>';
+  if(!subs.length){h+='<p class="dim small" style="margin:8px 0 0">Abhi koi subscriber nahi hai — pehla subscription upar se aayega.</p></div>';return h}
+  h+='<p class="dim small" style="margin:6px 0 10px">'+subs.length+" subscriber"+(subs.length===1?"":"s")+": "+subs.map(function(s){return esc(s.email)}).join(", ")+'</p>'
+    +'<label class="field"><span>Audience</span><select id="promoAudience"><option value="all">All subscribers</option><option value="updates">Product updates wale</option><option value="features">New features wale</option><option value="tips">Study tips &amp; offers wale</option></select></label>'
+    +'<label class="field"><span>Subject</span><input type="text" id="promoSubject" placeholder="What\'s new in PrepPilot" /></label>'
+    +'<label class="field"><span>Message</span><textarea id="promoMessage" placeholder="Update ki details yahan likho…"></textarea></label>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="promo-send">Open in my mail app</button><button class="btn small" type="button" data-action="promo-copy">Copy recipient list</button></div>'
+    +'<p class="dim" style="font-size:12.5px;margin:10px 0 0">Sending opens your own mail app with recipients in BCC — PrepPilot itself doesn\'t send mail yet.</p></div>';
+  return h;
+}
+function promoRecipients(){
+  var aud=(document.getElementById("promoAudience")||{}).value||"all";
+  return state.promoSubscribers.filter(function(s){return s.status==="subscribed"&&(aud==="all"||s[aud])}).map(function(s){return s.email});
+}
+</script>
+<script>
+"use strict";
+/* ============ ACTIONS ============ */
+function val(id){var el=document.getElementById(id);return el?el.value.trim():""}
+function saveTopicsTo(sid,list){
+  var existing={};subjTopics(sid).forEach(function(t){existing[t.title.toLowerCase()]=1});
+  var added=0;list.forEach(function(t){var k=t.title.toLowerCase();if(existing[k])return;existing[k]=1;state.topics.push({id:uid(),subjectId:sid,unit:t.unit||"",title:t.title,status:"todo"});added++});
+  return added;
+}
+function handleAction(action,el){
+  var id=el.getAttribute("data-id"),today=todayStr();
+  switch(action){
+  case "goto":switchView(el.getAttribute("data-view"));break;
+  case "toggle-task":{var t=state.tasks.filter(function(x){return x.id===id})[0];if(t){toggleTaskDone(id,!t.done);renderAll()}break}
+  case "delete-task":{var t2=state.tasks.filter(function(x){return x.id===id})[0];if(t2)askConfirm("Delete this task?","“"+t2.title+"” on "+fmtDate(t2.date)+" will be removed from your plan.","Delete task",function(){state.tasks=state.tasks.filter(function(x){return x.id!==id});save();renderAll();toast("Task deleted.")});break}
+  /* Pomodoro */
+  case "pomo-start":pomoStart();break;
+  case "pomo-pause":pomoPause();break;
+  case "pomo-reset":{ui.pomo.running=false;if(pomoTimer){clearInterval(pomoTimer);pomoTimer=null}ui.pomo.left=(ui.pomo.mode==="focus"?ui.pomo.focusMin:ui.pomo.breakMin)*60;renderAll();break}
+  case "pomo-skip":{var wasFocus=ui.pomo.mode==="focus";ui.pomo.running=false;if(pomoTimer){clearInterval(pomoTimer);pomoTimer=null}ui.pomo.mode=wasFocus?"break":"focus";ui.pomo.left=(ui.pomo.mode==="focus"?ui.pomo.focusMin:ui.pomo.breakMin)*60;renderAll();break}
+  case "pomo-focus":ui.pomo.focusMin=parseInt(el.getAttribute("data-n"),10);if(ui.pomo.mode==="focus"&&!ui.pomo.running)ui.pomo.left=ui.pomo.focusMin*60;renderAll();break;
+  case "pomo-break":ui.pomo.breakMin=parseInt(el.getAttribute("data-n"),10);if(ui.pomo.mode==="break"&&!ui.pomo.running)ui.pomo.left=ui.pomo.breakMin*60;renderAll();break;
+  /* Daily quiz */
+  case "quiz-start":quizStart();break;
+  case "quiz-reveal":if(ui.quiz){ui.quiz.revealed=true;renderAll()}break;
+  case "quiz-mark":quizMark(el.getAttribute("data-ok")==="1");break;
+  /* PYQ */
+  case "pyq-subject":ui.pyqSubject=id;renderAll();break;
+  case "pyq-kind":{document.getElementById("pyqKind").value=el.getAttribute("data-kind");document.getElementById("pyqKindLink").classList.toggle("active",el.getAttribute("data-kind")==="link");document.getElementById("pyqKindNote").classList.toggle("active",el.getAttribute("data-kind")==="note");document.getElementById("pyqLinkWrap").style.display=el.getAttribute("data-kind")==="link"?"":"none";document.getElementById("pyqNoteWrap").style.display=el.getAttribute("data-kind")==="note"?"":"none";break}
+  case "add-pyq":{
+    if(!ui.pyqSubject){showErr("pyqError","Pehle ek subject add karo — PYQ usi ke neeche save hoga.");break}
+    var title=val("pyqTitle"),kind=val("pyqKind")||"link",link=val("pyqLink"),note=val("pyqNote");
+    if(!title){showErr("pyqError","Paper ka title likho (e.g. End Term Paper).");break}
+    if(kind==="link"&&!link){showErr("pyqError","Paper ka link daalo, ya “Paste questions” chun kar questions paste karo.");break}
+    if(kind==="note"&&!note){showErr("pyqError","Questions paste karo, ya “Link” chun kar paper ka link daalo.");break}
+    state.pyqs.unshift({id:uid(),subjectId:ui.pyqSubject,title:title,year:val("pyqYear"),kind:kind,link:link,note:note});save();renderAll();toast("PYQ save ho gaya — neeche list mein hai.");break}
+  case "delete-pyq":askConfirm("Delete this PYQ?","Ye paper entry hat jayegi.","Delete PYQ",function(){state.pyqs=state.pyqs.filter(function(p){return p.id!==id});save();renderAll()});break;
+  /* Timetable */
+  case "tt-focus":document.getElementById("ttFocus").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
+  case "tt-break":document.getElementById("ttBreak").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
+  case "tt-strategy":document.getElementById("ttStrategy").value=id;document.querySelectorAll(".strat").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-id")===id)});break;
+  case "build-timetable":{
+    try{var r=buildCustomTimetable({dailyMinutes:Math.max(30,parseInt(val("ttDaily"),10)||120),startTime:val("ttStart")||"09:00",focusMinutes:parseInt(val("ttFocus"),10)||45,breakMinutes:parseInt(val("ttBreak"),10)||0,strategy:val("ttStrategy")||"balanced"});save();renderAll();showOk("ttOk","Timetable ban gaya — "+r.taskCount+" blocks, "+r.daysCount+" din. Neeche “Coming days” mein pura schedule hai.");toast("Custom timetable ban gaya — "+r.taskCount+" blocks.")}
+    catch(e){renderAll();showErr("ttError",e.message)}break}
+  case "build-plan-simple":{
+    try{var daily=Math.max(30,parseInt(val("ttDaily"),10)||state.settings.dailyMinutes||120);var n=buildPlan(daily);state.settings.dailyMinutes=daily;save();renderAll();showOk("ttOk","Simple plan ban gaya — "+n+" tasks. Dashboard par aaj ke blocks dekho.");toast("Plan ban gaya — "+n+" tasks.")}
+    catch(e){renderAll();showErr("ttError",e.message)}break}
+  }
+}
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-action]");if(!el)return;
+  handleAction(el.getAttribute("data-action"),el);
+});
+</script>
+<script>
+"use strict";
+function handleAction2(action,el){
+  var id=el.getAttribute("data-id");
+  switch(action){
+  /* Subjects */
+  case "toggle-subject":ui.expandedSubject=ui.expandedSubject===id?null:id;renderAll();break;
+  case "save-exam":{var s=subjById(id);var d=val("examDate-"+id),tm=val("examTime-"+id);if(!d){showErr("examErr-"+id,"Exam date chuno pehle.");break}s.examDate=d;s.examTime=tm;save();renderAll();toast("Exam date save ho gaya.");break}
+  case "add-subject":{
+    var name=val("subName"),code=val("subCode").toUpperCase(),exam=val("subExam");
+    if(!name){showErr("subjectError","Enter a subject name first.");break}
+    if(!code){showErr("subjectError","Enter a subject code (like CSE101).");break}
+    if(state.subjects.some(function(s){return s.code===code})){showErr("subjectError","A subject with code "+code+" already exists. Duplicate codes are blocked.");break}
+    if(!exam){showErr("subjectError","Exam date chuno — plan usi se banta hai.");break}
+    var ns={id:uid(),code:code,name:name,examDate:exam,examTime:val("subExamTime"),color:val("subColor")||COLORS[0]};
+    state.subjects.push(ns);ui.expandedSubject=ns.id;save();renderAll();toast(code+" added — ab iska syllabus add karo.");break}
+  case "delete-subject":{var s2=subjById(id);if(!s2)break;askConfirm("Delete "+s2.code+"?","This removes the subject, its topics, and every plan task, question, flashcard, formula, source, PYQ and unit test made from it.","Delete subject",function(){
+    state.subjects=state.subjects.filter(function(x){return x.id!==id});state.topics=state.topics.filter(function(x){return x.subjectId!==id});state.tasks=state.tasks.filter(function(x){return x.subjectId!==id});state.questions=state.questions.filter(function(x){return x.subjectId!==id});state.flashcards=state.flashcards.filter(function(x){return x.subjectId!==id});state.formulas=state.formulas.filter(function(x){return x.subjectId!==id});state.sources=state.sources.filter(function(x){return x.subjectId!==id});state.pyqs=state.pyqs.filter(function(x){return x.subjectId!==id});state.unitTests=state.unitTests.filter(function(x){return x.subjectId!==id});state.mockAttempts=state.mockAttempts.filter(function(x){return x.subjectId!==id});
+    if(ui.expandedSubject===id)ui.expandedSubject=null;save();renderAll();toast(s2.code+" deleted.")});break}
+  case "extract-syllabus":{var txt=val("syllabusText-"+id);if(txt.length<10){toast("Pehle syllabus paste karo ya file upload karo (kam se kam kuch lines).");break}ui.syllabusDraft={subjectId:id,topics:extractTopicsLocal(txt)};renderAll();break}
+  case "draft-topic-remove":if(ui.syllabusDraft){ui.syllabusDraft.topics.splice(parseInt(el.getAttribute("data-i"),10),1);renderAll()}break;
+  case "save-syllabus-draft":{if(ui.syllabusDraft){var added=saveTopicsTo(id,ui.syllabusDraft.topics);ui.syllabusDraft=null;save();renderAll();toast(added+" topics save ho gaye.")}break}
+  case "make-studyset":{
+    var ntxt=val("notesText-"+id);if(ntxt.length<10){toast("Pehle notes paste karo ya file upload karo.");break}
+    var tops=extractTopicsLocal(ntxt).slice(0,30),qs=[],off=0;
+    tops.slice(0,8).forEach(function(t){var tmpTopic={id:"draft-"+t.title,subjectId:id,title:t.title};makeQuestionsForTopic({id:null,title:t.title},null,2,off).forEach(function(q){qs.push({question:q.question,answer:q.answer,topicTitle:t.title})});off+=2});
+    ui.notesDraft={subjectId:id,topics:tops,questions:qs,formulas:extractFormulasLocal(ntxt)};renderAll();toast("Study set ready hai — review karke save karo.");break}
+  case "save-studyset-topics":if(ui.notesDraft){var a2=saveTopicsTo(id,ui.notesDraft.topics);save();renderAll();toast(a2+" topics save ho gaye.")}break;
+  case "save-studyset-questions":if(ui.notesDraft){var addedQ=0;ui.notesDraft.questions.forEach(function(q){var topic=state.topics.filter(function(t){return t.subjectId===id&&t.title===q.topicTitle})[0];if(state.questions.some(function(x){return x.question===q.question&&x.subjectId===id}))return;state.questions.unshift({id:uid(),subjectId:id,topicId:topic?topic.id:null,question:q.question,answer:q.answer,mastered:false,wrongCount:0});addedQ++});save();renderAll();toast(addedQ+" questions Practice mein save ho gaye.")}break;
+  case "save-studyset-formulas":if(ui.notesDraft){var af=0;ui.notesDraft.formulas.forEach(function(f){if(state.formulas.some(function(x){return x.formula===f.formula&&x.subjectId===id}))return;state.formulas.push({id:uid(),subjectId:id,topicId:null,title:f.title,formula:f.formula,note:f.note||""});af++});save();renderAll();toast(af+" formulas Revise mein save ho gaye.")}break;
+  case "clear-studyset":ui.notesDraft=null;renderAll();break;
+  case "cycle-topic":{var t=topicById(id);if(!t)break;t.status=t.status==="todo"?"learning":t.status==="learning"?"done":"todo";state.tasks.forEach(function(x){if(x.topicId===id&&x.kind==="learn")x.done=t.status==="done"});save();renderAll();break}
+  case "delete-topic":{var t3=topicById(id);if(!t3)break;askConfirm("Delete this topic?","“"+t3.title+"” will be removed. Tasks already planned for it stay in your planner.","Delete topic",function(){state.topics=state.topics.filter(function(x){return x.id!==id});state.tasks.forEach(function(x){if(x.topicId===id)x.topicId=null});state.questions.forEach(function(x){if(x.topicId===id)x.topicId=null});state.flashcards.forEach(function(x){if(x.topicId===id)x.topicId=null});state.formulas.forEach(function(x){if(x.topicId===id)x.topicId=null});state.sources.forEach(function(x){if(x.topicId===id)x.topicId=null});save();renderAll();toast("Topic deleted.")});break}
+  case "add-topic":{var title=val("newTopicTitle-"+id);if(!title){toast("Topic title likho pehle.");break}if(subjTopics(id).some(function(t){return t.title.toLowerCase()===title.toLowerCase()})){toast("That topic is already in this subject's list.");break}state.topics.push({id:uid(),subjectId:id,unit:val("newTopicUnit-"+id),title:title,status:"todo"});save();renderAll();toast("Topic add ho gaya.");break}
+  /* Practice */
+  case "practice-subject":ui.practiceSubject=id;renderAll();break;
+  case "gen-count":document.getElementById("genCount").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
+  case "generate-questions":{
+    var sid=ui.practiceSubject,tops=subjTopics(sid);
+    if(!tops.length){showErr("qError","Add topics for this subject first (Subjects → paste syllabus → Extract topics). Questions can't be generated from an empty syllabus.");break}
+    var topicSel=val("genTopic"),count=parseInt(val("genCount"),10)||10,made=0;
+    var pool=topicSel==="all"?tops:tops.filter(function(t){return t.id===topicSel});
+    for(var i=0;i<count;i++){var topic=pool[i%pool.length];var other=pool.length>1?pool[(i+1)%pool.length].title:null;var made1=makeQuestionsForTopic(topic,other,1,i*2+pool.length)[0];if(state.questions.some(function(q){return q.question===made1.question&&q.subjectId===sid}))continue;state.questions.unshift({id:uid(),subjectId:sid,topicId:topic.id,question:made1.question,answer:made1.answer,mastered:false,wrongCount:0});made++}
+    save();renderAll();toast(made?made+" questions generate ho gaye.":"Those questions are already in your bank.");break}
+  case "q-filter":ui.practiceFilter=el.getAttribute("data-f");renderAll();break;
+  case "q-reveal":{var ans=document.getElementById("ans-"+id);if(ans)ans.classList.toggle("show");break}
+  case "q-right":case "q-wrong":{var q=state.questions.filter(function(x){return x.id===id})[0];if(q){if(action==="q-right"){q.mastered=true}else{q.wrongCount=(q.wrongCount||0)+1;q.mastered=false}save();renderAll();toast(action==="q-right"?"Sahi jawab — mastered mark ho gaya.":"Galat mark kiya — ye topic weak topics mein jayega.")}break}
+  case "q-mastered":{var q2=state.questions.filter(function(x){return x.id===id})[0];if(q2){q2.mastered=!q2.mastered;save();renderAll()}break}
+  case "delete-question":askConfirm("Delete this question?","It will be removed from your question bank.","Delete question",function(){state.questions=state.questions.filter(function(x){return x.id!==id});save();renderAll()});break;
+  case "add-question":{var qq=val("ownQ"),aa=val("ownA");if(!qq||!aa){showErr("addQError","Question aur model answer dono likho.");break}state.questions.unshift({id:uid(),subjectId:id,topicId:null,question:qq,answer:aa,mastered:false,wrongCount:0});save();renderAll();toast("Question save ho gaya.");break}
+  }
+}
+var _handleAction=handleAction;
+handleAction=function(action,el){if(["goto","toggle-task","delete-task","pomo-start","pomo-pause","pomo-reset","pomo-skip","pomo-focus","pomo-break","quiz-start","quiz-reveal","quiz-mark","pyq-subject","pyq-kind","add-pyq","delete-pyq","tt-focus","tt-break","tt-strategy","build-timetable","build-plan-simple"].indexOf(action)>=0)_handleAction(action,el);else handleAction2(action,el)};
+</script>
+<script>
+"use strict";
+function handleAction3(action,el){
+  var id=el.getAttribute("data-id");
+  switch(action){
+  /* Revise */
+  case "revise-subject":ui.reviseSubject=id;ui.flashIdx=0;ui.flashFlipped=false;renderAll();break;
+  case "generate-flashcards":{
+    var tops=subjTopics(id);if(!tops.length){toast("Is subject mein pehle topics add karo — flashcards unhi se bante hain.");break}
+    var sel=val("flashGenTopic"),pool=sel==="all"?tops:tops.filter(function(t){return t.id===sel}),made=0;
+    pool.forEach(function(t){
+      var qs=state.questions.filter(function(q){return q.topicId===t.id});
+      var front="Explain: "+t.title,back=qs.length?qs[0].answer:"Definition, key points aur ek example ke saath "+t.title+" samjhao — ye card tumhare topic se bana hai, answer apne notes se verify karo.";
+      if(state.flashcards.some(function(c){return c.front===front&&c.subjectId===id}))return;
+      state.flashcards.push({id:uid(),subjectId:id,topicId:t.id,front:front,back:back,known:false,misses:0});made++;
+      var front2="Key terms: "+t.title,back2="Is topic ke 3–5 sabse important terms, unki one-line definitions ke saath yaad karo.";
+      if(!state.flashcards.some(function(c){return c.front===front2&&c.subjectId===id})){state.flashcards.push({id:uid(),subjectId:id,topicId:t.id,front:front2,back:back2,known:false,misses:0});made++}
+    });
+    save();renderAll();toast(made?made+" flashcards ban gaye.":"Flashcards pehle se maujood hain.");break}
+  case "flash-flip":ui.flashFlipped=!ui.flashFlipped;renderAll();break;
+  case "flash-prev":{var n=state.flashcards.filter(function(c){return c.subjectId===ui.reviseSubject&&(ui.flashTopic==="all"||c.topicId===ui.flashTopic)}).length;ui.flashIdx=(ui.flashIdx-1+n)%Math.max(1,n);ui.flashFlipped=false;renderAll();break}
+  case "flash-next":{var n2=state.flashcards.filter(function(c){return c.subjectId===ui.reviseSubject&&(ui.flashTopic==="all"||c.topicId===ui.flashTopic)}).length;ui.flashIdx=(ui.flashIdx+1)%Math.max(1,n2);ui.flashFlipped=false;renderAll();break}
+  case "flash-known":case "flash-miss":{var c=state.flashcards.filter(function(x){return x.id===id})[0];if(c){if(action==="flash-known")c.known=true;else{c.known=false;c.misses=(c.misses||0)+1}save();
+    var list=state.flashcards.filter(function(x){return x.subjectId===ui.reviseSubject&&(ui.flashTopic==="all"||x.topicId===ui.flashTopic)});ui.flashIdx=Math.min(ui.flashIdx+1,list.length-1);if(ui.flashIdx<0)ui.flashIdx=0;ui.flashFlipped=false;renderAll()}break}
+  case "delete-flashcard":askConfirm("Delete this flashcard?","Ye card deck se hat jayega.","Delete card",function(){state.flashcards=state.flashcards.filter(function(x){return x.id!==id});save();renderAll()});break;
+  case "add-flashcard":{var f=val("flashFront"),b=val("flashBack");if(!f||!b){showErr("flashError","Front aur back dono likho.");break}state.flashcards.push({id:uid(),subjectId:id,topicId:null,front:f,back:b,known:false,misses:0});save();renderAll();toast("Flashcard save ho gaya.");break}
+  case "extract-formulas":{var ft=val("formulaText-"+id);if(ft.length<5){toast("Pehle notes paste karo ya file upload karo.");break}ui.formulaDraft={subjectId:id,formulas:extractFormulasLocal(ft)};renderAll();break}
+  case "save-formula-draft":{if(ui.formulaDraft){var af=0;ui.formulaDraft.formulas.forEach(function(f){if(state.formulas.some(function(x){return x.formula===f.formula&&x.subjectId===id}))return;state.formulas.push({id:uid(),subjectId:id,topicId:null,title:f.title,formula:f.formula,note:f.note||""});af++});ui.formulaDraft=null;save();renderAll();toast(af+" formulas save ho gaye.")}break}
+  case "delete-formula":askConfirm("Delete this formula?","Ye formula sheet se hat jayega.","Delete formula",function(){state.formulas=state.formulas.filter(function(x){return x.id!==id});save();renderAll()});break;
+  case "add-formula":{var ft2=val("formulaTitle"),fv=val("formulaValue");if(!ft2||!fv){showErr("formulaError","Name aur formula dono likho.");break}state.formulas.push({id:uid(),subjectId:id,topicId:null,title:ft2,formula:fv,note:val("formulaNoteText")});save();renderAll();toast("Formula save ho gaya.");break}
+  /* Mock test */
+  case "mock-subject":ui.mock.subjectId=id;renderAll();break;
+  case "mock-count":ui.mock.count=parseInt(el.getAttribute("data-n"),10);renderAll();break;
+  case "mock-mpq":ui.mock.minsPerQ=parseInt(el.getAttribute("data-n"),10);renderAll();break;
+  case "mock-start":{
+    var sq=state.questions.filter(function(q){return q.subjectId===ui.mock.subjectId});
+    var qs=sq.slice(0,Math.min(ui.mock.count,sq.length));
+    ui.mock={phase:"running",subjectId:ui.mock.subjectId,count:ui.mock.count,minsPerQ:ui.mock.minsPerQ,qs:qs,idx:0,revealed:false,answers:{},left:qs.length*ui.mock.minsPerQ*60,elapsed:0};
+    renderAll();mockStartTimer();break}
+  case "mock-reveal":ui.mock.revealed=true;renderAll();break;
+  case "mock-mark":{var m=ui.mock,cur=m.qs[m.idx],ok=el.getAttribute("data-ok")==="1";m.answers[cur.id]=ok;if(!ok)cur.wrongCount=(cur.wrongCount||0)+1;if(m.idx+1<m.qs.length){m.idx++;m.revealed=false;save();renderAll()}else{save();mockFinish()}break}
+  case "mock-finish":mockFinish();break;
+  case "mock-reset":ui.mock={phase:"setup",subjectId:ui.mock.subjectId,count:10,minsPerQ:2};renderAll();break;
+  /* UT tracker */
+  case "add-ut":{var usid=val("utSubject"),ut=val("utTitle"),ud=val("utDate");if(!usid){showErr("utError","Pehle ek subject add karo.");break}if(!ut){showErr("utError","UT ka title likho (e.g. UT-1).");break}if(!ud){showErr("utError","UT ki date chuno.");break}state.unitTests.push({id:uid(),subjectId:usid,title:ut,date:ud,maxMarks:Math.max(1,parseInt(val("utMax"),10)||20),marks:null});save();renderAll();toast("Unit test add ho gaya.");break}
+  case "ut-save-marks":{var u=state.unitTests.filter(function(x){return x.id===id})[0];var mv=parseInt(val("utMarks-"+id),10);if(u&&!isNaN(mv)){u.marks=Math.max(0,Math.min(u.maxMarks,mv));save();renderAll();toast("Marks save ho gaye.")}break}
+  case "delete-ut":askConfirm("Delete this unit test?","Ye UT entry hat jayegi.","Delete UT",function(){state.unitTests=state.unitTests.filter(function(x){return x.id!==id});save();renderAll()});break;
+  /* Sources */
+  case "make-guide":{var sel=state.sources.filter(function(s){return ui.srcSelected[s.id]});if(!sel.length){toast("Pehle kam se kam ek source tick karo.");break}ui.guide=buildStudyGuide(sel);renderAll();toast("Study guide ban gaya.");break}
+  case "ask-notes":{
+    var qtext=val("askInput");if(!qtext)break;
+    var sel2=state.sources.filter(function(s){return ui.srcSelected[s.id]});
+    ui.chat.push({role:"user",text:qtext});
+    if(!sel2.length)ui.chat.push({role:"assistant",text:"Pehle upar kam se kam ek source tick karo — jawab sirf selected sources se milega.",inSources:false});
+    else{var ans=askNotesLocal(qtext,sel2);ui.chat.push({role:"assistant",text:ans.answer,inSources:ans.inSources})}
+    renderAll();break}
+  case "delete-source":askConfirm("Delete this source?","Ye notes source hat jayega — study guide aur Ask ke jawabon mein ye nahi milega.","Delete source",function(){state.sources=state.sources.filter(function(x){return x.id!==id});delete ui.srcSelected[id];save();renderAll()});break;
+  case "add-source":{var ssid=val("srcSubject"),stitle=val("srcTitle"),stext=val("srcText");if(!ssid){showErr("srcError","Pehle ek subject add karo.");break}if(!stitle){showErr("srcError","Source ko ek title do.");break}if(stext.length<10){showErr("srcError","Notes paste karo ya file upload karo (thoda lamba text chahiye).");break}var nsrc={id:uid(),subjectId:ssid,topicId:null,title:stitle,content:stext.slice(0,20000),createdAt:new Date().toISOString()};state.sources.unshift(nsrc);ui.srcSelected[nsrc.id]=true;save();renderAll();toast("Source save ho gaya — study guide bana sakte ho.");break}
+  /* Progress */
+  case "add-log":{var mins=parseInt(val("logMinutes"),10);if(isNaN(mins)||mins<1){showErr("logError","Enter how many minutes you studied.");break}state.sessions.unshift({id:uid(),date:todayStr(),subjectId:val("logSubject")||null,minutes:mins,note:val("logNote")});save();renderAll();toast(mins+" minutes logged. Keep the streak alive.");break}
+  case "delete-log":state.sessions=state.sessions.filter(function(x){return x.id!==id});save();renderAll();break;
+  /* Global cards */
+  case "install-app":{
+    if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(function(){deferredInstallPrompt=null;toast("Install ho raha hai — PrepPilot tumhare home screen / app list mein aa jayega.")});}
+    else{var help=document.getElementById("installHelp");if(help)help.innerHTML='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px" class="small"><b>Android (Chrome):</b> Browser menu (⋮) → “Install app” / “Add to Home screen”.<br/><br/><b>iPhone (Safari):</b> Neeche <b>Share</b> button tap karo → <b>“Add to Home Screen”</b> chuno → Add. PrepPilot home screen par app icon ke saath aa jayega.</div>'}
+    break}
+  case "promo-subscribe":{
+    var email=val("promoEmail");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr("promoError","Sahi email likho (e.g. you@example.com).");break}
+    var kinds={updates:document.getElementById("promoUpdates").checked,features:document.getElementById("promoFeatures").checked,tips:document.getElementById("promoTips").checked};
+    if(!kinds.updates&&!kinds.features&&!kinds.tips){showErr("promoError","Kam se kam ek kind tick karo.");break}
+    state.promoSubscribers=[{id:(state.promoSubscribers[0]||{}).id||uid(),email:email,updates:kinds.updates,features:kinds.features,tips:kinds.tips,status:"subscribed"}];
+    save();renderAll();toast("Subscribed! Sirf tick ki hui mails hi aayengi.");break}
+  case "promo-unsubscribe":if(state.promoSubscribers[0]){state.promoSubscribers[0].status="unsubscribed";save();renderAll();toast("Unsubscribed — ab koi promotional mail nahi aayega.")}break;
+  case "promo-send":{var recips=promoRecipients();if(!recips.length){toast("Is audience mein koi recipient nahi hai.");break}var subj=val("promoSubject")||"PrepPilot update",msg=val("promoMessage");window.location.href="mailto:?bcc="+encodeURIComponent(recips.join(","))+"&subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(msg);toast(recips.length+" recipients ke saath mail app khul raha hai.");break}
+  case "promo-copy":{var recips2=promoRecipients();if(!recips2.length){toast("Is audience mein koi recipient nahi hai.");break}if(navigator.clipboard)navigator.clipboard.writeText(recips2.join(", ")).then(function(){toast("Recipient list copy ho gayi ("+recips2.length+").")});break}
+  case "export-backup":{
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="preppilot-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Backup download ho gaya.");break}
+  case "wipe-all":askConfirm("Delete everything?","Subjects, topics, plan, questions, sources — sab is browser se hat jayega. Pehle backup export kar lena.","Delete everything",function(){state=emptyState();ui.chat=[];ui.guide=null;ui.srcSelected={};save();renderAll();toast("Workspace khaali ho gaya — fresh start.")});break;
+  }
+}
+var _h2=handleAction;
+handleAction=function(action,el){_h2(action,el);handleAction3(action,el)};
+/* Change events: file uploads, selects, checkboxes, import */
+document.addEventListener("change",function(e){
+  var el=e.target;
+  if(el.hasAttribute("data-file-for")){handleNotesFile(el,el.getAttribute("data-file-for"),el.getAttribute("data-note-for"));return}
+  if(el.id==="importFile"){
+    var file=el.files&&el.files[0];el.value="";if(!file)return;
+    file.text().then(function(txt){
+      try{var data=JSON.parse(txt);if(!data||!Array.isArray(data.subjects))throw new Error("bad");
+        var base=emptyState();Object.keys(base).forEach(function(k){if(data[k]!=null)base[k]=data[k]});base.settings=Object.assign(emptyState().settings,data.settings||{});
+        state=base;save();renderAll();toast("Backup import ho gaya — saara data wapas aa gaya.");
+      }catch(err){showErr("importError","Ye file valid PrepPilot backup nahi lagti — export ki hui .json file chuno.")}
+    });return;
+  }
+  if(el.getAttribute("data-action-change")==="src-select"){ui.srcSelected[el.getAttribute("data-id")]=el.checked;renderAll();return}
+  if(el.id==="flashFilter"){ui.flashTopic=el.value;ui.flashIdx=0;ui.flashFlipped=false;renderAll();return}
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target&&e.target.id==="askInput"){e.preventDefault();handleAction("ask-notes",e.target)}
+});
+/* Installable: blob manifest + generated icons (single-file PWA) */
+(function(){
+  try{
+    function iconURL(size){var c=document.createElement("canvas");c.width=size;c.height=size;var g=c.getContext("2d");g.fillStyle="#0071e3";g.beginPath();g.roundRect(0,0,size,size,size*0.22);g.fill();g.fillStyle="#ffffff";g.font="700 "+Math.round(size*0.52)+"px -apple-system,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("P",size/2,size/2+size*0.03);return c.toDataURL("image/png")}
+    var manifest={name:"PrepPilot — AI Study Copilot",short_name:"PrepPilot",start_url:".",display:"standalone",background_color:"#f5f5f7",theme_color:"#f5f5f7",icons:[{src:iconURL(192),sizes:"192x192",type:"image/png"},{src:iconURL(512),sizes:"512x512",type:"image/png"}]};
+    var link=document.createElement("link");link.rel="manifest";link.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(manifest));document.head.appendChild(link);
+    var apple=document.createElement("link");apple.rel="apple-touch-icon";apple.href=iconURL(180);document.head.appendChild(apple);
+  }catch(e){}
+})();
+renderAll();
+</script>
+</body>
+</html>
