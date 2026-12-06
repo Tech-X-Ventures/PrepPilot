@@ -1,124 +1,125 @@
-# PrepPilot — Localhost par chalao
+# PrepPilot
 
-Tech-X-Ventures ka pehla product, **PrepPilot** — AI study copilot jo syllabus/notes
-se daily revision plan aur practice questions banata hai. Ye folder tumhare apne
-computer par chalane ke liye hai.
+**PrepPilot is a free AI study copilot for BTech students.** Feed it your syllabus and notes, and it builds a daily revision plan and exam-style practice questions — with progress tracking, mock tests, flashcards, and more.
 
-## Kya-kya kar sakta hai (current version)
+Built by [Tech-X-Ventures](https://github.com/Tech-X-Ventures).
 
-- **Subjects + exam dates** — 5 Semester 1 subjects pehle se seed hote hain
-- **Syllabus se topics** — paste karo ya file upload karo (PDF, Word .docx, .txt, .md)
-- **Daily revision plan + customised learning timetable** — apna start time,
-  roz ke minutes, focus block (25/45/60/90 min), break aur style
-  (Balanced / Exam first / Weak topics first / Rotation) set karo; har topic
-  ko date ke saath start–end time milta hai
-- **Practice questions** — apne topics se, khud bhi add kar sakte ho
-- **Mock test mode** — timer ke saath test, end mein score + history
-- **Flashcards** — flip cards, Know it / Still learning tracking
-- **Weak topics** — jahan galat hua, wo topics alag se dikhte hain
-- **UT tracker** — unit tests ki dates aur marks
-- **Formula sheet** — har subject ki formulas ek jagah
-- **Sources (NotebookLM-style)** — apne notes save karo, summary + key points +
-  FAQs banao, aur **Ask your notes** se sawal poochho — jawab sirf tumhare
-  notes se aata hai
-- **Notes upload** — notes paste ya file upload karo, usi se topics, questions
-  aur formulas banenge
-- **Pomodoro timer** — 25 min focus + 5 min break, auto study log mein jata hai
-- **Daily quiz** — roz 5 questions, weak topics pehle
-- **Weekly report** — pichle 7 din ka hisaab: minutes chart, comparison, kya reh gaya
-- **Syllabus tracker** — har subject ka completion %
-- **Exam countdown + PYQ** — har exam ka live countdown, apne PYQ save karne ki jagah
-- **Install as app** — manifest + icons, phone par app ki tarah install hota hai
-- **Promotional mails** — dashboard par email signup (Product updates, New features,
-  Study tips & offers); tumhare liye subscriber list + compose panel, mail tumhare
-  apne mail app se BCC mein jati hai (koi mail server connected nahi hai)
-- **Study log + progress/streaks** — sab kuch tumhare private workspace mein
+🌐 **Website:** https://tech-x-ventures.github.io/PrepPilot/
 
-## Kya-kya hai is folder mein
+---
 
-- `server.mjs` — Local server (Bun), frontend serve karta hai + `./actions` API chalata hai
-- `server-node.mjs` — Wahi server, **Node.js ke liye — Bun bilkul nahi chahiye**
-- `public/` — Bana hua (built) PrepPilot frontend, wahi jo Muse mein dikhta hai
-- `server/actions.js` — Asli server actions (bundled): subjects, plan, questions, log,
-  timetable, mock tests, flashcards, sources, PYQ, promo mails — sab kuch
-- `source/` — Poora original source code (React client + TypeScript server)
-- `drizzle/` — Database migrations (SQLite tables)
-- `data/` — Local database yahan banta hai (`data/preppilot.db`, first run par)
-- `package.json` — Sirf `drizzle-orm` dependency
+## What it does
 
-## Chalane ke steps (Windows / Mac / Linux — same)
+| Area | What you get |
+|---|---|
+| **Subjects & exams** | Add your subjects with exam dates and times. Your workspace is private — every visitor starts with their own empty workspace. |
+| **Syllabus → topics** | Paste your syllabus or upload a file, and PrepPilot extracts the topics for each subject. |
+| **Daily revision plan** | Build My Plan turns your topics into a day-by-day plan with minutes split per topic. |
+| **Customised learning timetable** | Set your start time, daily minutes, focus-block length, breaks, and style (Balanced, Exam first, Weak topics first, or Rotation). Every topic gets a dated start–end slot, with a full revision day before each exam. |
+| **Practice questions** | Exam-style questions generated from your own topics, with marks and answer outlines. |
+| **Mock tests** | Timed tests from your saved questions, with a score screen and attempt history. |
+| **Flashcards** | Flip cards generated from your topics, with Know it / Still learning tracking. |
+| **Weak topics** | Topics where you actually slip up, counted from your wrong answers in practice, mock tests, and flashcards. |
+| **UT tracker** | Keep every unit-test date and marks, with percentages and an average. |
+| **Formula sheet** | One place for each subject's formulas — extract them from notes or add them by hand. |
+| **Sources (NotebookLM-style)** | Save your notes as sources, generate a summary, key points, and FAQs grounded only in those sources, and Ask your notes — answers are badged "From your sources" or clearly say "Not in your sources". |
+| **File upload** | Upload PDF, Word (.docx), .txt, or .md notes instead of copy-pasting. Text is extracted and used exactly like pasted notes. |
+| **Pomodoro timer** | Focus timer (25 min focus + 5 min break by default, both adjustable). Finished focus blocks are saved to your study log automatically. |
+| **Daily quiz** | Five questions a day from your own question bank, weak topics first. |
+| **Weekly report** | The last 7 days at a glance — minutes per day, comparison with the previous week, and what is still left. |
+| **Syllabus tracker** | Completion percentage for every subject, from topic statuses. |
+| **Exam countdown & PYQs** | Live countdown to each exam, plus a place to save your own previous-year question papers (links or pasted questions). |
+| **Promotional mails** | Visitors can subscribe for product updates, new features, and study tips. The owner composes mails from the dashboard and sends them through their own mail app. |
 
-**Option A — Node se (Bun nahi chahiye, recommended):**
-Node 22.5+ chahiye, Node 24 LTS best hai. `node --version` se check karo.
-```
-cd preppilot-localhost
+---
+
+## Run it on your computer
+
+PrepPilot runs locally with Bun or Node.js and a local SQLite database. No account, no sign-in, no cloud needed.
+
+**Option A — Node.js (recommended, no Bun needed)**
+
+Requires Node 22.5+ (Node 24 LTS is best). Check with `node --version`.
+
+```bash
 npm install
 npm run start:node
 ```
-Node 22 par `node:sqlite` ka error aaye to ye chalao:
-`node --experimental-sqlite server-node.mjs`
 
-**Option B — Bun se:**
-Bun ek fast JavaScript runtime hai, Node ki tarah. Agar pehle se hai to skip karo.
-Bun ki official site se apne OS ke liye install command lo, phir terminal band
-karke dobara kholo, aur check karo: `bun --version`
+On Node 22, if you see a `node:sqlite` error, run:
+
+```bash
+node --experimental-sqlite server-node.mjs
 ```
-cd preppilot-localhost
+
+**Option B — Bun**
+
+```bash
 bun install
 bun run start
 ```
 
-Dono mein browser mein ye kholo:
+Then open http://localhost:3000 in your browser. To stop the server, press `Ctrl + C` in the terminal.
+
+To use a different port:
+
+```bash
+PORT=4000 npm run start:node
 ```
-http://localhost:3000
+
+### First run
+
+On the first run, five Semester 1 subjects are seeded as an example (CSE101, CSE102, CSE103, MAT001, ECE001). Everything you add afterwards — subjects, topics, plans, questions, study log — is saved in `data/preppilot.db` on your own computer. **Do not share that folder or the database file publicly** — it holds your personal study data.
+
+To reset the database, stop the server, delete `data/preppilot.db`, and start again (the example subjects will be seeded again).
+
+---
+
+## Project structure
+
 ```
-Band karne ke liye terminal mein `Ctrl + C` dabao.
+.
+├── public/            Built frontend (served by the local server)
+├── server/
+│   └── actions.js     Bundled server actions (subjects, plan, questions, log, …)
+├── server.mjs         Local server (Bun)
+├── server-node.mjs    Local server (Node.js — no Bun needed)
+├── source/            Original source code (React client + TypeScript server)
+│   ├── client/        React app
+│   └── server/src/    Server actions (actions.ts) and schema (schema.ts)
+├── drizzle/           SQLite migrations
+└── data/              Local database (created on first run, never committed)
+```
 
-Port badalna ho to: `PORT=4000 npm run start:node` ya `PORT=4000 bun server.mjs` — phir localhost:4000 kholo.
+---
 
-## Tumhara data
+## How it works
 
-- Pehli baar server chalate hi tumhare 5 Semester 1 subjects seed honge:
-  CSE101 (14 Dec 2026), CSE102 (16 Dec), CSE103 (18 Dec), MAT001 (22 Dec),
-  ECE001 (24 Dec) — sab 10:00 AM – 12:30 PM.
-- Uske baad jo bhi add karoge — subjects, topics, plan, questions, study log —
-  wo sab `data/preppilot.db` mein save hota hai, tumhare computer par hi.
-- **Ye sirf tumhari personal copy hai.** Is folder ya `data/preppilot.db` ko
-  public mat karo / share mat karo, warna tumhare exam dates aur data dikh jayenge.
+- **Your data stays yours.** Everything is stored in a local SQLite database. There is no account system and no data leaves your computer.
+- **AI generation.** In the hosted version, topics and questions are generated with real AI. On localhost, generation uses a simple local fallback that splits your syllabus into topics and builds template questions — everything else (subjects, plan builder, questions, study log, progress) works exactly the same.
+- **No external content.** PrepPilot has no built-in question bank. Mock tests, flashcards, and quizzes are built from *your* topics and questions. Previous-year papers are ones you save yourself.
+- **File upload limits.** Files over 10 MB are refused. Scanned PDFs (images with no text layer) cannot be read — text extraction needs a real text layer, not OCR.
 
-## Kya localhost par alag hoga (sach bata raha hoon)
+---
 
-- **AI extract / generate:** Muse wale version mein asli AI syllabus se topics
-  nikalta hai aur questions banata hai. Localhost par AI nahi hai — server mein
-  ek local template fallback hai jo lines/units se topics nikalta hai, template
-  questions aur flashcards banata hai, aur study guide / Ask your notes ke liye
-  tumhare saved sources ko quote karta hai (jawab sources mein na mile to saaf
-  bol deta hai). File se text nikalna (PDF / .docx / .txt / .md) asli hai —
-  wo local hi chalta hai. Baaki sab — subjects, plan builder, timetable,
-  questions add karna, study log, progress — bilkul same kaam karta hai.
-- **Login:** PrepPilot mein koi login nahi hai — seedha dashboard khulta hai,
-  koi sign-in ya account nahi.
-- **Install as app / offline:** Install prompt aur home-screen app kaam karta hai,
-  par is localhost setup mein bhi service worker nahi hai, isliye guaranteed
-  offline khulna nahi hai — fresh data ke liye server chalu aur internet chahiye.
-- **Doosre users:** Localhost par sirf tum ho — owner workspace. Muse wale
-  version ki tarah har visitor ko alag khali workspace yahan nahi milega.
+## Tech stack
 
-## Agar kuch na chale
+React 19 · TypeScript · Drizzle ORM · SQLite · Tailwind CSS · Bun / Node.js
 
-- `bun: command not found` — terminal dobara kholo, ya Bun dobara install karo.
-  Node use kar rahe ho to Bun ki zaroorat hi nahi hai, `npm run start:node` chalao.
-- `node:sqlite` ka error aaye — Node 24 install karo, ya
-  `node --experimental-sqlite server-node.mjs` se chalao.
-- `Port 3000 already in use` — `PORT=4000 npm run start:node` se chalao.
-- Page khule par data na dikhe — terminal mein server ka error dekho aur
-  `http://localhost:3000/health` khol ke check karo, `{"ok":true}` aana chahiye.
-- Database reset karni ho — server band karo, `data/preppilot.db` delete karo,
-  dobara chalao (subjects phir se seed honge, baaki data delete ho jayega).
+PDF text extraction uses `unpdf`; Word documents use `mammoth`.
 
-## GitHub par daalna ho to
+---
 
-`source/` wala code hi asli project hai. Usme `server.mjs`, `server-node.mjs` aur
-`public/` mat daalo — wo sirf localhost ke liye hai. `data/` ko bhi GitHub par
-mat daalo (apna personal data hai). `server/actions.js` bhi mat daalo — wo
-`source/server/src/actions.ts` se build hota hai.
+## Contributing
+
+Issues and pull requests are welcome. If you are a BTech student, the best contributions are the ones that make exam prep less painful: better question templates, more subjects, or a feature you wish existed.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+Made with ❤️ by [Tech-X-Ventures](https://github.com/Tech-X-Ventures) — *Innovate Beyond Limits.*
