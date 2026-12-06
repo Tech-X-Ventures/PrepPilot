@@ -1,0 +1,9 @@
+{
+  "description": "PrepPilot, an AI study copilot that turns your own syllabus and notes into a daily revision plan and practice questions. Every visitor gets a private workspace that starts empty — your own subjects, exam dates and progress, visible only to you.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "PrepPilot",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "preppilot"
+}

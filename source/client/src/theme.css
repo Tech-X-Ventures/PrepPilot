@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, ui-sans-system, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, ui-sans-system, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-alt: #e8e8ed;
+  --text: #1d1d1f;
+  --dim: #6e6e73;
+  --border: #d2d2d7;
+  --accent: #0071e3;
+  --accent-ink: #ffffff;
+  --go: #1f7a38;
+  --radius: 18px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #1d1d1f;
+    --surface-alt: #2d2d2f;
+    --text: #f5f5f7;
+    --dim: #a1a1a6;
+    --border: #424245;
+    --accent: #2997ff;
+    --accent-ink: #ffffff;
+    --go: #30d158;
+  }
+}
+
+@layer base {
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; letter-spacing: -0.01em; }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+
+/* ---- Apple-style restraint ----
+   Flat surfaces defined by background colour on the pale-grey page, a
+   hairline at most, no shadows, no gradient glows. Frosted glass is kept
+   for one place only: the sticky top nav. Motion is a quiet colour or
+   opacity change — nothing lifts, scales, or glows. */
+.app-shell { background-color: var(--bg); }
+
+.frosted {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+  border-radius: 20px;
+}
+
+/* Legacy class names from the previous design, flattened: same flat
+   surface, no blur, no shadow, no lift. */
+.glass {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+}
+.glass.border-dashed { border-style: dashed; }
+
+.hover-lift, .hover-lift-sm {
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+.hover-lift:hover, .hover-lift-sm:hover {
+  border-color: color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.btn-glow {
+  transition: background-color 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+}
+.btn-glow:hover { filter: brightness(1.07); }
+.btn-glow:active { filter: brightness(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-lift, .hover-lift-sm, .btn-glow { transition: none; }
+}
+
+/* Anchor targets clear the sticky frosted header instead of hiding under it. */
+#build-plan { scroll-margin-top: 104px; }
+#add-subject { scroll-margin-top: 104px; }
