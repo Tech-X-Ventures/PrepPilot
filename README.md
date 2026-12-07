@@ -131,7 +131,10 @@ To change the port: `PORT=4000 npm run start:node` or `PORT=4000 bun server.mjs`
 
 ## If you want to put it on GitHub
 
-The code in `source/` is the real project. Don't add `server.mjs`, `server-node.mjs` or
-`public/` to it — those are only for localhost. Don't add `data/` to GitHub either
-(it's your personal data). Don't add `server/actions.js` either — it is built from
-`source/server/src/actions.ts`.
+This whole folder is the project — push it as the repository root. Only leave
+out `node_modules/` and `data/` (your personal database), plus any `.env` file.
+`public/`, `server.mjs`, `server-node.mjs` and `server/actions.js` are part of
+the runnable package and belong in the repo; `server/actions.js` is built from
+`source/server/src/actions.ts`, so rebuild it whenever you change the server
+source. The live site at https://tech-x-ventures.github.io/PrepPilot/ is
+served from `docs/index.html` (the standalone app file), not from this package.
