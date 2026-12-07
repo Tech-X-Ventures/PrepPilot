@@ -86,6 +86,24 @@ const questionOut = z.object({
   answer: z.string(),
   mastered: z.boolean(),
   wrongCount: z.number(),
+  timesAsked: z.number(),
+});
+const videoLessonOut = z.object({
+  id: z.number(),
+  subjectId: z.number(),
+  topicId: z.number().nullable(),
+  title: z.string(),
+  url: z.string(),
+  note: z.string(),
+  watched: z.boolean(),
+});
+const handwrittenNoteOut = z.object({
+  id: z.number(),
+  subjectId: z.number(),
+  topicId: z.number().nullable(),
+  title: z.string(),
+  imageUrl: z.string(),
+  mimeType: z.string(),
 });
 const unitTestOut = z.object({
   id: z.number(),
@@ -168,6 +186,197 @@ const promoSubscriberOut = z.object({
 
 const okResponse = z.object({ ok: z.literal(true) });
 
+// ---------- Curated best-video picks (Learn Hub) ----------
+// One specific, verified YouTube video per topic family, from the
+// student's own known revision channels: CodeWithHarry (Python),
+// Apna College (Web Dev), Neso Academy (Electronics / Digital Logic),
+// NPTEL (Probability & Statistics) and 3Blue1Brown (Linear Algebra).
+// EVERY video id below was verified against a real page on 2026-12-07
+// (channel pages, lecture-notes indexes and course listings — see
+// DATA-PLAN.md). No id is ever guessed: a topic with no verified match
+// returns found:false and the client falls back to the YouTube search
+// flow, where the student picks the video themselves.
+type CuratedPick = { videoId: string; title: string; channel: string; startSeconds: number };
+type PickRule = { keywords: string[]; pick: CuratedPick };
+
+const CWH_COURSE: Omit<CuratedPick, "startSeconds"> = {
+  videoId: "gfDE2a7MKjA",
+  title: "Python Tutorial For Beginners In Hindi (With Notes) — CodeWithHarry",
+  channel: "CodeWithHarry",
+};
+const PYTHON_RULES: PickRule[] = [
+  { keywords: ["inheritance", "polymorphism", "encapsulation", "abstraction"], pick: { ...CWH_COURSE, startSeconds: 35310 } },
+  { keywords: ["oop", "oops", "object oriented", "object-oriented", "class and object", "classes and objects"], pick: { ...CWH_COURSE, startSeconds: 29318 } },
+  { keywords: ["file"], pick: { ...CWH_COURSE, startSeconds: 25615 } },
+  { keywords: ["function", "recursion", "lambda"], pick: { ...CWH_COURSE, startSeconds: 22055 } },
+  { keywords: ["loop", "iteration", "while", "for loop"], pick: { ...CWH_COURSE, startSeconds: 18874 } },
+  { keywords: ["conditional", "if else", "if-else", "decision making"], pick: { ...CWH_COURSE, startSeconds: 15561 } },
+  { keywords: ["dictionary", "dict", "set", "sets"], pick: { ...CWH_COURSE, startSeconds: 12012 } },
+  { keywords: ["list", "tuple"], pick: { ...CWH_COURSE, startSeconds: 9304 } },
+  { keywords: ["string"], pick: { ...CWH_COURSE, startSeconds: 5950 } },
+  { keywords: ["variable", "data type", "datatype", "operator", "type casting"], pick: { ...CWH_COURSE, startSeconds: 2675 } },
+  { keywords: ["module", "pip", "comment", "library", "libraries"], pick: { ...CWH_COURSE, startSeconds: 857 } },
+  { keywords: ["introduction", "intro", "basics", "getting started", "setup", "installation", "overview"], pick: { ...CWH_COURSE, startSeconds: 538 } },
+];
+// Topics the verified CodeWithHarry course does NOT cover — no pick is
+// invented for them; the client shows the search flow instead.
+const PYTHON_UNCOVERED = ["numpy", "pandas", "matplotlib", "dataframe", "data analysis", "seaborn", "scipy"];
+
+const WEB_RULES: PickRule[] = [
+  { keywords: ["javascript", "dom", "event handling"], pick: { videoId: "ajdRvxDWH4w", title: "JavaScript Full Course — Lecture 1: Variables & Data Types — Apna College", channel: "Apna College", startSeconds: 0 } },
+  { keywords: ["css", "flexbox", "grid", "styling", "stylesheet"], pick: { videoId: "ESnrn1kAD4E", title: "CSS One Shot — Apna College", channel: "Apna College", startSeconds: 0 } },
+  { keywords: ["roadmap", "web development", "overview"], pick: { videoId: "z0n1aQ3IxWI", title: "What is Web Development? Complete Roadmap — Apna College", channel: "Apna College", startSeconds: 0 } },
+  { keywords: ["html", "web page", "markup"], pick: { videoId: "HcOc7P5BMi4", title: "HTML One Shot — Apna College", channel: "Apna College", startSeconds: 0 } },
+];
+const WEB_DEFAULT: CuratedPick = { videoId: "HcOc7P5BMi4", title: "HTML One Shot — Apna College", channel: "Apna College", startSeconds: 0 };
+
+function neso(videoId: string, title: string): CuratedPick {
+  return { videoId, title: `${title} — Neso Academy`, channel: "Neso Academy", startSeconds: 0 };
+}
+const NESO_RULES: PickRule[] = [
+  { keywords: ["don't care", "dont care"], pick: neso("_F9nAb6m4U4", "Don't Care in Karnaugh Map (K' Map)") },
+  { keywords: ["quine", "mccluskey", "tabular method"], pick: neso("l1jgq0R5EwQ", "Quine-McCluskey Minimization Technique (Tabular Method)") },
+  { keywords: ["karnaugh", "k-map", "kmap", "k' map"], pick: neso("FPrcIhqNPVo", "Karnaugh Map (K' Map) — Part 1") },
+  { keywords: ["master slave", "master-slave"], pick: neso("t2LZtaNck_g", "Master Slave JK Flip Flop") },
+  { keywords: ["race around", "racing"], pick: neso("trPGhO7MPnw", "Race Around Condition in JK Flip Flop") },
+  { keywords: ["sr flip", "sr latch", "s-r flip"], pick: neso("HZg7fNu-l24", "Introduction to SR Flip Flop") },
+  { keywords: ["jk flip"], pick: neso("j6krFp511HA", "Introduction to JK Flip Flop") },
+  { keywords: ["d flip"], pick: neso("dnfXXpW7tIw", "Introduction to D Flip Flop") },
+  { keywords: ["t flip"], pick: neso("wcfnEla_Y78", "Introduction to T Flip Flop") },
+  { keywords: ["flip flop conversion", "flip-flop conversion", "flip flop conversions"], pick: neso("ApJ972OYyXQ", "Flip Flop Conversions — 5 Steps") },
+  { keywords: ["latch"], pick: neso("kt8d3CYWGH4", "SR Latch — NOR and NAND SR Latch") },
+  { keywords: ["preset", "clear input"], pick: neso("mXoQ4WAQ0qk", "Preset and Clear Inputs in Flip Flop") },
+  { keywords: ["triggering", "edge trigger"], pick: neso("Pi_MHyMoenA", "Triggering Methods in Flip Flops") },
+  { keywords: ["flip flop", "flip-flop"], pick: neso("HZg7fNu-l24", "Introduction to SR Flip Flop") },
+  { keywords: ["mealy", "moore", "state machine", "fsm"], pick: neso("0_OZKWdCixw", "Mealy and Moore State Machines — Part 1") },
+  { keywords: ["state reduction"], pick: neso("IXORIs1dHs0", "State Reduction and Assignment") },
+  { keywords: ["state diagram", "state table", "state equation"], pick: neso("NNOSWnTHakY", "Introduction to State Table, State Diagram & State Equation") },
+  { keywords: ["sequence detector", "pattern detector"], pick: neso("XNAK-L7NlOM", "Sequence or Pattern Detector") },
+  { keywords: ["asm chart"], pick: neso("HjD5mVbbBK4", "ASM Chart") },
+  { keywords: ["sequential circuit"], pick: neso("AaN72s5WfOM", "Introduction to Sequential Circuits") },
+  { keywords: ["johnson"], pick: neso("X4mx7J1ckyU", "Johnson's Counter (Twisted Ring Counter)") },
+  { keywords: ["ring counter"], pick: neso("yOW-JsJL1Ks", "Ring Counter") },
+  { keywords: ["decade counter", "bcd ripple", "bcd counter"], pick: neso("fKVZpupyP_o", "Decade (BCD) Ripple Counter") },
+  { keywords: ["counter"], pick: neso("iaIu5SYmWVM", "Introduction to Counters") },
+  { keywords: ["universal shift"], pick: neso("AEGzpMlOsvc", "Universal Shift Register") },
+  { keywords: ["shift register"], pick: neso("unorn9n-UpE", "Shift Register (SISO Mode)") },
+  { keywords: ["register"], pick: neso("-paFaxtTCkI", "Introduction to Registers") },
+  { keywords: ["seven segment"], pick: neso("smeUN1Bxj3M", "Seven Segment Display Decoder") },
+  { keywords: ["programmable logic array", "pla"], pick: neso("jrQ1YYgiOTo", "Programmable Logic Array (PLA)") },
+  { keywords: ["programmable array logic", "pal"], pick: neso("qlq4NHk5Y_w", "Programmable Array Logic (PAL)") },
+  { keywords: ["priority encoder"], pick: neso("kEj-m3YuGa4", "Priority Encoder") },
+  { keywords: ["multiplexer", "mux"], pick: neso("FKvnmxte98A", "Introduction to Multiplexers") },
+  { keywords: ["demultiplexer", "demux"], pick: neso("t3Ed13z9uz8", "Introduction to Demultiplexer") },
+  { keywords: ["encoder", "decoder"], pick: neso("feBvhLFQEDk", "Introduction to Encoders and Decoders") },
+  { keywords: ["comparator"], pick: neso("BhUUmbz76P0", "2-Bit Comparator") },
+  { keywords: ["carry lookahead", "cla adder"], pick: neso("6Z1WikEWxH0", "Carry Lookahead Adder — Part 1") },
+  { keywords: ["bcd adder"], pick: neso("9O7OJi7RCLQ", "BCD Adder") },
+  { keywords: ["full subtractor"], pick: neso("dBXGGWbtt6U", "Full Subtractor") },
+  { keywords: ["half subtractor"], pick: neso("SV4VTYWxKV4", "Half Subtractor") },
+  { keywords: ["subtractor"], pick: neso("dBXGGWbtt6U", "Full Subtractor") },
+  { keywords: ["full adder"], pick: neso("RK3P9L2ZXk4", "Full Adder") },
+  { keywords: ["half adder"], pick: neso("aLUY-s7LSns", "Half Adder") },
+  { keywords: ["adder"], pick: neso("RK3P9L2ZXk4", "Full Adder") },
+  { keywords: ["parity"], pick: neso("RfTGvpY2Z5Y", "4-Bit Even Parity Generator") },
+  { keywords: ["universal gate"], pick: neso("ChtmE09BSy0", "NAND Gate as Universal Gate — Part 1") },
+  { keywords: ["multiplier"], pick: neso("7Bz9IgFNhDo", "2-Bit Multiplier Using Half Adders") },
+  { keywords: ["logic gate", "gates"], pick: neso("iogRGu7nbJw", "Logic Gates — Part 2") },
+  { keywords: ["sop", "sum of product"], pick: neso("xnLBbOYYnHM", "Sum of Products (SOP Form) — Part 1") },
+  { keywords: ["pos", "product of sum"], pick: neso("nXsiLPJfDZ4", "Product of Sums (POS Form) — Part 1") },
+  { keywords: ["canonical", "minimal form"], pick: neso("Km5pTz67uGc", "Minimal to Canonical Form Conversion — Part 1") },
+  { keywords: ["redundancy"], pick: neso("3pbH9IhxwOg", "Redundancy Theorem (Boolean Algebra Trick)") },
+  { keywords: ["venn"], pick: neso("xsG3J7cxloM", "Venn Diagram") },
+  { keywords: ["self dual", "dual form"], pick: neso("37XqJqt0Jl4", "Self Dual") },
+  { keywords: ["boolean"], pick: neso("WW-NPtIzHwk", "Introduction to Boolean Algebra — Part 1") },
+  { keywords: ["2's complement", "2s complement", "two's complement", "1's complement", "1s complement"], pick: neso("S_fPMrrIA30", "1's and 2's Complement") },
+  { keywords: ["complement"], pick: neso("ldFofOqKcPs", "r's Complement") },
+  { keywords: ["signed magnitude", "data representation"], pick: neso("1k71RxUtgUY", "Data Representation using Signed Magnitude") },
+  { keywords: ["binary addition"], pick: neso("Ri0VhKhw7dY", "Binary Addition") },
+  { keywords: ["binary subtraction"], pick: neso("31N9tjaWZbs", "Binary Subtraction") },
+  { keywords: ["binary multiplication"], pick: neso("_kwXcIV7dyo", "Binary Multiplication") },
+  { keywords: ["binary"], pick: neso("w7ZLvYAi6pY", "Binary Number System") },
+  { keywords: ["number system"], pick: neso("crSGS1uBSNQ", "Introduction to Number Systems") },
+  { keywords: ["analog signal"], pick: neso("F5h3z8p9dPg", "What is an Analog Signal?") },
+  { keywords: ["digital signal"], pick: neso("jRL9ag3riJY", "What is Digital Signal?") },
+  { keywords: ["signal"], pick: neso("M0mx8S05v60", "What is Signal?") },
+  { keywords: ["combinational"], pick: neso("SzV4l0_1MCQ", "Combinational vs Sequential Circuits") },
+];
+const NESO_DEFAULT: CuratedPick = neso("2xXErGeeb_Q", "Introduction to Digital Electronics");
+
+function b1b(videoId: string, title: string): CuratedPick {
+  return { videoId, title: `${title} — 3Blue1Brown (Essence of Linear Algebra)`, channel: "3Blue1Brown", startSeconds: 0 };
+}
+const LA_RULES: PickRule[] = [
+  { keywords: ["eigenvalue", "eigenvalues", "eigenvector", "eigenvectors", "eigen decomposition"], pick: b1b("PFDu9oVAE-g", "Eigenvectors and eigenvalues — Chapter 14") },
+  { keywords: ["change of basis"], pick: b1b("P2LTAUO1TdA", "Change of basis — Chapter 13") },
+  { keywords: ["inverse", "column space", "null space"], pick: b1b("uQhTuRlWMxw", "Inverse matrices, column space and null space — Chapter 7") },
+  { keywords: ["determinant"], pick: b1b("Ip3X9LOh2dk", "The determinant — Chapter 6") },
+  { keywords: ["abstract vector"], pick: b1b("TgKwz5Ikpc8", "Abstract vector spaces") },
+  { keywords: ["transformation"], pick: b1b("kYB8IZa5AuE", "Linear transformations and matrices — Chapter 3") },
+  { keywords: ["span", "basis", "linear combination"], pick: b1b("k7RM-ot2NWY", "Linear combinations, span, and basis vectors — Chapter 2") },
+  { keywords: ["vector", "matrix", "matrices", "linear", "rank", "subspace", "orthogonal"], pick: b1b("fNk_zzaMoSs", "Vectors — Chapter 1") },
+];
+const LA_DEFAULT: CuratedPick = b1b("fNk_zzaMoSs", "Vectors — Chapter 1");
+const NPTEL_DEFAULT: CuratedPick = {
+  videoId: "EYRPpw2BI1s",
+  title: "Probability & Random Variables — Lecture 1: Introduction to the Theory of Probability — NPTEL",
+  channel: "NPTEL",
+  startSeconds: 0,
+};
+const LINEAR_ALGEBRA_WORDS_SERVER = ["linear", "matrix", "matrices", "vector", "eigenvalue", "eigenvalues", "eigenvector", "eigenvectors", "determinant", "rank", "subspace", "transformation", "span", "basis", "orthogonal"];
+
+// Keyword matching uses word boundaries, so short keywords can't fire
+// inside longer words ("oop" must not match "loops", "set" must not
+// match "setup", "pla" must not match "display"). An optional plural
+// suffix is allowed, so "loop" still matches "loops" and "variable"
+// matches "variables".
+function topicMatches(topic: string, keyword: string): boolean {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${escaped}(?:e?s)?([^a-z0-9]|$)`).test(topic);
+}
+function matchRules(rules: PickRule[], topic: string): CuratedPick | null {
+  for (const rule of rules) {
+    if (rule.keywords.some((k) => topicMatches(topic, k))) return rule.pick;
+  }
+  return null;
+}
+
+// Returns the curated pick for a subject + topic title, or null when no
+// verified video exists for it. Subject families mirror the client's
+// knownSourceFor detection.
+function curatedPickFor(subjectCode: string, subjectName: string, topicTitle: string): CuratedPick | null {
+  const code = subjectCode.toUpperCase();
+  const name = subjectName.toLowerCase();
+  const topic = topicTitle.toLowerCase();
+  if (code.includes("CSE101") || name.includes("python")) {
+    if (PYTHON_UNCOVERED.some((w) => topicMatches(topic, w))) return null;
+    return matchRules(PYTHON_RULES, topic) ?? { ...CWH_COURSE, startSeconds: 0 };
+  }
+  if (code.includes("CSE102") || name.includes("web")) {
+    return matchRules(WEB_RULES, topic) ?? WEB_DEFAULT;
+  }
+  if (code.includes("ECE") || name.includes("electronic") || name.includes("digital logic")) {
+    return matchRules(NESO_RULES, topic) ?? NESO_DEFAULT;
+  }
+  if (code.includes("MAT") || name.includes("math") || name.includes("probability") || name.includes("statistics") || name.includes("algebra")) {
+    if (LINEAR_ALGEBRA_WORDS_SERVER.some((w) => topicMatches(topic, w))) {
+      return matchRules(LA_RULES, topic) ?? LA_DEFAULT;
+    }
+    return NPTEL_DEFAULT;
+  }
+  return null;
+}
+
+const bestVideoPickResponse = z.object({
+  found: z.boolean(),
+  videoId: z.string(),
+  title: z.string(),
+  channel: z.string(),
+  url: z.string(),
+  embedUrl: z.string(),
+  startSeconds: z.number().int().nonnegative(),
+});
+
 function parseDate(value: string): Date {
   const [y = 1970, m = 1, d = 1] = value.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -231,6 +440,8 @@ export const Actions = {
       mockAttempts: z.array(mockAttemptOut),
       dailyQuizAttempts: z.array(dailyQuizOut),
       pyqs: z.array(pyqOut),
+      videoLessons: z.array(videoLessonOut),
+      handwrittenNotes: z.array(handwrittenNoteOut),
       sources: z.array(sourceOut),
       dailyMinutes: z.number(),
       timetable: timetablePrefsOut,
@@ -240,7 +451,7 @@ export const Actions = {
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
       const db = ctx.db<typeof schema>();
-      const [subjectRows, topicRows, taskRows, questionRows, sessionRows, settingRows, unitTestRows, formulaRows, flashcardRows, mockAttemptRows, sourceRows, promoRows, dailyQuizRows, pyqRows] =
+      const [subjectRows, topicRows, taskRows, questionRows, sessionRows, settingRows, unitTestRows, formulaRows, flashcardRows, mockAttemptRows, sourceRows, promoRows, dailyQuizRows, pyqRows, videoRows, handwrittenRows] =
         await Promise.all([
           db
             .select()
@@ -318,7 +529,27 @@ export const Actions = {
             .from(schema.pyqPapers)
             .where(eq(schema.pyqPapers.workspaceKey, key))
             .orderBy(asc(schema.pyqPapers.id)),
+          db
+            .select()
+            .from(schema.videoLessons)
+            .where(eq(schema.videoLessons.workspaceKey, key))
+            .orderBy(asc(schema.videoLessons.id)),
+          db
+            .select()
+            .from(schema.handwrittenNotes)
+            .where(eq(schema.handwrittenNotes.workspaceKey, key))
+            .orderBy(desc(schema.handwrittenNotes.id)),
         ]);
+      const handwrittenNotes = await Promise.all(
+        handwrittenRows.map(async (n) => ({
+          id: n.id,
+          subjectId: n.subjectId,
+          topicId: n.topicId,
+          title: n.title,
+          imageUrl: await ctx.blobs.getUrl(n.blobKey),
+          mimeType: n.mimeType,
+        })),
+      );
       const getSetting = (base: string) =>
         settingRows.find((r) => r.key === scopedSettingKey(key, base))?.value;
       const daily = getSetting("daily_minutes");
@@ -364,6 +595,7 @@ export const Actions = {
           answer: q.answer,
           mastered: q.mastered === 1,
           wrongCount: q.wrongCount,
+          timesAsked: q.timesAsked ?? 0,
         })),
         sessions: sessionRows.map((s) => ({
           id: s.id,
@@ -428,6 +660,16 @@ export const Actions = {
           link: p.link,
           note: p.note,
         })),
+        videoLessons: videoRows.map((v) => ({
+          id: v.id,
+          subjectId: v.subjectId,
+          topicId: v.topicId,
+          title: v.title,
+          url: v.url,
+          note: v.note,
+          watched: v.watched === 1,
+        })),
+        handwrittenNotes,
         sources: sourceRows.map((s) => ({
           id: s.id,
           subjectId: s.subjectId,
@@ -467,6 +709,8 @@ export const Actions = {
         db.delete(schema.mockAttempts).where(eq(schema.mockAttempts.workspaceKey, key)),
         db.delete(schema.dailyQuizAttempts).where(eq(schema.dailyQuizAttempts.workspaceKey, key)),
         db.delete(schema.pyqPapers).where(eq(schema.pyqPapers.workspaceKey, key)),
+        db.delete(schema.videoLessons).where(eq(schema.videoLessons.workspaceKey, key)),
+        db.delete(schema.handwrittenNotes).where(eq(schema.handwrittenNotes.workspaceKey, key)),
         db.delete(schema.sources).where(eq(schema.sources.workspaceKey, key)),
         db.delete(schema.promoSubscribers).where(eq(schema.promoSubscribers.workspaceKey, key)),
         db.delete(schema.topics).where(eq(schema.topics.workspaceKey, key)),
@@ -597,6 +841,8 @@ export const Actions = {
         db.delete(schema.flashcards).where(eq(schema.flashcards.subjectId, args.id)),
         db.delete(schema.mockAttempts).where(eq(schema.mockAttempts.subjectId, args.id)),
         db.delete(schema.pyqPapers).where(eq(schema.pyqPapers.subjectId, args.id)),
+        db.delete(schema.videoLessons).where(eq(schema.videoLessons.subjectId, args.id)),
+        db.delete(schema.handwrittenNotes).where(eq(schema.handwrittenNotes.subjectId, args.id)),
         db.delete(schema.sources).where(eq(schema.sources.subjectId, args.id)),
         db.delete(schema.topics).where(eq(schema.topics.subjectId, args.id)),
         db.delete(schema.subjects).where(eq(schema.subjects.id, args.id)),
@@ -824,6 +1070,24 @@ export const Actions = {
             and(
               eq(schema.sources.topicId, args.id),
               eq(schema.sources.workspaceKey, key),
+            ),
+          ),
+        db
+          .update(schema.videoLessons)
+          .set({ topicId: null })
+          .where(
+            and(
+              eq(schema.videoLessons.topicId, args.id),
+              eq(schema.videoLessons.workspaceKey, key),
+            ),
+          ),
+        db
+          .update(schema.handwrittenNotes)
+          .set({ topicId: null })
+          .where(
+            and(
+              eq(schema.handwrittenNotes.topicId, args.id),
+              eq(schema.handwrittenNotes.workspaceKey, key),
             ),
           ),
         db
@@ -2557,6 +2821,312 @@ export const Actions = {
         .where(eq(schema.promoSubscribers.workspaceKey, key));
       ctx.invalidateQueries();
       return { ok: true };
+    },
+  }),
+
+  addVideoLesson: defineAction({
+    description:
+      "Saves a video lesson link the user found (YouTube, NPTEL, a class recording, …) under one of their own subjects and optionally a topic, in their private workspace.",
+    request: z.object({
+      subjectId: z.number().int().positive(),
+      topicId: z.number().int().positive().nullable().default(null),
+      title: z.string().trim().min(1).max(200),
+      url: z.string().trim().min(8).max(1000),
+      note: z.string().trim().max(300).default(""),
+    }),
+    response: z.object({ id: z.number() }),
+    async handler(ctx, args) {
+      if (!/^https?:\/\/\S+$/i.test(args.url)) {
+        throw new Error("Paste a valid video link starting with http:// or https://.");
+      }
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      const owned = await db
+        .select({ id: schema.subjects.id })
+        .from(schema.subjects)
+        .where(and(eq(schema.subjects.id, args.subjectId), eq(schema.subjects.workspaceKey, key)))
+        .limit(1);
+      if (!owned[0]) throw new Error("Subject not found");
+      if (args.topicId !== null) {
+        const t = await db.select({ id: schema.topics.id, subjectId: schema.topics.subjectId }).from(schema.topics).where(eq(schema.topics.id, args.topicId)).limit(1);
+        if (!t[0] || t[0].subjectId !== args.subjectId) throw new Error("That topic doesn't belong to this subject.");
+      }
+      const result = await db
+        .insert(schema.videoLessons)
+        .values({ workspaceKey: key, subjectId: args.subjectId, topicId: args.topicId, title: args.title, url: args.url, note: args.note })
+        .returning({ id: schema.videoLessons.id });
+      const inserted = result[0];
+      if (!inserted) throw new Error("addVideoLesson: insert returned no rows");
+      ctx.invalidateQueries();
+      return { id: inserted.id };
+    },
+  }),
+
+  deleteVideoLesson: defineAction({
+    description: "Deletes a saved video lesson from the calling person's own workspace.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      await db.delete(schema.videoLessons).where(and(eq(schema.videoLessons.id, args.id), eq(schema.videoLessons.workspaceKey, key)));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  setVideoWatched: defineAction({
+    description: "Marks a saved video lesson watched or unwatched in the calling person's own workspace.",
+    request: z.object({ id: z.number().int().positive(), watched: z.boolean() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.videoLessons).set({ watched: args.watched ? 1 : 0 }).where(and(eq(schema.videoLessons.id, args.id), eq(schema.videoLessons.workspaceKey, key)));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  getBestVideoPick: defineAction({
+    description:
+      "Returns PrepPilot's curated best-video pick for one of the caller's own topics: one specific verified YouTube video (watch URL + embed URL) from their known revision channels (CodeWithHarry, Apna College, Neso Academy, NPTEL, 3Blue1Brown), matched by topic keywords. Returns found:false when no verified video exists for that topic — the client then falls back to the YouTube search flow.",
+    request: z.object({
+      subjectId: z.number().int().positive(),
+      topicId: z.number().int().positive().nullable().default(null),
+    }),
+    response: bestVideoPickResponse,
+    async handler(ctx, args): Promise<z.infer<typeof bestVideoPickResponse>> {
+      const empty: z.infer<typeof bestVideoPickResponse> = { found: false, videoId: "", title: "", channel: "", url: "", embedUrl: "", startSeconds: 0 };
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      const owned = await db
+        .select({ id: schema.subjects.id, code: schema.subjects.code, name: schema.subjects.name })
+        .from(schema.subjects)
+        .where(and(eq(schema.subjects.id, args.subjectId), eq(schema.subjects.workspaceKey, key)))
+        .limit(1);
+      const subject = owned[0];
+      if (!subject) throw new Error("Subject not found");
+      let topicTitle = "";
+      if (args.topicId !== null) {
+        const t = await db.select({ id: schema.topics.id, subjectId: schema.topics.subjectId, title: schema.topics.title }).from(schema.topics).where(eq(schema.topics.id, args.topicId)).limit(1);
+        if (!t[0] || t[0].subjectId !== args.subjectId) throw new Error("That topic doesn't belong to this subject.");
+        topicTitle = t[0].title;
+      }
+      const pick = curatedPickFor(subject.code, subject.name, topicTitle);
+      if (!pick) return empty;
+      const url = `https://www.youtube.com/watch?v=${pick.videoId}${pick.startSeconds > 0 ? `&t=${pick.startSeconds}s` : ""}`;
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${pick.videoId}${pick.startSeconds > 0 ? `?start=${pick.startSeconds}` : ""}`;
+      return { found: true, videoId: pick.videoId, title: pick.title, channel: pick.channel, url, embedUrl, startSeconds: pick.startSeconds };
+    },
+  }),
+
+  addHandwrittenNote: defineAction({
+    description:
+      "Uploads a photo/scan of the user's own handwritten notes (JPEG/PNG/WebP/GIF, sent as base64) and stores it as an owned blob filed under one of their subjects and optionally a topic. Only the blob key is kept in the database.",
+    request: z.object({
+      subjectId: z.number().int().positive(),
+      topicId: z.number().int().positive().nullable().default(null),
+      title: z.string().trim().min(1).max(160),
+      dataBase64: z.string().min(1).max(14_000_000),
+      mimeType: z.string().min(1).max(60),
+    }),
+    response: z.object({ id: z.number() }),
+    async handler(ctx, args) {
+      const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+      if (!allowed.includes(args.mimeType)) {
+        throw new Error("Upload a photo of your notes — a JPEG, PNG, WebP or GIF image.");
+      }
+      const bytes = Buffer.from(args.dataBase64, "base64");
+      if (bytes.length > 10 * 1024 * 1024) throw new Error("That photo is too big — pick one under 10 MB.");
+      if (bytes.length === 0) throw new Error("That photo couldn't be read — try again.");
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      const owned = await db
+        .select({ id: schema.subjects.id })
+        .from(schema.subjects)
+        .where(and(eq(schema.subjects.id, args.subjectId), eq(schema.subjects.workspaceKey, key)))
+        .limit(1);
+      if (!owned[0]) throw new Error("Subject not found");
+      if (args.topicId !== null) {
+        const t = await db.select({ id: schema.topics.id, subjectId: schema.topics.subjectId }).from(schema.topics).where(eq(schema.topics.id, args.topicId)).limit(1);
+        if (!t[0] || t[0].subjectId !== args.subjectId) throw new Error("That topic doesn't belong to this subject.");
+      }
+      const blobKey = `handwritten/${key}/${Date.now()}-${args.subjectId}`;
+      await ctx.blobs.put(blobKey, bytes, { contentType: args.mimeType });
+      const result = await db
+        .insert(schema.handwrittenNotes)
+        .values({ workspaceKey: key, subjectId: args.subjectId, topicId: args.topicId, title: args.title, blobKey, mimeType: args.mimeType })
+        .returning({ id: schema.handwrittenNotes.id });
+      const inserted = result[0];
+      if (!inserted) throw new Error("addHandwrittenNote: insert returned no rows");
+      ctx.invalidateQueries();
+      return { id: inserted.id };
+    },
+  }),
+
+  deleteHandwrittenNote: defineAction({
+    description: "Deletes one handwritten-notes photo from the calling person's own workspace.",
+    request: z.object({ id: z.number().int().positive() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      await db.delete(schema.handwrittenNotes).where(and(eq(schema.handwrittenNotes.id, args.id), eq(schema.handwrittenNotes.workspaceKey, key)));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  setQuestionTimesAsked: defineAction({
+    description:
+      "Sets how many times a practice question has appeared in the previous-year papers the user saved (0–50). This is the user's own count from their PYQs and powers the Most Repeated Questions ranking — the app never invents it.",
+    request: z.object({ id: z.number().int().positive(), timesAsked: z.number().int().min(0).max(50) }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      await db.update(schema.questions).set({ timesAsked: args.timesAsked }).where(and(eq(schema.questions.id, args.id), eq(schema.questions.workspaceKey, key)));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  analyzeRepeatedQuestions: defineAction({
+    description:
+      "Reads the calling person's own saved PYQ papers (pasted question text) for one subject and uses the model to find which questions or question themes repeat across those papers, with how many of the saved papers each appears in. Grounded only in the user's saved PYQs.",
+    request: z.object({ subjectId: z.number().int().positive() }),
+    response: z.object({
+      repeated: z.array(z.object({ question: z.string(), appearances: z.number(), note: z.string() })),
+      papersUsed: z.number(),
+    }),
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      const subjectRows = await db.select().from(schema.subjects).where(and(eq(schema.subjects.id, args.subjectId), eq(schema.subjects.workspaceKey, key))).limit(1);
+      const subject = subjectRows[0];
+      if (!subject) throw new Error("Subject not found");
+      const papers = await db.select().from(schema.pyqPapers).where(and(eq(schema.pyqPapers.workspaceKey, key), eq(schema.pyqPapers.subjectId, args.subjectId), eq(schema.pyqPapers.kind, "note")));
+      const withText = papers.filter((p) => p.note.trim().length >= 10);
+      if (withText.length === 0) {
+        throw new Error("No pasted PYQ papers for this subject yet — save a PYQ with “Paste questions” (not just a link) in the Exam countdown & PYQ section, then run this.");
+      }
+      const combined = withText.map((p) => `### Paper: ${p.title}${p.year ? ` (${p.year})` : ""}\n${p.note}`).join("\n\n").slice(0, 40000);
+      const result = await ctx.inference.complete(
+        `You are analysing a student's own previous-year question papers for ${subject.name}. Below are the papers they saved. Find the questions — or clearly repeated question themes asking the same thing in different words — that appear in MORE THAN ONE of these papers. For each, write the question/theme in one line, how many of the saved papers it appears in, and a short note (e.g. which years, or how the wording changed). If nothing repeats, return an empty list. Use ONLY these papers — never add questions from outside knowledge.\n\n---\n${combined}`,
+        {
+          schema: z.object({
+            repeated: z.array(z.object({ question: z.string().min(1).max(300), appearances: z.number().int().min(2).max(50), note: z.string().max(300) })).max(20),
+          }),
+          timeout_secs: 120,
+        },
+      );
+      return { repeated: result.repeated, papersUsed: withText.length };
+    },
+  }),
+
+  askPreppo: defineAction({
+    description:
+      "Ask Preppo: answers any study doubt for the calling person with a clear step-by-step explanation, a worked example and an exam tip. When the person has saved sources for the chosen subject, those notes are passed as context so the answer matches their course material; the answer itself is a general explanation, not limited to the notes.",
+    request: z.object({
+      question: z.string().trim().min(1).max(600),
+      subjectId: z.number().int().positive().nullable().default(null),
+    }),
+    response: z.object({
+      answer: z.string(),
+      steps: z.array(z.string()),
+      example: z.string(),
+      examTip: z.string(),
+    }),
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      let context = "";
+      if (args.subjectId !== null) {
+        const subjectRows = await db.select().from(schema.subjects).where(and(eq(schema.subjects.id, args.subjectId), eq(schema.subjects.workspaceKey, key))).limit(1);
+        const subject = subjectRows[0];
+        if (subject) {
+          const [topicRows, sourceRows] = await Promise.all([
+            db.select().from(schema.topics).where(and(eq(schema.topics.workspaceKey, key), eq(schema.topics.subjectId, subject.id))).orderBy(asc(schema.topics.id)),
+            db.select().from(schema.sources).where(and(eq(schema.sources.workspaceKey, key), eq(schema.sources.subjectId, subject.id))).orderBy(asc(schema.sources.id)),
+          ]);
+          const topicList = topicRows.map((t) => `${t.unit ? `${t.unit}: ` : ""}${t.title}`).join("; ");
+          const notes = sourceRows.map((s) => `### ${s.title}\n${s.content}`).join("\n\n").slice(0, 20000);
+          context = `\n\nThe student is studying ${subject.name} (${subject.code}). Their syllabus topics: ${topicList || "not added yet"}.${notes ? `\n\nTheir own saved notes for this subject (prefer these definitions and notation where they cover the doubt):\n${notes}` : ""}`;
+        }
+      }
+      const result = await ctx.inference.complete(
+        `You are Preppo, a friendly study buddy for a BTech student preparing for semester exams. Answer their doubt clearly, the way a good teacher would before an exam: first a direct answer in simple words, then the step-by-step logic or method, then one short worked example, then one practical exam tip (how this is asked, what mistake to avoid, or how to present it in the paper). Keep it focused and exam-useful; use plain formatting, no markdown tables.${context}\n\nDoubt: ${args.question}`,
+        {
+          schema: z.object({
+            answer: z.string().min(1).max(2500),
+            steps: z.array(z.string().min(1).max(600)).max(8),
+            example: z.string().max(2000),
+            examTip: z.string().max(600),
+          }),
+          timeout_secs: 120,
+        },
+      );
+      return result;
+    },
+  }),
+
+  generateLastMinutePrep: defineAction({
+    description:
+      "Builds a last-minute prep sheet for one of the calling person's subjects from their OWN material only: unfinished and weak topics first, their saved formulas, flashcards and practice questions, plus a timed crash plan. Nothing is invented from outside their workspace.",
+    request: z.object({ subjectId: z.number().int().positive() }),
+    response: z.object({
+      overview: z.string(),
+      mustRevise: z.array(z.object({ title: z.string(), why: z.string(), minutes: z.number() })),
+      keyFormulas: z.array(z.string()),
+      rapidFire: z.array(z.object({ question: z.string(), answer: z.string() })),
+      checklist: z.array(z.string()),
+      timePlan: z.string(),
+    }),
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db<typeof schema>();
+      const subjectRows = await db.select().from(schema.subjects).where(and(eq(schema.subjects.id, args.subjectId), eq(schema.subjects.workspaceKey, key))).limit(1);
+      const subject = subjectRows[0];
+      if (!subject) throw new Error("Subject not found");
+      const [topicRows, formulaRows, flashcardRows, questionRows] = await Promise.all([
+        db.select().from(schema.topics).where(and(eq(schema.topics.workspaceKey, key), eq(schema.topics.subjectId, subject.id))).orderBy(asc(schema.topics.id)),
+        db.select().from(schema.formulas).where(and(eq(schema.formulas.workspaceKey, key), eq(schema.formulas.subjectId, subject.id))),
+        db.select().from(schema.flashcards).where(and(eq(schema.flashcards.workspaceKey, key), eq(schema.flashcards.subjectId, subject.id))),
+        db.select().from(schema.questions).where(and(eq(schema.questions.workspaceKey, key), eq(schema.questions.subjectId, subject.id))),
+      ]);
+      if (topicRows.length === 0 && formulaRows.length === 0 && questionRows.length === 0 && flashcardRows.length === 0) {
+        throw new Error("Nothing saved for this subject yet — add topics, formulas or questions first, then generate the last-minute sheet.");
+      }
+      const weakByTopic = new Map<number, number>();
+      for (const t of topicRows) {
+        const wrongs = questionRows.filter((q) => q.topicId === t.id).reduce((s, q) => s + q.wrongCount, 0);
+        const misses = flashcardRows.filter((c) => c.topicId === t.id).reduce((s, c) => s + c.misses, 0);
+        const repeats = questionRows.filter((q) => q.topicId === t.id).reduce((s, q) => s + (q.timesAsked ?? 0), 0);
+        weakByTopic.set(t.id, wrongs * 2 + misses + repeats);
+      }
+      const material = [
+        `Subject: ${subject.name} (${subject.code}), exam on ${subject.examDate}.`,
+        `\nTopics (status, weak/repeat score):\n${topicRows.map((t) => `- [${t.status}] ${t.unit ? `${t.unit}: ` : ""}${t.title} (score ${weakByTopic.get(t.id) ?? 0})`).join("\n") || "none"}`,
+        `\nFormulas saved:\n${formulaRows.map((f) => `- ${f.title}: ${f.formula}${f.note ? ` (${f.note})` : ""}`).join("\n") || "none"}`,
+        `\nFlashcards:\n${flashcardRows.map((c) => `- Q: ${c.front} → A: ${c.back}`).join("\n") || "none"}`,
+        `\nPractice questions:\n${questionRows.map((q) => `- Q: ${q.question} → A: ${q.answer}${(q.timesAsked ?? 0) > 0 ? ` [asked ${q.timesAsked}× in PYQs]` : ""}${q.wrongCount > 0 ? ` [got wrong ${q.wrongCount}×]` : ""}`).join("\n") || "none"}`,
+      ].join("\n").slice(0, 40000);
+      const result = await ctx.inference.complete(
+        `Build a LAST-MINUTE prep sheet for a student whose exam is very close, using ONLY the material below from their own PrepPilot workspace. Rules: mustRevise = the topics that matter most right now — unfinished topics first, then highest weak/repeat score, most PYQ-repeated next — each with a one-line why and a realistic minutes estimate (10–45). keyFormulas = copy from their saved formulas only (title — formula); if none are saved, return an empty list, never invent one. rapidFire = up to 8 quick question-answer pairs taken from their practice questions/flashcards, most repeated and most-got-wrong first. checklist = short do-this-now actions for the final hours. timePlan = one short paragraph: how to split the remaining time across the mustRevise list. overview = 2–3 sentences on where they stand from this material.\n\n---\n${material}`,
+        {
+          schema: z.object({
+            overview: z.string().min(1).max(1200),
+            mustRevise: z.array(z.object({ title: z.string().min(1).max(200), why: z.string().min(1).max(300), minutes: z.number().int().min(5).max(120) })).max(12),
+            keyFormulas: z.array(z.string().min(1).max(400)).max(20),
+            rapidFire: z.array(z.object({ question: z.string().min(1).max(400), answer: z.string().min(1).max(800) })).max(8),
+            checklist: z.array(z.string().min(1).max(300)).max(10),
+            timePlan: z.string().min(1).max(1200),
+          }),
+          timeout_secs: 120,
+        },
+      );
+      return result;
     },
   }),
 

@@ -27,7 +27,7 @@ var __esm = (fn, res, err) => () => {
 };
 var __require = /* @__PURE__ */ createRequire(import.meta.url);
 
-// ../node_modules/unpdf/dist/pdfjs.mjs
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/unpdf/dist/pdfjs.mjs
 var exports_pdfjs = {};
 __export(exports_pdfjs, {
   AbortException: () => AbortException,
@@ -38299,7 +38299,7 @@ var init_pdfjs = __esm(() => {
   globalThis._pdfjsTestingUtils = { HighlightOutliner }, globalThis.pdfjsLib = { AbortException, AnnotationEditorLayer, AnnotationEditorParamsType: Xl, AnnotationEditorType: Hl, AnnotationEditorUIManager, AnnotationLayer, AnnotationMode: jl, AnnotationType: Zl, applyOpacity, build: hh, ColorPicker, createValidAbsoluteUrl, CSSConstants, DOMSVGFactory, DrawLayer, FeatureTest: util_FeatureTest, fetchData, findContrastColor, getDocument, getFilenameFromUrl, getPdfFilenameFromUrl, getRGB, getUuid, getXfaPageViewport, GlobalWorkerOptions, ImageKind: Jl, InvalidPDFException, isDataScheme, isPdfFile, isValidExplicitDest: Cc, MathClamp, noContextMenu, normalizeUnicode, OPS: sc, OutputScale, PasswordResponses: hc, PDFDataRangeTransport, PDFDateString, PDFWorker, PermissionFlag: ql, PixelsPerInch, RenderingCancelledException, renderRichText, ResponseException, setLayerDimensions, shadow, SignatureExtractor, stopEvent, SupportedImageMimeTypes: yc, TextLayer, TouchManager, updateUrlHash, Util, VerbosityLevel: ac, version: lh, XfaLayer };
 });
 
-// ../node_modules/underscore/underscore-node-f.cjs
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/underscore/underscore-node-f.cjs
 var require_underscore_node_f = __commonJS(function(exports2) {
   Object.defineProperty(exports2, "__esModule", { value: true });
   var VERSION = "1.13.8";
@@ -39993,13 +39993,13 @@ __p+='`;
   exports2.zip = zip;
 });
 
-// ../node_modules/underscore/underscore-node.cjs
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/underscore/underscore-node.cjs
 var require_underscore_node = __commonJS(function(exports2, module2) {
   var underscoreNodeF = require_underscore_node_f();
   module2.exports = underscoreNodeF._;
 });
 
-// ../node_modules/bluebird/js/release/es5.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/es5.js
 var require_es5 = __commonJS(function(exports2, module2) {
   var isES5 = function() {
     return this === undefined;
@@ -40081,7 +40081,7 @@ var require_es5 = __commonJS(function(exports2, module2) {
   var ArrayIsArray;
 });
 
-// ../node_modules/bluebird/js/release/util.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/util.js
 var require_util = __commonJS(function(exports, module) {
   var es5 = require_es5();
   var canEvaluate = typeof navigator == "undefined";
@@ -40414,7 +40414,7 @@ var require_util = __commonJS(function(exports, module) {
   module.exports = ret;
 });
 
-// ../node_modules/bluebird/js/release/schedule.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/schedule.js
 var require_schedule = __commonJS(function(exports2, module2) {
   var util = require_util();
   var schedule;
@@ -40481,7 +40481,7 @@ var require_schedule = __commonJS(function(exports2, module2) {
   module2.exports = schedule;
 });
 
-// ../node_modules/bluebird/js/release/queue.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/queue.js
 var require_queue = __commonJS(function(exports2, module2) {
   function arrayMove(src, srcIndex, dst, dstIndex, len) {
     for (var j = 0;j < len; ++j) {
@@ -40546,7 +40546,7 @@ var require_queue = __commonJS(function(exports2, module2) {
   module2.exports = Queue;
 });
 
-// ../node_modules/bluebird/js/release/async.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/async.js
 var require_async = __commonJS(function(exports2, module2) {
   var firstLineError;
   try {
@@ -40700,7 +40700,7 @@ var require_async = __commonJS(function(exports2, module2) {
   module2.exports.firstLineError = firstLineError;
 });
 
-// ../node_modules/bluebird/js/release/errors.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/errors.js
 var require_errors = __commonJS(function(exports2, module2) {
   var es52 = require_es5();
   var Objectfreeze = es52.freeze;
@@ -40815,7 +40815,7 @@ var require_errors = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/thenables.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/thenables.js
 var require_thenables = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL) {
     var util = require_util();
@@ -40896,7 +40896,7 @@ var require_thenables = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/promise_array.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/promise_array.js
 var require_promise_array = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, tryConvertToPromise, apiRejection, Proxyable) {
     var util = require_util();
@@ -41057,7 +41057,7 @@ var require_promise_array = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/context.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/context.js
 var require_context = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     var longStackTraces = false;
@@ -41128,7 +41128,7 @@ var require_context = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/debuggability.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/debuggability.js
 var require_debuggability = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, Context) {
     var getDomain = Promise2._getDomain;
@@ -41951,7 +41951,7 @@ var require_debuggability = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/finally.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/finally.js
 var require_finally = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, tryConvertToPromise) {
     var util = require_util();
@@ -42042,7 +42042,7 @@ var require_finally = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/catch_filter.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/catch_filter.js
 var require_catch_filter = __commonJS(function(exports2, module2) {
   module2.exports = function(NEXT_FILTER) {
     var util = require_util();
@@ -42084,7 +42084,7 @@ var require_catch_filter = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/nodeback.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/nodeback.js
 var require_nodeback = __commonJS(function(exports2, module2) {
   var util = require_util();
   var maybeWrapAsError2 = util.maybeWrapAsError;
@@ -42138,7 +42138,7 @@ var require_nodeback = __commonJS(function(exports2, module2) {
   module2.exports = nodebackForPromise;
 });
 
-// ../node_modules/bluebird/js/release/method.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/method.js
 var require_method = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, tryConvertToPromise, apiRejection, debug) {
     var util = require_util();
@@ -42189,7 +42189,7 @@ var require_method = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/bind.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/bind.js
 var require_bind = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, tryConvertToPromise, debug) {
     var calledBind = false;
@@ -42252,7 +42252,7 @@ var require_bind = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/cancel.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/cancel.js
 var require_cancel = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, apiRejection, debug) {
     var util = require_util();
@@ -42370,7 +42370,7 @@ var require_cancel = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/direct_resolve.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/direct_resolve.js
 var require_direct_resolve = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     function returner() {
@@ -42416,7 +42416,7 @@ var require_direct_resolve = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/synchronous_inspection.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/synchronous_inspection.js
 var require_synchronous_inspection = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     function PromiseInspection(promise) {
@@ -42505,7 +42505,7 @@ var require_synchronous_inspection = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/join.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/join.js
 var require_join = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, tryConvertToPromise, INTERNAL, async, getDomain) {
     var util = require_util();
@@ -42660,7 +42660,7 @@ var require_join = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/map.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/map.js
 var require_map = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, apiRejection, tryConvertToPromise, INTERNAL, debug) {
     var getDomain = Promise2._getDomain;
@@ -42802,7 +42802,7 @@ var require_map = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/call_get.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/call_get.js
 var require_call_get = __commonJS(function(exports2, module2) {
   var cr = Object.create;
   if (cr) {
@@ -42926,7 +42926,7 @@ var require_call_get = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/using.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/using.js
 var require_using = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, apiRejection, tryConvertToPromise, createContext, INTERNAL, debug) {
     var util = require_util();
@@ -43121,7 +43121,7 @@ var require_using = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/timers.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/timers.js
 var require_timers = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, debug) {
     var util = require_util();
@@ -43205,7 +43205,7 @@ var require_timers = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/generators.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/generators.js
 var require_generators = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, apiRejection, INTERNAL, tryConvertToPromise, Proxyable, debug) {
     var errors = require_errors();
@@ -43403,7 +43403,7 @@ var require_generators = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/nodeify.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/nodeify.js
 var require_nodeify = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     var util = require_util();
@@ -43452,7 +43452,7 @@ var require_nodeify = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/promisify.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/promisify.js
 var require_promisify = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL) {
     var THIS = {};
@@ -43717,7 +43717,7 @@ var require_promisify = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/props.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/props.js
 var require_props = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, tryConvertToPromise, apiRejection) {
     var util = require_util();
@@ -43826,7 +43826,7 @@ var require_props = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/race.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/race.js
 var require_race = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, tryConvertToPromise, apiRejection) {
     var util = require_util();
@@ -43868,7 +43868,7 @@ var require_race = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/reduce.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/reduce.js
 var require_reduce = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, apiRejection, tryConvertToPromise, INTERNAL, debug) {
     var getDomain = Promise2._getDomain;
@@ -44012,7 +44012,7 @@ var require_reduce = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/settle.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/settle.js
 var require_settle = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, debug) {
     var PromiseInspection = Promise2.PromiseInspection;
@@ -44052,7 +44052,7 @@ var require_settle = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/some.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/some.js
 var require_some = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, apiRejection) {
     var util = require_util();
@@ -44180,7 +44180,7 @@ var require_some = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/filter.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/filter.js
 var require_filter = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL) {
     var PromiseMap = Promise2.map;
@@ -44193,7 +44193,7 @@ var require_filter = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/each.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/each.js
 var require_each = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL) {
     var PromiseReduce = Promise2.reduce;
@@ -44217,7 +44217,7 @@ var require_each = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/any.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/any.js
 var require_any = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     var SomePromiseArray = Promise2._SomePromiseArray;
@@ -44238,7 +44238,7 @@ var require_any = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/bluebird/js/release/promise.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/promise.js
 var require_promise = __commonJS(function(exports2, module2) {
   module2.exports = function() {
     var makeSelfResolutionError = function() {
@@ -44907,7 +44907,7 @@ var require_promise = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/mammoth/lib/promises.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/promises.js
 var require_promises = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var bluebird = require_promise()();
@@ -44947,7 +44947,7 @@ var require_promises = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/documents.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/documents.js
 var require_documents = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var types = exports2.types = {
@@ -45178,7 +45178,7 @@ var require_documents = __commonJS(function(exports2) {
   exports2.verticalAlignment = verticalAlignment;
 });
 
-// ../node_modules/mammoth/lib/results.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/results.js
 var require_results = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.Result = Result;
@@ -45240,7 +45240,7 @@ var require_results = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/base64-js/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/base64-js/index.js
 var require_base64_js = __commonJS(function(exports2) {
   exports2.byteLength = byteLength;
   exports2.toByteArray = toByteArray;
@@ -45335,7 +45335,7 @@ var require_base64_js = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/process-nextick-args/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/process-nextick-args/index.js
 var require_process_nextick_args = __commonJS(function(exports2, module2) {
   if (typeof process === "undefined" || !process.version || process.version.indexOf("v0.") === 0 || process.version.indexOf("v1.") === 0 && process.version.indexOf("v1.8.") !== 0) {
     module2.exports = { nextTick };
@@ -45377,7 +45377,7 @@ var require_process_nextick_args = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../node_modules/isarray/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/isarray/index.js
 var require_isarray = __commonJS(function(exports2, module2) {
   var toString = {}.toString;
   module2.exports = Array.isArray || function(arr) {
@@ -45385,7 +45385,7 @@ var require_isarray = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/safe-buffer/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/safe-buffer/index.js
 var require_safe_buffer = __commonJS(function(exports2, module2) {
   var buffer = __require("buffer");
   var Buffer2 = buffer.Buffer;
@@ -45440,7 +45440,7 @@ var require_safe_buffer = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/core-util-is/lib/util.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/core-util-is/lib/util.js
 var require_util2 = __commonJS(function(exports2) {
   function isArray(arg) {
     if (Array.isArray) {
@@ -45507,7 +45507,7 @@ var require_util2 = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/inherits/inherits_browser.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/inherits/inherits_browser.js
 var require_inherits_browser = __commonJS(function(exports2, module2) {
   if (typeof Object.create === "function") {
     module2.exports = function inherits2(ctor, superCtor) {
@@ -45536,7 +45536,7 @@ var require_inherits_browser = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../node_modules/inherits/inherits.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/inherits/inherits.js
 var require_inherits = __commonJS(function(exports2, module2) {
   try {
     util = __require("util");
@@ -45549,7 +45549,7 @@ var require_inherits = __commonJS(function(exports2, module2) {
   var util;
 });
 
-// ../node_modules/readable-stream/lib/internal/streams/BufferList.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/internal/streams/BufferList.js
 var require_BufferList = __commonJS(function(exports2, module2) {
   function _classCallCheck(instance, Constructor) {
     if (!(instance instanceof Constructor)) {
@@ -45632,7 +45632,7 @@ var require_BufferList = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../node_modules/readable-stream/lib/internal/streams/destroy.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/internal/streams/destroy.js
 var require_destroy = __commonJS(function(exports2, module2) {
   var pna = require_process_nextick_args();
   function destroy(err, cb) {
@@ -45698,12 +45698,12 @@ var require_destroy = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/util-deprecate/node.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/util-deprecate/node.js
 var require_node = __commonJS(function(exports2, module2) {
   module2.exports = __require("util").deprecate;
 });
 
-// ../node_modules/readable-stream/lib/_stream_writable.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_writable.js
 var require__stream_writable = __commonJS(function(exports2, module2) {
   var pna = require_process_nextick_args();
   module2.exports = Writable;
@@ -46162,7 +46162,7 @@ var require__stream_writable = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/readable-stream/lib/_stream_duplex.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_duplex.js
 var require__stream_duplex = __commonJS(function(exports2, module2) {
   var pna = require_process_nextick_args();
   var objectKeys = Object.keys || function(obj2) {
@@ -46239,7 +46239,7 @@ var require__stream_duplex = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/string_decoder/lib/string_decoder.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/string_decoder/lib/string_decoder.js
 var require_string_decoder = __commonJS(function(exports2) {
   var Buffer2 = require_safe_buffer().Buffer;
   var isEncoding = Buffer2.isEncoding || function(encoding) {
@@ -46496,7 +46496,7 @@ var require_string_decoder = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/readable-stream/lib/_stream_readable.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_readable.js
 var require__stream_readable = __commonJS(function(exports2, module2) {
   var pna = require_process_nextick_args();
   module2.exports = Readable;
@@ -47245,7 +47245,7 @@ var require__stream_readable = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../node_modules/readable-stream/lib/_stream_transform.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_transform.js
 var require__stream_transform = __commonJS(function(exports2, module2) {
   module2.exports = Transform;
   var Duplex = require__stream_duplex();
@@ -47349,7 +47349,7 @@ var require__stream_transform = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../node_modules/readable-stream/lib/_stream_passthrough.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_passthrough.js
 var require__stream_passthrough = __commonJS(function(exports2, module2) {
   module2.exports = PassThrough;
   var Transform = require__stream_transform();
@@ -47366,7 +47366,7 @@ var require__stream_passthrough = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/readable-stream/readable.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/readable.js
 var require_readable = __commonJS(function(exports2, module2) {
   var Stream = __require("stream");
   if (process.env.READABLE_STREAM === "disable" && Stream) {
@@ -47389,7 +47389,7 @@ var require_readable = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../node_modules/jszip/lib/support.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/support.js
 var require_support = __commonJS(function(exports2) {
   exports2.base64 = true;
   exports2.array = true;
@@ -47426,7 +47426,7 @@ var require_support = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/jszip/lib/base64.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/base64.js
 var require_base64 = __commonJS(function(exports2) {
   var utils = require_utils();
   var support = require_support();
@@ -47500,7 +47500,7 @@ var require_base64 = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/jszip/lib/nodejsUtils.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/nodejsUtils.js
 var require_nodejsUtils = __commonJS(function(exports2, module2) {
   module2.exports = {
     isNode: typeof Buffer !== "undefined",
@@ -47532,7 +47532,7 @@ var require_nodejsUtils = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/immediate/lib/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/immediate/lib/index.js
 var require_lib = __commonJS(function(exports2, module2) {
   var Mutation = global.MutationObserver || global.WebKitMutationObserver;
   var scheduleDrain;
@@ -47570,7 +47570,7 @@ var require_lib = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../node_modules/lie/lib/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lie/lib/index.js
 var require_lib2 = __commonJS(function(exports2, module2) {
   var immediate = require_lib();
   function INTERNAL() {}
@@ -47836,7 +47836,7 @@ var require_lib2 = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../node_modules/jszip/lib/external.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/external.js
 var require_external = __commonJS(function(exports2, module2) {
   var ES6Promise = null;
   if (typeof Promise !== "undefined") {
@@ -47849,7 +47849,7 @@ var require_external = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/setimmediate/setImmediate.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/setimmediate/setImmediate.js
 var require_setImmediate = __commonJS(function(exports2) {
   (function(global2, undefined2) {
     if (global2.setImmediate) {
@@ -47994,7 +47994,7 @@ var require_setImmediate = __commonJS(function(exports2) {
   })(typeof self === "undefined" ? typeof global === "undefined" ? exports2 : global : self);
 });
 
-// ../node_modules/jszip/lib/utils.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/utils.js
 var require_utils = __commonJS(function(exports2) {
   var support = require_support();
   var base64 = require_base64();
@@ -48297,7 +48297,7 @@ var require_utils = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/jszip/lib/stream/GenericWorker.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/GenericWorker.js
 var require_GenericWorker = __commonJS(function(exports2, module2) {
   function GenericWorker(name) {
     this.name = name || "default";
@@ -48448,7 +48448,7 @@ var require_GenericWorker = __commonJS(function(exports2, module2) {
   module2.exports = GenericWorker;
 });
 
-// ../node_modules/jszip/lib/utf8.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/utf8.js
 var require_utf8 = __commonJS(function(exports2) {
   var utils = require_utils();
   var support = require_support();
@@ -48635,7 +48635,7 @@ var require_utf8 = __commonJS(function(exports2) {
   exports2.Utf8EncodeWorker = Utf8EncodeWorker;
 });
 
-// ../node_modules/jszip/lib/stream/ConvertWorker.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/ConvertWorker.js
 var require_ConvertWorker = __commonJS(function(exports2, module2) {
   var GenericWorker = require_GenericWorker();
   var utils = require_utils();
@@ -48653,7 +48653,7 @@ var require_ConvertWorker = __commonJS(function(exports2, module2) {
   module2.exports = ConvertWorker;
 });
 
-// ../node_modules/jszip/lib/nodejs/NodejsStreamOutputAdapter.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/nodejs/NodejsStreamOutputAdapter.js
 var require_NodejsStreamOutputAdapter = __commonJS(function(exports2, module2) {
   var Readable = require_readable().Readable;
   var utils = require_utils();
@@ -48681,7 +48681,7 @@ var require_NodejsStreamOutputAdapter = __commonJS(function(exports2, module2) {
   module2.exports = NodejsStreamOutputAdapter;
 });
 
-// ../node_modules/jszip/lib/stream/StreamHelper.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/StreamHelper.js
 var require_StreamHelper = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var ConvertWorker = require_ConvertWorker();
@@ -48812,7 +48812,7 @@ var require_StreamHelper = __commonJS(function(exports2, module2) {
   module2.exports = StreamHelper;
 });
 
-// ../node_modules/jszip/lib/defaults.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/defaults.js
 var require_defaults = __commonJS(function(exports2) {
   exports2.base64 = false;
   exports2.binary = false;
@@ -48826,7 +48826,7 @@ var require_defaults = __commonJS(function(exports2) {
   exports2.dosPermissions = null;
 });
 
-// ../node_modules/jszip/lib/stream/DataWorker.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/DataWorker.js
 var require_DataWorker = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var GenericWorker = require_GenericWorker();
@@ -48911,7 +48911,7 @@ var require_DataWorker = __commonJS(function(exports2, module2) {
   module2.exports = DataWorker;
 });
 
-// ../node_modules/jszip/lib/crc32.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/crc32.js
 var require_crc32 = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   function makeTable() {
@@ -48955,7 +48955,7 @@ var require_crc32 = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/jszip/lib/stream/Crc32Probe.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/Crc32Probe.js
 var require_Crc32Probe = __commonJS(function(exports2, module2) {
   var GenericWorker = require_GenericWorker();
   var crc32 = require_crc32();
@@ -48972,7 +48972,7 @@ var require_Crc32Probe = __commonJS(function(exports2, module2) {
   module2.exports = Crc32Probe;
 });
 
-// ../node_modules/jszip/lib/stream/DataLengthProbe.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/DataLengthProbe.js
 var require_DataLengthProbe = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var GenericWorker = require_GenericWorker();
@@ -48992,7 +48992,7 @@ var require_DataLengthProbe = __commonJS(function(exports2, module2) {
   module2.exports = DataLengthProbe;
 });
 
-// ../node_modules/jszip/lib/compressedObject.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/compressedObject.js
 var require_compressedObject = __commonJS(function(exports2, module2) {
   var external = require_external();
   var DataWorker = require_DataWorker();
@@ -49026,7 +49026,7 @@ var require_compressedObject = __commonJS(function(exports2, module2) {
   module2.exports = CompressedObject;
 });
 
-// ../node_modules/jszip/lib/zipObject.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/zipObject.js
 var require_zipObject = __commonJS(function(exports2, module2) {
   var StreamHelper = require_StreamHelper();
   var DataWorker = require_DataWorker();
@@ -49111,7 +49111,7 @@ var require_zipObject = __commonJS(function(exports2, module2) {
   module2.exports = ZipObject;
 });
 
-// ../node_modules/pako/lib/utils/common.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/utils/common.js
 var require_common = __commonJS(function(exports2) {
   var TYPED_OK = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Int32Array !== "undefined";
   function _has(obj2, key) {
@@ -49197,7 +49197,7 @@ var require_common = __commonJS(function(exports2) {
   exports2.setTyped(TYPED_OK);
 });
 
-// ../node_modules/pako/lib/zlib/trees.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/trees.js
 var require_trees = __commonJS(function(exports2) {
   var utils = require_common();
   var Z_FIXED = 4;
@@ -49797,7 +49797,7 @@ var require_trees = __commonJS(function(exports2) {
   exports2._tr_align = _tr_align;
 });
 
-// ../node_modules/pako/lib/zlib/adler32.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/adler32.js
 var require_adler32 = __commonJS(function(exports2, module2) {
   function adler32(adler, buf, len, pos) {
     var s1 = adler & 65535 | 0, s2 = adler >>> 16 & 65535 | 0, n = 0;
@@ -49816,7 +49816,7 @@ var require_adler32 = __commonJS(function(exports2, module2) {
   module2.exports = adler32;
 });
 
-// ../node_modules/pako/lib/zlib/crc32.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/crc32.js
 var require_crc322 = __commonJS(function(exports2, module2) {
   function makeTable() {
     var c, table = [];
@@ -49841,7 +49841,7 @@ var require_crc322 = __commonJS(function(exports2, module2) {
   module2.exports = crc32;
 });
 
-// ../node_modules/pako/lib/zlib/messages.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/messages.js
 var require_messages = __commonJS(function(exports2, module2) {
   module2.exports = {
     2: "need dictionary",
@@ -49856,7 +49856,7 @@ var require_messages = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/pako/lib/zlib/deflate.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/deflate.js
 var require_deflate = __commonJS(function(exports2) {
   var utils = require_common();
   var trees = require_trees();
@@ -50886,7 +50886,7 @@ var require_deflate = __commonJS(function(exports2) {
   exports2.deflateInfo = "pako deflate (from Nodeca project)";
 });
 
-// ../node_modules/pako/lib/utils/strings.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/utils/strings.js
 var require_strings = __commonJS(function(exports2) {
   var utils = require_common();
   var STR_APPLY_OK = true;
@@ -51025,7 +51025,7 @@ var require_strings = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/pako/lib/zlib/zstream.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/zstream.js
 var require_zstream = __commonJS(function(exports2, module2) {
   function ZStream() {
     this.input = null;
@@ -51044,7 +51044,7 @@ var require_zstream = __commonJS(function(exports2, module2) {
   module2.exports = ZStream;
 });
 
-// ../node_modules/pako/lib/deflate.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/deflate.js
 var require_deflate2 = __commonJS(function(exports2) {
   var zlib_deflate = require_deflate();
   var utils = require_common();
@@ -51196,7 +51196,7 @@ var require_deflate2 = __commonJS(function(exports2) {
   exports2.gzip = gzip;
 });
 
-// ../node_modules/pako/lib/zlib/inffast.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/inffast.js
 var require_inffast = __commonJS(function(exports2, module2) {
   var BAD = 30;
   var TYPE = 12;
@@ -51422,7 +51422,7 @@ var require_inffast = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/pako/lib/zlib/inftrees.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/inftrees.js
 var require_inftrees = __commonJS(function(exports2, module2) {
   var utils = require_common();
   var MAXBITS = 15;
@@ -51731,7 +51731,7 @@ var require_inftrees = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/pako/lib/zlib/inflate.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/inflate.js
 var require_inflate = __commonJS(function(exports2) {
   var utils = require_common();
   var adler32 = require_adler32();
@@ -52929,7 +52929,7 @@ var require_inflate = __commonJS(function(exports2) {
   exports2.inflateInfo = "pako inflate (from Nodeca project)";
 });
 
-// ../node_modules/pako/lib/zlib/constants.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/constants.js
 var require_constants = __commonJS(function(exports2, module2) {
   module2.exports = {
     Z_NO_FLUSH: 0,
@@ -52962,7 +52962,7 @@ var require_constants = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/pako/lib/zlib/gzheader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/gzheader.js
 var require_gzheader = __commonJS(function(exports2, module2) {
   function GZheader() {
     this.text = 0;
@@ -52979,7 +52979,7 @@ var require_gzheader = __commonJS(function(exports2, module2) {
   module2.exports = GZheader;
 });
 
-// ../node_modules/pako/lib/inflate.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/inflate.js
 var require_inflate2 = __commonJS(function(exports2) {
   var zlib_inflate = require_inflate();
   var utils = require_common();
@@ -53148,7 +53148,7 @@ var require_inflate2 = __commonJS(function(exports2) {
   exports2.ungzip = inflate;
 });
 
-// ../node_modules/pako/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/index.js
 var require_pako = __commonJS(function(exports2, module2) {
   var assign = require_common().assign;
   var deflate = require_deflate2();
@@ -53159,7 +53159,7 @@ var require_pako = __commonJS(function(exports2, module2) {
   module2.exports = pako;
 });
 
-// ../node_modules/jszip/lib/flate.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/flate.js
 var require_flate = __commonJS(function(exports2) {
   var USE_TYPEDARRAY = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Uint32Array !== "undefined";
   var pako = require_pako();
@@ -53214,7 +53214,7 @@ var require_flate = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/jszip/lib/compressions.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/compressions.js
 var require_compressions = __commonJS(function(exports2) {
   var GenericWorker = require_GenericWorker();
   exports2.STORE = {
@@ -53229,7 +53229,7 @@ var require_compressions = __commonJS(function(exports2) {
   exports2.DEFLATE = require_flate();
 });
 
-// ../node_modules/jszip/lib/signature.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/signature.js
 var require_signature = __commonJS(function(exports2) {
   exports2.LOCAL_FILE_HEADER = "PK\x03\x04";
   exports2.CENTRAL_FILE_HEADER = "PK\x01\x02";
@@ -53239,7 +53239,7 @@ var require_signature = __commonJS(function(exports2) {
   exports2.DATA_DESCRIPTOR = "PK\x07\b";
 });
 
-// ../node_modules/jszip/lib/generate/ZipFileWorker.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/generate/ZipFileWorker.js
 var require_ZipFileWorker = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var GenericWorker = require_GenericWorker();
@@ -53489,7 +53489,7 @@ var require_ZipFileWorker = __commonJS(function(exports2, module2) {
   module2.exports = ZipFileWorker;
 });
 
-// ../node_modules/jszip/lib/generate/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/generate/index.js
 var require_generate = __commonJS(function(exports2) {
   var compressions = require_compressions();
   var ZipFileWorker = require_ZipFileWorker();
@@ -53527,7 +53527,7 @@ var require_generate = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/jszip/lib/nodejs/NodejsStreamInputAdapter.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/nodejs/NodejsStreamInputAdapter.js
 var require_NodejsStreamInputAdapter = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var GenericWorker = require_GenericWorker();
@@ -53583,7 +53583,7 @@ var require_NodejsStreamInputAdapter = __commonJS(function(exports2, module2) {
   module2.exports = NodejsStreamInputAdapter;
 });
 
-// ../node_modules/jszip/lib/object.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/object.js
 var require_object = __commonJS(function(exports2, module2) {
   var utf8 = require_utf8();
   var utils = require_utils();
@@ -53800,7 +53800,7 @@ var require_object = __commonJS(function(exports2, module2) {
   module2.exports = out;
 });
 
-// ../node_modules/jszip/lib/reader/DataReader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/DataReader.js
 var require_DataReader = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   function DataReader(data) {
@@ -53849,7 +53849,7 @@ var require_DataReader = __commonJS(function(exports2, module2) {
   module2.exports = DataReader;
 });
 
-// ../node_modules/jszip/lib/reader/ArrayReader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/ArrayReader.js
 var require_ArrayReader = __commonJS(function(exports2, module2) {
   var DataReader = require_DataReader();
   var utils = require_utils();
@@ -53888,7 +53888,7 @@ var require_ArrayReader = __commonJS(function(exports2, module2) {
   module2.exports = ArrayReader;
 });
 
-// ../node_modules/jszip/lib/reader/StringReader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/StringReader.js
 var require_StringReader = __commonJS(function(exports2, module2) {
   var DataReader = require_DataReader();
   var utils = require_utils();
@@ -53915,7 +53915,7 @@ var require_StringReader = __commonJS(function(exports2, module2) {
   module2.exports = StringReader;
 });
 
-// ../node_modules/jszip/lib/reader/Uint8ArrayReader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/Uint8ArrayReader.js
 var require_Uint8ArrayReader = __commonJS(function(exports2, module2) {
   var ArrayReader = require_ArrayReader();
   var utils = require_utils();
@@ -53935,7 +53935,7 @@ var require_Uint8ArrayReader = __commonJS(function(exports2, module2) {
   module2.exports = Uint8ArrayReader;
 });
 
-// ../node_modules/jszip/lib/reader/NodeBufferReader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/NodeBufferReader.js
 var require_NodeBufferReader = __commonJS(function(exports2, module2) {
   var Uint8ArrayReader = require_Uint8ArrayReader();
   var utils = require_utils();
@@ -53952,7 +53952,7 @@ var require_NodeBufferReader = __commonJS(function(exports2, module2) {
   module2.exports = NodeBufferReader;
 });
 
-// ../node_modules/jszip/lib/reader/readerFor.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/readerFor.js
 var require_readerFor = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var support = require_support();
@@ -53976,7 +53976,7 @@ var require_readerFor = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/jszip/lib/zipEntry.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/zipEntry.js
 var require_zipEntry = __commonJS(function(exports2, module2) {
   var readerFor = require_readerFor();
   var utils = require_utils();
@@ -54153,7 +54153,7 @@ var require_zipEntry = __commonJS(function(exports2, module2) {
   module2.exports = ZipEntry;
 });
 
-// ../node_modules/jszip/lib/zipEntries.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/zipEntries.js
 var require_zipEntries = __commonJS(function(exports2, module2) {
   var readerFor = require_readerFor();
   var utils = require_utils();
@@ -54310,7 +54310,7 @@ var require_zipEntries = __commonJS(function(exports2, module2) {
   module2.exports = ZipEntries;
 });
 
-// ../node_modules/jszip/lib/load.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/load.js
 var require_load = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var external = require_external();
@@ -54386,7 +54386,7 @@ var require_load = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/jszip/lib/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/index.js
 var require_lib3 = __commonJS(function(exports2, module2) {
   function JSZip() {
     if (!(this instanceof JSZip)) {
@@ -54420,7 +54420,7 @@ var require_lib3 = __commonJS(function(exports2, module2) {
   module2.exports = JSZip;
 });
 
-// ../node_modules/mammoth/lib/zipfile.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/zipfile.js
 var require_zipfile = __commonJS(function(exports2) {
   var base64js = require_base64_js();
   var JSZip = require_lib3();
@@ -54485,7 +54485,7 @@ var require_zipfile = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/xml/nodes.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/nodes.js
 var require_nodes = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.Element = Element;
@@ -54548,7 +54548,7 @@ var require_nodes = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/@xmldom/xmldom/lib/conventions.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/conventions.js
 var require_conventions = __commonJS(function(exports2) {
   function find(list, predicate, ac) {
     if (ac === undefined) {
@@ -54615,7 +54615,7 @@ var require_conventions = __commonJS(function(exports2) {
   exports2.tagNamePattern = tagNamePattern;
 });
 
-// ../node_modules/@xmldom/xmldom/lib/dom.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/dom.js
 var require_dom = __commonJS(function(exports2) {
   var conventions = require_conventions();
   var find = conventions.find;
@@ -55993,7 +55993,7 @@ var require_dom = __commonJS(function(exports2) {
   exports2.XMLSerializer = XMLSerializer;
 });
 
-// ../node_modules/@xmldom/xmldom/lib/entities.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/entities.js
 var require_entities = __commonJS(function(exports2) {
   var freeze = require_conventions().freeze;
   exports2.XML_ENTITIES = freeze({
@@ -58134,7 +58134,7 @@ var require_entities = __commonJS(function(exports2) {
   exports2.entityMap = exports2.HTML_ENTITIES;
 });
 
-// ../node_modules/@xmldom/xmldom/lib/sax.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/sax.js
 var require_sax = __commonJS(function(exports2) {
   var NAMESPACE = require_conventions().NAMESPACE;
   var tagNamePattern = require_conventions().tagNamePattern;
@@ -58693,7 +58693,7 @@ var require_sax = __commonJS(function(exports2) {
   exports2.ParseError = ParseError;
 });
 
-// ../node_modules/@xmldom/xmldom/lib/dom-parser.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/dom-parser.js
 var require_dom_parser = __commonJS(function(exports2) {
   var conventions = require_conventions();
   var dom = require_dom();
@@ -58896,7 +58896,7 @@ var require_dom_parser = __commonJS(function(exports2) {
   exports2.DOMParser = DOMParser;
 });
 
-// ../node_modules/@xmldom/xmldom/lib/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/index.js
 var require_lib4 = __commonJS(function(exports2) {
   var dom = require_dom();
   exports2.DOMImplementation = dom.DOMImplementation;
@@ -58904,7 +58904,7 @@ var require_lib4 = __commonJS(function(exports2) {
   exports2.DOMParser = require_dom_parser().DOMParser;
 });
 
-// ../node_modules/mammoth/lib/xml/xmldom.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/xmldom.js
 var require_xmldom = __commonJS(function(exports2) {
   var xmldom = require_lib4();
   var dom = require_dom();
@@ -58926,7 +58926,7 @@ var require_xmldom = __commonJS(function(exports2) {
   exports2.Node = dom.Node;
 });
 
-// ../node_modules/mammoth/lib/xml/reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/reader.js
 var require_reader = __commonJS(function(exports2) {
   var promises = require_promises();
   var _ = require_underscore_node();
@@ -58986,7 +58986,7 @@ var require_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/xmlbuilder/lib/Utility.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/Utility.js
 var require_Utility = __commonJS(function(exports2, module2) {
   (function() {
     var assign, getValue, isArray, isEmpty, isFunction, isObject2, isPlainObject, slice = [].slice, hasProp = {}.hasOwnProperty;
@@ -59057,7 +59057,7 @@ var require_Utility = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLAttribute.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLAttribute.js
 var require_XMLAttribute = __commonJS(function(exports2, module2) {
   (function() {
     var XMLAttribute;
@@ -59094,7 +59094,7 @@ var require_XMLAttribute = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLElement.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLElement.js
 var require_XMLElement = __commonJS(function(exports2, module2) {
   (function() {
     var XMLAttribute, XMLElement, XMLNode, getValue, isFunction, isObject2, ref, extend = function(child, parent) {
@@ -59206,7 +59206,7 @@ var require_XMLElement = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLCData.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLCData.js
 var require_XMLCData = __commonJS(function(exports2, module2) {
   (function() {
     var XMLCData, XMLNode, extend = function(child, parent) {
@@ -59243,7 +59243,7 @@ var require_XMLCData = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLComment.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLComment.js
 var require_XMLComment = __commonJS(function(exports2, module2) {
   (function() {
     var XMLComment, XMLNode, extend = function(child, parent) {
@@ -59280,7 +59280,7 @@ var require_XMLComment = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDeclaration.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDeclaration.js
 var require_XMLDeclaration = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDeclaration, XMLNode, isObject2, extend = function(child, parent) {
@@ -59325,7 +59325,7 @@ var require_XMLDeclaration = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDTDAttList.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDTDAttList.js
 var require_XMLDTDAttList = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDAttList, XMLNode, extend = function(child, parent) {
@@ -59381,7 +59381,7 @@ var require_XMLDTDAttList = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDTDEntity.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDTDEntity.js
 var require_XMLDTDEntity = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDEntity, XMLNode, isObject2, extend = function(child, parent) {
@@ -59442,7 +59442,7 @@ var require_XMLDTDEntity = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDTDElement.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDTDElement.js
 var require_XMLDTDElement = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDElement, XMLNode, extend = function(child, parent) {
@@ -59483,7 +59483,7 @@ var require_XMLDTDElement = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDTDNotation.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDTDNotation.js
 var require_XMLDTDNotation = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDNotation, XMLNode, extend = function(child, parent) {
@@ -59526,7 +59526,7 @@ var require_XMLDTDNotation = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDocType.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDocType.js
 var require_XMLDocType = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDocType, XMLNode, isObject2, extend = function(child, parent) {
@@ -59624,7 +59624,7 @@ var require_XMLDocType = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLRaw.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLRaw.js
 var require_XMLRaw = __commonJS(function(exports2, module2) {
   (function() {
     var XMLNode, XMLRaw, extend = function(child, parent) {
@@ -59661,7 +59661,7 @@ var require_XMLRaw = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLText.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLText.js
 var require_XMLText = __commonJS(function(exports2, module2) {
   (function() {
     var XMLNode, XMLText, extend = function(child, parent) {
@@ -59698,7 +59698,7 @@ var require_XMLText = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLProcessingInstruction.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLProcessingInstruction.js
 var require_XMLProcessingInstruction = __commonJS(function(exports2, module2) {
   (function() {
     var XMLNode, XMLProcessingInstruction, extend = function(child, parent) {
@@ -59738,7 +59738,7 @@ var require_XMLProcessingInstruction = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDummy.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDummy.js
 var require_XMLDummy = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDummy, XMLNode, extend = function(child, parent) {
@@ -59772,7 +59772,7 @@ var require_XMLDummy = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLNode.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLNode.js
 var require_XMLNode = __commonJS(function(exports2, module2) {
   (function() {
     var XMLCData, XMLComment, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLNode, XMLProcessingInstruction, XMLRaw, XMLText, getValue, isEmpty, isFunction, isObject2, ref, hasProp = {}.hasOwnProperty;
@@ -60186,7 +60186,7 @@ var require_XMLNode = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLStringifier.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLStringifier.js
 var require_XMLStringifier = __commonJS(function(exports2, module2) {
   (function() {
     var XMLStringifier, bind = function(fn, me) {
@@ -60323,7 +60323,7 @@ var require_XMLStringifier = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLWriterBase.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLWriterBase.js
 var require_XMLWriterBase = __commonJS(function(exports2, module2) {
   (function() {
     var XMLWriterBase, hasProp = {}.hasOwnProperty;
@@ -60413,7 +60413,7 @@ var require_XMLWriterBase = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLStringWriter.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLStringWriter.js
 var require_XMLStringWriter = __commonJS(function(exports2, module2) {
   (function() {
     var XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLProcessingInstruction, XMLRaw, XMLStringWriter, XMLText, XMLWriterBase, extend = function(child, parent) {
@@ -60734,7 +60734,7 @@ var require_XMLStringWriter = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDocument.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDocument.js
 var require_XMLDocument = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDocument, XMLNode, XMLStringWriter, XMLStringifier, isPlainObject, extend = function(child, parent) {
@@ -60785,7 +60785,7 @@ var require_XMLDocument = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLDocumentCB.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDocumentCB.js
 var require_XMLDocumentCB = __commonJS(function(exports2, module2) {
   (function() {
     var XMLAttribute, XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDocumentCB, XMLElement, XMLProcessingInstruction, XMLRaw, XMLStringWriter, XMLStringifier, XMLText, getValue, isFunction, isObject2, isPlainObject, ref, hasProp = {}.hasOwnProperty;
@@ -61140,7 +61140,7 @@ var require_XMLDocumentCB = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/XMLStreamWriter.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLStreamWriter.js
 var require_XMLStreamWriter = __commonJS(function(exports2, module2) {
   (function() {
     var XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLProcessingInstruction, XMLRaw, XMLStreamWriter, XMLText, XMLWriterBase, extend = function(child, parent) {
@@ -61406,7 +61406,7 @@ var require_XMLStreamWriter = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/xmlbuilder/lib/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/index.js
 var require_lib5 = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDocument, XMLDocumentCB, XMLStreamWriter, XMLStringWriter, assign, isFunction, ref;
@@ -61452,7 +61452,7 @@ var require_lib5 = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../node_modules/mammoth/lib/xml/writer.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/writer.js
 var require_writer = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var xmlbuilder = require_lib5();
@@ -61503,7 +61503,7 @@ var require_writer = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/xml/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/index.js
 var require_xml = __commonJS(function(exports2) {
   var nodes = require_nodes();
   exports2.Element = nodes.Element;
@@ -61514,7 +61514,7 @@ var require_xml = __commonJS(function(exports2) {
   exports2.writeString = require_writer().writeString;
 });
 
-// ../node_modules/mammoth/lib/docx/office-xml-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/office-xml-reader.js
 var require_office_xml_reader = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var promises = require_promises();
@@ -61568,7 +61568,7 @@ var require_office_xml_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/dingbat-to-unicode/dist/dingbats.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/dingbat-to-unicode/dist/dingbats.js
 var require_dingbats = __commonJS(function(exports2) {
   Object.defineProperty(exports2, "__esModule", { value: true });
   var dingbats = {
@@ -62647,7 +62647,7 @@ var require_dingbats = __commonJS(function(exports2) {
   exports2.default = dingbats;
 });
 
-// ../node_modules/dingbat-to-unicode/dist/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/dingbat-to-unicode/dist/index.js
 var require_dist = __commonJS(function(exports2) {
   var __importDefault = exports2 && exports2.__importDefault || function(mod) {
     return mod && mod.__esModule ? mod : { default: mod };
@@ -62690,7 +62690,7 @@ var require_dist = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/transforms.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/transforms.js
 var require_transforms = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.paragraph = paragraph;
@@ -62745,7 +62745,7 @@ var require_transforms = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/uris.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/uris.js
 var require_uris = __commonJS(function(exports2) {
   exports2.uriToZipEntryName = uriToZipEntryName;
   exports2.replaceFragment = replaceFragment;
@@ -62765,7 +62765,7 @@ var require_uris = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/body-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/body-reader.js
 var require_body_reader = __commonJS(function(exports2) {
   exports2.createBodyReader = createBodyReader;
   exports2._readNumberingProperties = readNumberingProperties;
@@ -63393,7 +63393,7 @@ var require_body_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/document-xml-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/document-xml-reader.js
 var require_document_xml_reader = __commonJS(function(exports2) {
   exports2.DocumentXmlReader = DocumentXmlReader;
   var documents = require_documents();
@@ -63419,7 +63419,7 @@ var require_document_xml_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/relationships-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/relationships-reader.js
 var require_relationships_reader = __commonJS(function(exports2) {
   exports2.readRelationships = readRelationships;
   exports2.defaultValue = new Relationships([]);
@@ -63461,7 +63461,7 @@ var require_relationships_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/content-types-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/content-types-reader.js
 var require_content_types_reader = __commonJS(function(exports2) {
   exports2.readContentTypesFromXml = readContentTypesFromXml;
   var fallbackContentTypes = {
@@ -63516,7 +63516,7 @@ var require_content_types_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/numbering-xml.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/numbering-xml.js
 var require_numbering_xml = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.readNumberingXml = readNumberingXml;
@@ -63608,7 +63608,7 @@ var require_numbering_xml = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/styles-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/styles-reader.js
 var require_styles_reader = __commonJS(function(exports2) {
   exports2.readStylesXml = readStylesXml;
   exports2.Styles = Styles;
@@ -63674,7 +63674,7 @@ var require_styles_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/notes-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/notes-reader.js
 var require_notes_reader = __commonJS(function(exports2) {
   var documents = require_documents();
   var Result = require_results().Result;
@@ -63698,7 +63698,7 @@ var require_notes_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/comments-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/comments-reader.js
 var require_comments_reader = __commonJS(function(exports2) {
   var documents = require_documents();
   var Result = require_results().Result;
@@ -63725,7 +63725,7 @@ var require_comments_reader = __commonJS(function(exports2) {
   exports2.createCommentsReader = createCommentsReader;
 });
 
-// ../node_modules/path-is-absolute/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/path-is-absolute/index.js
 var require_path_is_absolute = __commonJS(function(exports2, module2) {
   function posix(path) {
     return path.charAt(0) === "/";
@@ -63742,7 +63742,7 @@ var require_path_is_absolute = __commonJS(function(exports2, module2) {
   module2.exports.win32 = win32;
 });
 
-// ../node_modules/mammoth/lib/docx/files.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/files.js
 var require_files = __commonJS(function(exports2) {
   var fs = __require("fs");
   var url = __require("url");
@@ -63811,7 +63811,7 @@ var require_files = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/docx/docx-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/docx-reader.js
 var require_docx_reader = __commonJS(function(exports2) {
   exports2.read = read;
   exports2._findPartPaths = findPartPaths;
@@ -64018,7 +64018,7 @@ var require_docx_reader = __commonJS(function(exports2) {
   });
 });
 
-// ../node_modules/mammoth/lib/docx/style-map.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/style-map.js
 var require_style_map = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var promises = require_promises();
@@ -64082,7 +64082,7 @@ var require_style_map = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/html/ast.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/html/ast.js
 var require_ast = __commonJS(function(exports2) {
   var htmlPaths = require_html_paths();
   function nonFreshElement(tagName, attributes, children) {
@@ -64125,7 +64125,7 @@ var require_ast = __commonJS(function(exports2) {
   exports2.isVoidElement = isVoidElement;
 });
 
-// ../node_modules/mammoth/lib/html/simplify.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/html/simplify.js
 var require_simplify = __commonJS(function(exports2, module2) {
   var _ = require_underscore_node();
   var ast = require_ast();
@@ -64200,7 +64200,7 @@ var require_simplify = __commonJS(function(exports2, module2) {
   module2.exports = simplify;
 });
 
-// ../node_modules/mammoth/lib/html/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/html/index.js
 var require_html = __commonJS(function(exports2) {
   var ast = require_ast();
   exports2.freshElement = ast.freshElement;
@@ -64237,7 +64237,7 @@ var require_html = __commonJS(function(exports2) {
   exports2.write = write;
 });
 
-// ../node_modules/mammoth/lib/styles/html-paths.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/styles/html-paths.js
 var require_html_paths = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var html = require_html();
@@ -64303,7 +64303,7 @@ var require_html_paths = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/mammoth/lib/images.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/images.js
 var require_images = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var promises = require_promises();
@@ -64331,7 +64331,7 @@ var require_images = __commonJS(function(exports2) {
   });
 });
 
-// ../node_modules/mammoth/lib/writers/html-writer.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/writers/html-writer.js
 var require_html_writer = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.writer = writer;
@@ -64462,7 +64462,7 @@ var require_html_writer = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/writers/markdown-writer.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/writers/markdown-writer.js
 var require_markdown_writer = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   function symmetricMarkdownElement(end) {
@@ -64609,7 +64609,7 @@ var require_markdown_writer = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/writers/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/writers/index.js
 var require_writers = __commonJS(function(exports2) {
   var htmlWriter = require_html_writer();
   var markdownWriter = require_markdown_writer();
@@ -64624,7 +64624,7 @@ var require_writers = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/document-to-html.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/document-to-html.js
 var require_document_to_html = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var promises = require_promises();
@@ -65021,7 +65021,7 @@ var require_document_to_html = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/mammoth/lib/raw-text.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/raw-text.js
 var require_raw_text = __commonJS(function(exports2) {
   var documents = require_documents();
   function convertElementToRawText(element) {
@@ -65039,7 +65039,7 @@ var require_raw_text = __commonJS(function(exports2) {
   exports2.convertElementToRawText = convertElementToRawText;
 });
 
-// ../node_modules/lop/lib/TokenIterator.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/TokenIterator.js
 var require_TokenIterator = __commonJS(function(exports2, module2) {
   var TokenIterator = module2.exports = function(tokens, startIndex) {
     this._tokens = tokens;
@@ -65064,7 +65064,7 @@ var require_TokenIterator = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/lop/lib/parser.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/parser.js
 var require_parser = __commonJS(function(exports2) {
   var TokenIterator = require_TokenIterator();
   exports2.Parser = function(options) {
@@ -65077,7 +65077,7 @@ var require_parser = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/option/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/option/index.js
 var require_option = __commonJS(function(exports2) {
   exports2.none = Object.create({
     value: function() {
@@ -65155,7 +65155,7 @@ var require_option = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/lop/lib/parsing-results.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/parsing-results.js
 var require_parsing_results = __commonJS(function(exports2, module2) {
   module2.exports = {
     failure: function(errors, remaining) {
@@ -65251,7 +65251,7 @@ var require_parsing_results = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/lop/lib/errors.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/errors.js
 var require_errors2 = __commonJS(function(exports2) {
   exports2.error = function(options) {
     return new Error2(options);
@@ -65275,7 +65275,7 @@ but got ` + this.actual;
   };
 });
 
-// ../node_modules/lop/lib/lazy-iterators.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/lazy-iterators.js
 var require_lazy_iterators = __commonJS(function(exports2) {
   var fromArray = exports2.fromArray = function(array) {
     var index = 0;
@@ -65353,7 +65353,7 @@ var require_lazy_iterators = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/lop/lib/rules.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/rules.js
 var require_rules = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var options = require_option();
@@ -65623,7 +65623,7 @@ var require_rules = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/lop/lib/StringSource.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/StringSource.js
 var require_StringSource = __commonJS(function(exports2, module2) {
   var StringSource = module2.exports = function(string, description) {
     var self2 = {
@@ -65675,7 +65675,7 @@ Character number: ` + position.characterNumber;
   };
 });
 
-// ../node_modules/lop/lib/Token.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/Token.js
 var require_Token = __commonJS(function(exports2, module2) {
   module2.exports = function(name, value, source) {
     this.name = name;
@@ -65686,7 +65686,7 @@ var require_Token = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../node_modules/lop/lib/bottom-up.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/bottom-up.js
 var require_bottom_up = __commonJS(function(exports2) {
   var rules = require_rules();
   var results = require_parsing_results();
@@ -65795,7 +65795,7 @@ var require_bottom_up = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/lop/lib/regex-tokeniser.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/regex-tokeniser.js
 var require_regex_tokeniser = __commonJS(function(exports2) {
   var Token = require_Token();
   var StringSource = require_StringSource();
@@ -65846,7 +65846,7 @@ var require_regex_tokeniser = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/lop/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/index.js
 var require_lop = __commonJS(function(exports2) {
   exports2.Parser = require_parser().Parser;
   exports2.rules = require_rules();
@@ -65867,7 +65867,7 @@ var require_lop = __commonJS(function(exports2) {
   };
 });
 
-// ../node_modules/mammoth/lib/styles/document-matchers.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/styles/document-matchers.js
 var require_document_matchers = __commonJS(function(exports2) {
   exports2.paragraph = paragraph;
   exports2.run = run;
@@ -65947,7 +65947,7 @@ var require_document_matchers = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/styles/parser/tokeniser.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/styles/parser/tokeniser.js
 var require_tokeniser = __commonJS(function(exports2) {
   var lop = require_lop();
   var RegexTokeniser = lop.RegexTokeniser;
@@ -65978,7 +65978,7 @@ var require_tokeniser = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/style-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/style-reader.js
 var require_style_reader = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var lop = require_lop();
@@ -66159,7 +66159,7 @@ var require_style_reader = __commonJS(function(exports2) {
   var styleRule = createStyleRule();
 });
 
-// ../node_modules/mammoth/lib/options-reader.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/options-reader.js
 var require_options_reader = __commonJS(function(exports2) {
   exports2.readOptions = readOptions;
   var _ = require_underscore_node();
@@ -66251,7 +66251,7 @@ var require_options_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/unzip.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/unzip.js
 var require_unzip = __commonJS(function(exports2) {
   var fs = __require("fs");
   var promises = require_promises();
@@ -66271,7 +66271,7 @@ var require_unzip = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/mammoth/lib/underline.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/underline.js
 var require_underline = __commonJS(function(exports2) {
   var htmlPaths = require_html_paths();
   var Html = require_html();
@@ -66283,7 +66283,7 @@ var require_underline = __commonJS(function(exports2) {
   }
 });
 
-// ../node_modules/zod/v4/core/core.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/core.js
 var _a;
 function $constructor(name, initializer, params) {
   function init(inst, def) {
@@ -66358,7 +66358,7 @@ function config(newConfig) {
     Object.assign(globalConfig, newConfig);
   return globalConfig;
 }
-// ../node_modules/zod/v4/core/util.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
   const numericValues = Object.values(entries).filter((v) => typeof v === "number");
   const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -66759,7 +66759,7 @@ function issue(...args) {
   return { ...iss };
 }
 
-// ../node_modules/zod/v4/core/errors.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/errors.js
 var initializer = (inst, def) => {
   inst.name = "$ZodError";
   Object.defineProperty(inst, "_zod", {
@@ -66828,7 +66828,7 @@ function formatError(error, mapper = (issue) => issue.message) {
   return fieldErrors;
 }
 
-// ../node_modules/zod/v4/core/parse.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/parse.js
 var _parse = (_Err) => (schema, value, _ctx, _params) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
@@ -66905,7 +66905,7 @@ var _safeEncodeAsync = (_Err) => async (schema, value, _ctx) => {
 var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
   return _safeParseAsync(_Err)(schema, value, _ctx);
 };
-// ../node_modules/zod/v4/core/regexes.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/regexes.js
 var cuid = /^[cC][0-9a-z]{6,}$/;
 var cuid2 = /^[0-9a-z]+$/;
 var ulid = /^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/;
@@ -66963,7 +66963,7 @@ var _null = /^null$/i;
 var lowercase = /^[^A-Z]*$/;
 var uppercase = /^[^a-z]*$/;
 
-// ../node_modules/zod/v4/core/checks.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a;
   inst._zod ?? (inst._zod = {});
@@ -67352,7 +67352,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../node_modules/zod/v4/core/doc.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/doc.js
 class Doc {
   constructor(args = []) {
     this.content = [];
@@ -67390,14 +67390,14 @@ class Doc {
   }
 }
 
-// ../node_modules/zod/v4/core/versions.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 4,
   patch: 3
 };
 
-// ../node_modules/zod/v4/core/schemas.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a;
   inst ?? (inst = {});
@@ -68817,7 +68817,7 @@ function handleRefineResult(result, payload, input, inst) {
     payload.issues.push(issue(_iss));
   }
 }
-// ../node_modules/zod/v4/core/registries.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = Symbol("ZodOutput");
 var $input = Symbol("ZodInput");
@@ -68867,7 +68867,7 @@ function registry() {
 }
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
-// ../node_modules/zod/v4/core/api.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/api.js
 function _string(Class, params) {
   return new Class({
     type: "string",
@@ -69322,7 +69322,7 @@ function _check(fn, params) {
   ch._zod.check = fn;
   return ch;
 }
-// ../node_modules/zod/v4/core/to-json-schema.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/to-json-schema.js
 function initializeContext(params) {
   let target = params?.target ?? "draft-2020-12";
   if (target === "draft-4")
@@ -69674,7 +69674,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   extractDefs(ctx, schema);
   return finalize(ctx, schema);
 };
-// ../node_modules/zod/v4/core/json-schema-processors.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/json-schema-processors.js
 var formatMap = {
   guid: "uuid",
   url: "uri",
@@ -70008,7 +70008,7 @@ var lazyProcessor = (schema, ctx, _json, params) => {
   const seen = ctx.seen.get(schema);
   seen.ref = innerType;
 };
-// ../node_modules/zod/v4/classic/iso.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/classic/iso.js
 var ZodISODateTime = /* @__PURE__ */ $constructor("ZodISODateTime", (inst, def) => {
   $ZodISODateTime.init(inst, def);
   ZodStringFormat.init(inst, def);
@@ -70038,7 +70038,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../node_modules/zod/v4/classic/errors.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/classic/errors.js
 var initializer2 = (inst, issues) => {
   $ZodError.init(inst, issues);
   inst.name = "ZodError";
@@ -70072,7 +70072,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, {
   Parent: Error
 });
 
-// ../node_modules/zod/v4/classic/parse.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/classic/parse.js
 var parse3 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -70086,7 +70086,7 @@ var safeDecode = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../node_modules/zod/v4/classic/schemas.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/classic/schemas.js
 var _installedGroups = /* @__PURE__ */ new WeakMap;
 function _installLazyMethods(inst, group, methods) {
   const proto = Object.getPrototypeOf(inst);
@@ -70910,7 +70910,7 @@ function json(params) {
   });
   return jsonSchema;
 }
-// ../node_modules/@hatch/space-sdk/dist/server-contract.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@hatch/space-sdk/dist/server-contract.js
 var ACTION_BRAND = "@hatch/space-sdk/action/v1";
 var LEGACY_ACTION_BRAND = Symbol.for("@hatch/space-sdk/action");
 function createDefineAction() {
@@ -70925,7 +70925,7 @@ function createDefineAction() {
     };
   };
 }
-// ../node_modules/drizzle-orm/entity.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/entity.js
 var entityKind = Symbol.for("drizzle:entityKind");
 var hasOwnEntityKind = Symbol.for("drizzle:hasOwnEntityKind");
 function is(value, type) {
@@ -70950,7 +70950,7 @@ function is(value, type) {
   return false;
 }
 
-// ../node_modules/drizzle-orm/column.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/column.js
 class Column {
   constructor(table, config) {
     this.table = table;
@@ -71000,7 +71000,7 @@ class Column {
   }
 }
 
-// ../node_modules/drizzle-orm/column-builder.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/column-builder.js
 class ColumnBuilder {
   static [entityKind] = "ColumnBuilder";
   config;
@@ -71056,21 +71056,21 @@ class ColumnBuilder {
   }
 }
 
-// ../node_modules/drizzle-orm/table.utils.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/table.utils.js
 var TableName = Symbol.for("drizzle:Name");
 
-// ../node_modules/drizzle-orm/tracing-utils.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/tracing-utils.js
 function iife(fn, ...args) {
   return fn(...args);
 }
 
-// ../node_modules/drizzle-orm/pg-core/columns/enum.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/pg-core/columns/enum.js
 var isPgEnumSym = Symbol.for("drizzle:isPgEnum");
 function isPgEnum(obj2) {
   return !!obj2 && typeof obj2 === "function" && isPgEnumSym in obj2 && obj2[isPgEnumSym] === true;
 }
 
-// ../node_modules/drizzle-orm/subquery.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/subquery.js
 class Subquery {
   static [entityKind] = "Subquery";
   constructor(sql, fields, alias, isWith = false, usedTables = []) {
@@ -71085,10 +71085,10 @@ class Subquery {
   }
 }
 
-// ../node_modules/drizzle-orm/version.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/version.js
 var version2 = "0.45.2";
 
-// ../node_modules/drizzle-orm/tracing.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/tracing.js
 var otel;
 var rawTracer;
 var tracer = {
@@ -71115,10 +71115,10 @@ var tracer = {
   }
 };
 
-// ../node_modules/drizzle-orm/view-common.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/view-common.js
 var ViewBaseConfig = Symbol.for("drizzle:ViewBaseConfig");
 
-// ../node_modules/drizzle-orm/table.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/table.js
 var Schema = Symbol.for("drizzle:Schema");
 var Columns = Symbol.for("drizzle:Columns");
 var ExtraConfigColumns = Symbol.for("drizzle:ExtraConfigColumns");
@@ -71156,7 +71156,7 @@ class Table {
   }
 }
 
-// ../node_modules/drizzle-orm/sql/sql.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sql/sql.js
 function isSQLWrapper(value) {
   return value !== null && value !== undefined && typeof value.getSQL === "function";
 }
@@ -71519,7 +71519,7 @@ Subquery.prototype.getSQL = function() {
   return new SQL([this]);
 };
 
-// ../node_modules/drizzle-orm/utils.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/utils.js
 function getColumnNameAndConfig(a, b) {
   return {
     name: typeof a === "string" && a.length > 0 ? a : "",
@@ -71528,7 +71528,7 @@ function getColumnNameAndConfig(a, b) {
 }
 var textDecoder = typeof TextDecoder === "undefined" ? null : new TextDecoder;
 
-// ../node_modules/drizzle-orm/sql/expressions/conditions.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sql/expressions/conditions.js
 function bindIfParam(value, column) {
   if (isDriverValueEncoder(column) && !isSQLWrapper(value) && !is(value, Param) && !is(value, Placeholder) && !is(value, Column) && !is(value, Table) && !is(value, View)) {
     return new Param(value, column);
@@ -71568,7 +71568,7 @@ function inArray(column, values) {
   return sql`${column} in ${bindIfParam(values, column)}`;
 }
 
-// ../node_modules/drizzle-orm/sql/expressions/select.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sql/expressions/select.js
 function asc(column) {
   return sql`${column} asc`;
 }
@@ -71576,7 +71576,7 @@ function desc(column) {
   return sql`${column} desc`;
 }
 
-// ../node_modules/@hatch/space-sdk/dist/saved_product_lists.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@hatch/space-sdk/dist/saved_product_lists.js
 var SAVED_PRODUCT_LISTS_OWNER_ONLY_CODE = "saved_product_lists_owner_only";
 var SAVED_PRODUCT_LISTS_UNAVAILABLE_BRAND = "@hatch/space-sdk/SavedProductListsUnavailableError/v1";
 
@@ -71628,7 +71628,7 @@ function mergeSavedProductListsCache(previous, next) {
   };
 }
 
-// ../node_modules/@hatch/space-sdk/dist/saved_products_action.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@hatch/space-sdk/dist/saved_products_action.js
 var MAX_LISTS = 20;
 var MAX_LIST_NAME_BYTES = 256;
 var CACHE_TABLE = "hatch_saved_products";
@@ -71926,11 +71926,11 @@ function priceLabel(item, live, messages) {
   }
 }
 
-// ../node_modules/@hatch/space-sdk/dist/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@hatch/space-sdk/dist/index.js
 var defineAction = createDefineAction();
 var savedProductsAction = savedProductsActionFor();
 
-// ../node_modules/unpdf/dist/index.mjs
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/unpdf/dist/index.mjs
 var resolvedModule;
 var isNode2 = globalThis.process?.release?.name === "node";
 async function getDocumentProxy(data, options = {}) {
@@ -71995,7 +71995,7 @@ var extractText = async (...args) => {
   return await extractText$1(...args);
 };
 
-// ../node_modules/mammoth/lib/index.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/index.js
 var _2 = require_underscore_node();
 var docxReader = require_docx_reader();
 var docxStyleMap = require_style_map();
@@ -72015,7 +72015,7 @@ function extractRawText(input) {
   });
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/foreign-keys.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/foreign-keys.js
 class ForeignKeyBuilder {
   static [entityKind] = "SQLiteForeignKeyBuilder";
   reference;
@@ -72069,12 +72069,12 @@ class ForeignKey {
   }
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/unique-constraint.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/unique-constraint.js
 function uniqueKeyName(table, columns) {
   return `${table[TableName]}_${columns.join("_")}_unique`;
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/columns/common.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/common.js
 class SQLiteColumnBuilder extends ColumnBuilder {
   static [entityKind] = "SQLiteColumnBuilder";
   foreignKeyConfigs = [];
@@ -72125,7 +72125,7 @@ class SQLiteColumn extends Column {
   static [entityKind] = "SQLiteColumn";
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/columns/blob.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/blob.js
 class SQLiteBigIntBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteBigIntBuilder";
   constructor(name) {
@@ -72213,7 +72213,7 @@ function blob(a, b) {
   return new SQLiteBlobBufferBuilder(name);
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/columns/custom.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/custom.js
 class SQLiteCustomColumnBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteCustomColumnBuilder";
   constructor(name, fieldConfig, customTypeParams) {
@@ -72254,7 +72254,7 @@ function customType(customTypeParams) {
   };
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/columns/integer.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/integer.js
 class SQLiteBaseIntegerBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteBaseIntegerBuilder";
   constructor(name, dataType, columnType) {
@@ -72356,7 +72356,7 @@ function integer2(a, b) {
   return new SQLiteIntegerBuilder(name);
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/columns/numeric.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/numeric.js
 class SQLiteNumericBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteNumericBuilder";
   constructor(name) {
@@ -72426,7 +72426,7 @@ function numeric(a, b) {
   return mode === "number" ? new SQLiteNumericNumberBuilder(name) : mode === "bigint" ? new SQLiteNumericBigIntBuilder(name) : new SQLiteNumericBuilder(name);
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/columns/real.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/real.js
 class SQLiteRealBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteRealBuilder";
   constructor(name) {
@@ -72447,7 +72447,7 @@ function real(name) {
   return new SQLiteRealBuilder(name ?? "");
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/columns/text.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/text.js
 class SQLiteTextBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteTextBuilder";
   constructor(name, config) {
@@ -72502,7 +72502,7 @@ function text(a, b = {}) {
   return new SQLiteTextBuilder(name, config);
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/columns/all.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/all.js
 function getSQLiteColumnBuilders() {
   return {
     blob,
@@ -72514,7 +72514,7 @@ function getSQLiteColumnBuilders() {
   };
 }
 
-// ../node_modules/drizzle-orm/sqlite-core/table.js
+// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/table.js
 var InlineForeignKeys = Symbol.for("drizzle:SQLiteInlineForeignKeys");
 
 class SQLiteTable extends Table {
@@ -72548,7 +72548,7 @@ var sqliteTable = (name, columns, extraConfig) => {
   return sqliteTableBase(name, columns, extraConfig);
 };
 
-// src/schema.ts
+// server/src/schema.ts
 var subjects = sqliteTable("subjects", {
   id: integer2("id").primaryKey({ autoIncrement: true }),
   workspaceKey: text("workspace_key").notNull().default("owner"),
@@ -72590,6 +72590,7 @@ var questions = sqliteTable("questions", {
   answer: text("answer").notNull(),
   mastered: integer2("mastered").notNull().default(0),
   wrongCount: integer2("wrong_count").notNull().default(0),
+  timesAsked: integer2("times_asked").notNull().default(0),
   createdAt: integer2("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date)
 });
 var sessions = sqliteTable("sessions", {
@@ -72679,12 +72680,33 @@ var pyqPapers = sqliteTable("pyq_papers", {
   note: text("note").notNull().default(""),
   createdAt: integer2("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date)
 });
+var videoLessons = sqliteTable("video_lessons", {
+  id: integer2("id").primaryKey({ autoIncrement: true }),
+  workspaceKey: text("workspace_key").notNull().default("owner"),
+  subjectId: integer2("subject_id").notNull().references(() => subjects.id),
+  topicId: integer2("topic_id").references(() => topics.id),
+  title: text("title").notNull(),
+  url: text("url").notNull(),
+  note: text("note").notNull().default(""),
+  watched: integer2("watched").notNull().default(0),
+  createdAt: integer2("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date)
+});
+var handwrittenNotes = sqliteTable("handwritten_notes", {
+  id: integer2("id").primaryKey({ autoIncrement: true }),
+  workspaceKey: text("workspace_key").notNull().default("owner"),
+  subjectId: integer2("subject_id").notNull().references(() => subjects.id),
+  topicId: integer2("topic_id").references(() => topics.id),
+  title: text("title").notNull(),
+  blobKey: text("blob_key").notNull(),
+  mimeType: text("mime_type").notNull().default("image/jpeg"),
+  createdAt: integer2("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date)
+});
 var settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull()
 });
 
-// src/actions.ts
+// server/src/actions.ts
 function workspaceKey(ctx) {
   const v = ctx.viewer;
   if (!v)
@@ -72740,7 +72762,25 @@ var questionOut = object({
   question: string2(),
   answer: string2(),
   mastered: boolean2(),
-  wrongCount: number2()
+  wrongCount: number2(),
+  timesAsked: number2()
+});
+var videoLessonOut = object({
+  id: number2(),
+  subjectId: number2(),
+  topicId: number2().nullable(),
+  title: string2(),
+  url: string2(),
+  note: string2(),
+  watched: boolean2()
+});
+var handwrittenNoteOut = object({
+  id: number2(),
+  subjectId: number2(),
+  topicId: number2().nullable(),
+  title: string2(),
+  imageUrl: string2(),
+  mimeType: string2()
 });
 var unitTestOut = object({
   id: number2(),
@@ -72821,6 +72861,169 @@ var promoSubscriberOut = object({
   subscribedAt: string2()
 });
 var okResponse = object({ ok: literal(true) });
+var CWH_COURSE = {
+  videoId: "gfDE2a7MKjA",
+  title: "Python Tutorial For Beginners In Hindi (With Notes) — CodeWithHarry",
+  channel: "CodeWithHarry"
+};
+var PYTHON_RULES = [
+  { keywords: ["inheritance", "polymorphism", "encapsulation", "abstraction"], pick: { ...CWH_COURSE, startSeconds: 35310 } },
+  { keywords: ["oop", "oops", "object oriented", "object-oriented", "class and object", "classes and objects"], pick: { ...CWH_COURSE, startSeconds: 29318 } },
+  { keywords: ["file"], pick: { ...CWH_COURSE, startSeconds: 25615 } },
+  { keywords: ["function", "recursion", "lambda"], pick: { ...CWH_COURSE, startSeconds: 22055 } },
+  { keywords: ["loop", "iteration", "while", "for loop"], pick: { ...CWH_COURSE, startSeconds: 18874 } },
+  { keywords: ["conditional", "if else", "if-else", "decision making"], pick: { ...CWH_COURSE, startSeconds: 15561 } },
+  { keywords: ["dictionary", "dict", "set", "sets"], pick: { ...CWH_COURSE, startSeconds: 12012 } },
+  { keywords: ["list", "tuple"], pick: { ...CWH_COURSE, startSeconds: 9304 } },
+  { keywords: ["string"], pick: { ...CWH_COURSE, startSeconds: 5950 } },
+  { keywords: ["variable", "data type", "datatype", "operator", "type casting"], pick: { ...CWH_COURSE, startSeconds: 2675 } },
+  { keywords: ["module", "pip", "comment", "library", "libraries"], pick: { ...CWH_COURSE, startSeconds: 857 } },
+  { keywords: ["introduction", "intro", "basics", "getting started", "setup", "installation", "overview"], pick: { ...CWH_COURSE, startSeconds: 538 } }
+];
+var PYTHON_UNCOVERED = ["numpy", "pandas", "matplotlib", "dataframe", "data analysis", "seaborn", "scipy"];
+var WEB_RULES = [
+  { keywords: ["javascript", "dom", "event handling"], pick: { videoId: "ajdRvxDWH4w", title: "JavaScript Full Course — Lecture 1: Variables & Data Types — Apna College", channel: "Apna College", startSeconds: 0 } },
+  { keywords: ["css", "flexbox", "grid", "styling", "stylesheet"], pick: { videoId: "ESnrn1kAD4E", title: "CSS One Shot — Apna College", channel: "Apna College", startSeconds: 0 } },
+  { keywords: ["roadmap", "web development", "overview"], pick: { videoId: "z0n1aQ3IxWI", title: "What is Web Development? Complete Roadmap — Apna College", channel: "Apna College", startSeconds: 0 } },
+  { keywords: ["html", "web page", "markup"], pick: { videoId: "HcOc7P5BMi4", title: "HTML One Shot — Apna College", channel: "Apna College", startSeconds: 0 } }
+];
+var WEB_DEFAULT = { videoId: "HcOc7P5BMi4", title: "HTML One Shot — Apna College", channel: "Apna College", startSeconds: 0 };
+function neso(videoId, title) {
+  return { videoId, title: `${title} — Neso Academy`, channel: "Neso Academy", startSeconds: 0 };
+}
+var NESO_RULES = [
+  { keywords: ["don't care", "dont care"], pick: neso("_F9nAb6m4U4", "Don't Care in Karnaugh Map (K' Map)") },
+  { keywords: ["quine", "mccluskey", "tabular method"], pick: neso("l1jgq0R5EwQ", "Quine-McCluskey Minimization Technique (Tabular Method)") },
+  { keywords: ["karnaugh", "k-map", "kmap", "k' map"], pick: neso("FPrcIhqNPVo", "Karnaugh Map (K' Map) — Part 1") },
+  { keywords: ["master slave", "master-slave"], pick: neso("t2LZtaNck_g", "Master Slave JK Flip Flop") },
+  { keywords: ["race around", "racing"], pick: neso("trPGhO7MPnw", "Race Around Condition in JK Flip Flop") },
+  { keywords: ["sr flip", "sr latch", "s-r flip"], pick: neso("HZg7fNu-l24", "Introduction to SR Flip Flop") },
+  { keywords: ["jk flip"], pick: neso("j6krFp511HA", "Introduction to JK Flip Flop") },
+  { keywords: ["d flip"], pick: neso("dnfXXpW7tIw", "Introduction to D Flip Flop") },
+  { keywords: ["t flip"], pick: neso("wcfnEla_Y78", "Introduction to T Flip Flop") },
+  { keywords: ["flip flop conversion", "flip-flop conversion", "flip flop conversions"], pick: neso("ApJ972OYyXQ", "Flip Flop Conversions — 5 Steps") },
+  { keywords: ["latch"], pick: neso("kt8d3CYWGH4", "SR Latch — NOR and NAND SR Latch") },
+  { keywords: ["preset", "clear input"], pick: neso("mXoQ4WAQ0qk", "Preset and Clear Inputs in Flip Flop") },
+  { keywords: ["triggering", "edge trigger"], pick: neso("Pi_MHyMoenA", "Triggering Methods in Flip Flops") },
+  { keywords: ["flip flop", "flip-flop"], pick: neso("HZg7fNu-l24", "Introduction to SR Flip Flop") },
+  { keywords: ["mealy", "moore", "state machine", "fsm"], pick: neso("0_OZKWdCixw", "Mealy and Moore State Machines — Part 1") },
+  { keywords: ["state reduction"], pick: neso("IXORIs1dHs0", "State Reduction and Assignment") },
+  { keywords: ["state diagram", "state table", "state equation"], pick: neso("NNOSWnTHakY", "Introduction to State Table, State Diagram & State Equation") },
+  { keywords: ["sequence detector", "pattern detector"], pick: neso("XNAK-L7NlOM", "Sequence or Pattern Detector") },
+  { keywords: ["asm chart"], pick: neso("HjD5mVbbBK4", "ASM Chart") },
+  { keywords: ["sequential circuit"], pick: neso("AaN72s5WfOM", "Introduction to Sequential Circuits") },
+  { keywords: ["johnson"], pick: neso("X4mx7J1ckyU", "Johnson's Counter (Twisted Ring Counter)") },
+  { keywords: ["ring counter"], pick: neso("yOW-JsJL1Ks", "Ring Counter") },
+  { keywords: ["decade counter", "bcd ripple", "bcd counter"], pick: neso("fKVZpupyP_o", "Decade (BCD) Ripple Counter") },
+  { keywords: ["counter"], pick: neso("iaIu5SYmWVM", "Introduction to Counters") },
+  { keywords: ["universal shift"], pick: neso("AEGzpMlOsvc", "Universal Shift Register") },
+  { keywords: ["shift register"], pick: neso("unorn9n-UpE", "Shift Register (SISO Mode)") },
+  { keywords: ["register"], pick: neso("-paFaxtTCkI", "Introduction to Registers") },
+  { keywords: ["seven segment"], pick: neso("smeUN1Bxj3M", "Seven Segment Display Decoder") },
+  { keywords: ["programmable logic array", "pla"], pick: neso("jrQ1YYgiOTo", "Programmable Logic Array (PLA)") },
+  { keywords: ["programmable array logic", "pal"], pick: neso("qlq4NHk5Y_w", "Programmable Array Logic (PAL)") },
+  { keywords: ["priority encoder"], pick: neso("kEj-m3YuGa4", "Priority Encoder") },
+  { keywords: ["multiplexer", "mux"], pick: neso("FKvnmxte98A", "Introduction to Multiplexers") },
+  { keywords: ["demultiplexer", "demux"], pick: neso("t3Ed13z9uz8", "Introduction to Demultiplexer") },
+  { keywords: ["encoder", "decoder"], pick: neso("feBvhLFQEDk", "Introduction to Encoders and Decoders") },
+  { keywords: ["comparator"], pick: neso("BhUUmbz76P0", "2-Bit Comparator") },
+  { keywords: ["carry lookahead", "cla adder"], pick: neso("6Z1WikEWxH0", "Carry Lookahead Adder — Part 1") },
+  { keywords: ["bcd adder"], pick: neso("9O7OJi7RCLQ", "BCD Adder") },
+  { keywords: ["full subtractor"], pick: neso("dBXGGWbtt6U", "Full Subtractor") },
+  { keywords: ["half subtractor"], pick: neso("SV4VTYWxKV4", "Half Subtractor") },
+  { keywords: ["subtractor"], pick: neso("dBXGGWbtt6U", "Full Subtractor") },
+  { keywords: ["full adder"], pick: neso("RK3P9L2ZXk4", "Full Adder") },
+  { keywords: ["half adder"], pick: neso("aLUY-s7LSns", "Half Adder") },
+  { keywords: ["adder"], pick: neso("RK3P9L2ZXk4", "Full Adder") },
+  { keywords: ["parity"], pick: neso("RfTGvpY2Z5Y", "4-Bit Even Parity Generator") },
+  { keywords: ["universal gate"], pick: neso("ChtmE09BSy0", "NAND Gate as Universal Gate — Part 1") },
+  { keywords: ["multiplier"], pick: neso("7Bz9IgFNhDo", "2-Bit Multiplier Using Half Adders") },
+  { keywords: ["logic gate", "gates"], pick: neso("iogRGu7nbJw", "Logic Gates — Part 2") },
+  { keywords: ["sop", "sum of product"], pick: neso("xnLBbOYYnHM", "Sum of Products (SOP Form) — Part 1") },
+  { keywords: ["pos", "product of sum"], pick: neso("nXsiLPJfDZ4", "Product of Sums (POS Form) — Part 1") },
+  { keywords: ["canonical", "minimal form"], pick: neso("Km5pTz67uGc", "Minimal to Canonical Form Conversion — Part 1") },
+  { keywords: ["redundancy"], pick: neso("3pbH9IhxwOg", "Redundancy Theorem (Boolean Algebra Trick)") },
+  { keywords: ["venn"], pick: neso("xsG3J7cxloM", "Venn Diagram") },
+  { keywords: ["self dual", "dual form"], pick: neso("37XqJqt0Jl4", "Self Dual") },
+  { keywords: ["boolean"], pick: neso("WW-NPtIzHwk", "Introduction to Boolean Algebra — Part 1") },
+  { keywords: ["2's complement", "2s complement", "two's complement", "1's complement", "1s complement"], pick: neso("S_fPMrrIA30", "1's and 2's Complement") },
+  { keywords: ["complement"], pick: neso("ldFofOqKcPs", "r's Complement") },
+  { keywords: ["signed magnitude", "data representation"], pick: neso("1k71RxUtgUY", "Data Representation using Signed Magnitude") },
+  { keywords: ["binary addition"], pick: neso("Ri0VhKhw7dY", "Binary Addition") },
+  { keywords: ["binary subtraction"], pick: neso("31N9tjaWZbs", "Binary Subtraction") },
+  { keywords: ["binary multiplication"], pick: neso("_kwXcIV7dyo", "Binary Multiplication") },
+  { keywords: ["binary"], pick: neso("w7ZLvYAi6pY", "Binary Number System") },
+  { keywords: ["number system"], pick: neso("crSGS1uBSNQ", "Introduction to Number Systems") },
+  { keywords: ["analog signal"], pick: neso("F5h3z8p9dPg", "What is an Analog Signal?") },
+  { keywords: ["digital signal"], pick: neso("jRL9ag3riJY", "What is Digital Signal?") },
+  { keywords: ["signal"], pick: neso("M0mx8S05v60", "What is Signal?") },
+  { keywords: ["combinational"], pick: neso("SzV4l0_1MCQ", "Combinational vs Sequential Circuits") }
+];
+var NESO_DEFAULT = neso("2xXErGeeb_Q", "Introduction to Digital Electronics");
+function b1b(videoId, title) {
+  return { videoId, title: `${title} — 3Blue1Brown (Essence of Linear Algebra)`, channel: "3Blue1Brown", startSeconds: 0 };
+}
+var LA_RULES = [
+  { keywords: ["eigenvalue", "eigenvalues", "eigenvector", "eigenvectors", "eigen decomposition"], pick: b1b("PFDu9oVAE-g", "Eigenvectors and eigenvalues — Chapter 14") },
+  { keywords: ["change of basis"], pick: b1b("P2LTAUO1TdA", "Change of basis — Chapter 13") },
+  { keywords: ["inverse", "column space", "null space"], pick: b1b("uQhTuRlWMxw", "Inverse matrices, column space and null space — Chapter 7") },
+  { keywords: ["determinant"], pick: b1b("Ip3X9LOh2dk", "The determinant — Chapter 6") },
+  { keywords: ["abstract vector"], pick: b1b("TgKwz5Ikpc8", "Abstract vector spaces") },
+  { keywords: ["transformation"], pick: b1b("kYB8IZa5AuE", "Linear transformations and matrices — Chapter 3") },
+  { keywords: ["span", "basis", "linear combination"], pick: b1b("k7RM-ot2NWY", "Linear combinations, span, and basis vectors — Chapter 2") },
+  { keywords: ["vector", "matrix", "matrices", "linear", "rank", "subspace", "orthogonal"], pick: b1b("fNk_zzaMoSs", "Vectors — Chapter 1") }
+];
+var LA_DEFAULT = b1b("fNk_zzaMoSs", "Vectors — Chapter 1");
+var NPTEL_DEFAULT = {
+  videoId: "EYRPpw2BI1s",
+  title: "Probability & Random Variables — Lecture 1: Introduction to the Theory of Probability — NPTEL",
+  channel: "NPTEL",
+  startSeconds: 0
+};
+var LINEAR_ALGEBRA_WORDS_SERVER = ["linear", "matrix", "matrices", "vector", "eigenvalue", "eigenvalues", "eigenvector", "eigenvectors", "determinant", "rank", "subspace", "transformation", "span", "basis", "orthogonal"];
+function topicMatches(topic, keyword) {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${escaped}(?:e?s)?([^a-z0-9]|$)`).test(topic);
+}
+function matchRules(rules, topic) {
+  for (const rule of rules) {
+    if (rule.keywords.some((k) => topicMatches(topic, k)))
+      return rule.pick;
+  }
+  return null;
+}
+function curatedPickFor(subjectCode, subjectName, topicTitle) {
+  const code = subjectCode.toUpperCase();
+  const name = subjectName.toLowerCase();
+  const topic = topicTitle.toLowerCase();
+  if (code.includes("CSE101") || name.includes("python")) {
+    if (PYTHON_UNCOVERED.some((w) => topicMatches(topic, w)))
+      return null;
+    return matchRules(PYTHON_RULES, topic) ?? { ...CWH_COURSE, startSeconds: 0 };
+  }
+  if (code.includes("CSE102") || name.includes("web")) {
+    return matchRules(WEB_RULES, topic) ?? WEB_DEFAULT;
+  }
+  if (code.includes("ECE") || name.includes("electronic") || name.includes("digital logic")) {
+    return matchRules(NESO_RULES, topic) ?? NESO_DEFAULT;
+  }
+  if (code.includes("MAT") || name.includes("math") || name.includes("probability") || name.includes("statistics") || name.includes("algebra")) {
+    if (LINEAR_ALGEBRA_WORDS_SERVER.some((w) => topicMatches(topic, w))) {
+      return matchRules(LA_RULES, topic) ?? LA_DEFAULT;
+    }
+    return NPTEL_DEFAULT;
+  }
+  return null;
+}
+var bestVideoPickResponse = object({
+  found: boolean2(),
+  videoId: string2(),
+  title: string2(),
+  channel: string2(),
+  url: string2(),
+  embedUrl: string2(),
+  startSeconds: number2().int().nonnegative()
+});
 function parseDate(value) {
   const [y = 1970, m = 1, d = 1] = value.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -72881,6 +73084,8 @@ var Actions = {
       mockAttempts: array(mockAttemptOut),
       dailyQuizAttempts: array(dailyQuizOut),
       pyqs: array(pyqOut),
+      videoLessons: array(videoLessonOut),
+      handwrittenNotes: array(handwrittenNoteOut),
       sources: array(sourceOut),
       dailyMinutes: number2(),
       timetable: timetablePrefsOut,
@@ -72890,7 +73095,7 @@ var Actions = {
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
       const db = ctx.db();
-      const [subjectRows, topicRows, taskRows, questionRows, sessionRows, settingRows, unitTestRows, formulaRows, flashcardRows, mockAttemptRows, sourceRows, promoRows, dailyQuizRows, pyqRows] = await Promise.all([
+      const [subjectRows, topicRows, taskRows, questionRows, sessionRows, settingRows, unitTestRows, formulaRows, flashcardRows, mockAttemptRows, sourceRows, promoRows, dailyQuizRows, pyqRows, videoRows, handwrittenRows] = await Promise.all([
         db.select().from(subjects).where(eq(subjects.workspaceKey, key)).orderBy(asc(subjects.examDate)),
         db.select().from(topics).where(eq(topics.workspaceKey, key)).orderBy(asc(topics.id)),
         db.select().from(tasks).where(and(eq(tasks.workspaceKey, key), gte(tasks.date, args.fromDate), lte(tasks.date, args.toDate))).orderBy(asc(tasks.date), asc(tasks.id)),
@@ -72904,8 +73109,18 @@ var Actions = {
         db.select().from(sources).where(eq(sources.workspaceKey, key)).orderBy(asc(sources.id)),
         db.select().from(promoSubscribers).where(eq(promoSubscribers.workspaceKey, key)).limit(1),
         db.select().from(dailyQuizAttempts).where(eq(dailyQuizAttempts.workspaceKey, key)).orderBy(desc(dailyQuizAttempts.id)).limit(30),
-        db.select().from(pyqPapers).where(eq(pyqPapers.workspaceKey, key)).orderBy(asc(pyqPapers.id))
+        db.select().from(pyqPapers).where(eq(pyqPapers.workspaceKey, key)).orderBy(asc(pyqPapers.id)),
+        db.select().from(videoLessons).where(eq(videoLessons.workspaceKey, key)).orderBy(asc(videoLessons.id)),
+        db.select().from(handwrittenNotes).where(eq(handwrittenNotes.workspaceKey, key)).orderBy(desc(handwrittenNotes.id))
       ]);
+      const handwrittenNotes2 = await Promise.all(handwrittenRows.map(async (n) => ({
+        id: n.id,
+        subjectId: n.subjectId,
+        topicId: n.topicId,
+        title: n.title,
+        imageUrl: await ctx.blobs.getUrl(n.blobKey),
+        mimeType: n.mimeType
+      })));
       const getSetting = (base) => settingRows.find((r) => r.key === scopedSettingKey(key, base))?.value;
       const daily = getSetting("daily_minutes");
       const ttStart = getSetting("tt_start_time") || "09:00";
@@ -72947,7 +73162,8 @@ var Actions = {
           question: q.question,
           answer: q.answer,
           mastered: q.mastered === 1,
-          wrongCount: q.wrongCount
+          wrongCount: q.wrongCount,
+          timesAsked: q.timesAsked ?? 0
         })),
         sessions: sessionRows.map((s) => ({
           id: s.id,
@@ -73012,6 +73228,16 @@ var Actions = {
           link: p.link,
           note: p.note
         })),
+        videoLessons: videoRows.map((v) => ({
+          id: v.id,
+          subjectId: v.subjectId,
+          topicId: v.topicId,
+          title: v.title,
+          url: v.url,
+          note: v.note,
+          watched: v.watched === 1
+        })),
+        handwrittenNotes: handwrittenNotes2,
         sources: sourceRows.map((s) => ({
           id: s.id,
           subjectId: s.subjectId,
@@ -73047,6 +73273,8 @@ var Actions = {
         db.delete(mockAttempts).where(eq(mockAttempts.workspaceKey, key)),
         db.delete(dailyQuizAttempts).where(eq(dailyQuizAttempts.workspaceKey, key)),
         db.delete(pyqPapers).where(eq(pyqPapers.workspaceKey, key)),
+        db.delete(videoLessons).where(eq(videoLessons.workspaceKey, key)),
+        db.delete(handwrittenNotes).where(eq(handwrittenNotes.workspaceKey, key)),
         db.delete(sources).where(eq(sources.workspaceKey, key)),
         db.delete(promoSubscribers).where(eq(promoSubscribers.workspaceKey, key)),
         db.delete(topics).where(eq(topics.workspaceKey, key)),
@@ -73142,6 +73370,8 @@ var Actions = {
         db.delete(flashcards).where(eq(flashcards.subjectId, args.id)),
         db.delete(mockAttempts).where(eq(mockAttempts.subjectId, args.id)),
         db.delete(pyqPapers).where(eq(pyqPapers.subjectId, args.id)),
+        db.delete(videoLessons).where(eq(videoLessons.subjectId, args.id)),
+        db.delete(handwrittenNotes).where(eq(handwrittenNotes.subjectId, args.id)),
         db.delete(sources).where(eq(sources.subjectId, args.id)),
         db.delete(topics).where(eq(topics.subjectId, args.id)),
         db.delete(subjects).where(eq(subjects.id, args.id))
@@ -73272,6 +73502,8 @@ ${args.text}`, {
         db.update(formulas).set({ topicId: null }).where(and(eq(formulas.topicId, args.id), eq(formulas.workspaceKey, key))),
         db.update(flashcards).set({ topicId: null }).where(and(eq(flashcards.topicId, args.id), eq(flashcards.workspaceKey, key))),
         db.update(sources).set({ topicId: null }).where(and(eq(sources.topicId, args.id), eq(sources.workspaceKey, key))),
+        db.update(videoLessons).set({ topicId: null }).where(and(eq(videoLessons.topicId, args.id), eq(videoLessons.workspaceKey, key))),
+        db.update(handwrittenNotes).set({ topicId: null }).where(and(eq(handwrittenNotes.topicId, args.id), eq(handwrittenNotes.workspaceKey, key))),
         db.delete(topics).where(and(eq(topics.id, args.id), eq(topics.workspaceKey, key)))
       ];
       const [first, ...rest] = statements;
@@ -74513,6 +74745,313 @@ ${combined}`, {
       await db.update(promoSubscribers).set({ status: "unsubscribed" }).where(eq(promoSubscribers.workspaceKey, key));
       ctx.invalidateQueries();
       return { ok: true };
+    }
+  }),
+  addVideoLesson: defineAction({
+    description: "Saves a video lesson link the user found (YouTube, NPTEL, a class recording, …) under one of their own subjects and optionally a topic, in their private workspace.",
+    request: object({
+      subjectId: number2().int().positive(),
+      topicId: number2().int().positive().nullable().default(null),
+      title: string2().trim().min(1).max(200),
+      url: string2().trim().min(8).max(1000),
+      note: string2().trim().max(300).default("")
+    }),
+    response: object({ id: number2() }),
+    async handler(ctx, args) {
+      if (!/^https?:\/\/\S+$/i.test(args.url)) {
+        throw new Error("Paste a valid video link starting with http:// or https://.");
+      }
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
+      if (!owned[0])
+        throw new Error("Subject not found");
+      if (args.topicId !== null) {
+        const t = await db.select({ id: topics.id, subjectId: topics.subjectId }).from(topics).where(eq(topics.id, args.topicId)).limit(1);
+        if (!t[0] || t[0].subjectId !== args.subjectId)
+          throw new Error("That topic doesn't belong to this subject.");
+      }
+      const result = await db.insert(videoLessons).values({ workspaceKey: key, subjectId: args.subjectId, topicId: args.topicId, title: args.title, url: args.url, note: args.note }).returning({ id: videoLessons.id });
+      const inserted = result[0];
+      if (!inserted)
+        throw new Error("addVideoLesson: insert returned no rows");
+      ctx.invalidateQueries();
+      return { id: inserted.id };
+    }
+  }),
+  deleteVideoLesson: defineAction({
+    description: "Deletes a saved video lesson from the calling person's own workspace.",
+    request: object({ id: number2().int().positive() }),
+    response: okResponse,
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      await db.delete(videoLessons).where(and(eq(videoLessons.id, args.id), eq(videoLessons.workspaceKey, key)));
+      ctx.invalidateQueries();
+      return { ok: true };
+    }
+  }),
+  setVideoWatched: defineAction({
+    description: "Marks a saved video lesson watched or unwatched in the calling person's own workspace.",
+    request: object({ id: number2().int().positive(), watched: boolean2() }),
+    response: okResponse,
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      await db.update(videoLessons).set({ watched: args.watched ? 1 : 0 }).where(and(eq(videoLessons.id, args.id), eq(videoLessons.workspaceKey, key)));
+      ctx.invalidateQueries();
+      return { ok: true };
+    }
+  }),
+  getBestVideoPick: defineAction({
+    description: "Returns PrepPilot's curated best-video pick for one of the caller's own topics: one specific verified YouTube video (watch URL + embed URL) from their known revision channels (CodeWithHarry, Apna College, Neso Academy, NPTEL, 3Blue1Brown), matched by topic keywords. Returns found:false when no verified video exists for that topic — the client then falls back to the YouTube search flow.",
+    request: object({
+      subjectId: number2().int().positive(),
+      topicId: number2().int().positive().nullable().default(null)
+    }),
+    response: bestVideoPickResponse,
+    async handler(ctx, args) {
+      const empty = { found: false, videoId: "", title: "", channel: "", url: "", embedUrl: "", startSeconds: 0 };
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      const owned = await db.select({ id: subjects.id, code: subjects.code, name: subjects.name }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
+      const subject = owned[0];
+      if (!subject)
+        throw new Error("Subject not found");
+      let topicTitle = "";
+      if (args.topicId !== null) {
+        const t = await db.select({ id: topics.id, subjectId: topics.subjectId, title: topics.title }).from(topics).where(eq(topics.id, args.topicId)).limit(1);
+        if (!t[0] || t[0].subjectId !== args.subjectId)
+          throw new Error("That topic doesn't belong to this subject.");
+        topicTitle = t[0].title;
+      }
+      const pick = curatedPickFor(subject.code, subject.name, topicTitle);
+      if (!pick)
+        return empty;
+      const url = `https://www.youtube.com/watch?v=${pick.videoId}${pick.startSeconds > 0 ? `&t=${pick.startSeconds}s` : ""}`;
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${pick.videoId}${pick.startSeconds > 0 ? `?start=${pick.startSeconds}` : ""}`;
+      return { found: true, videoId: pick.videoId, title: pick.title, channel: pick.channel, url, embedUrl, startSeconds: pick.startSeconds };
+    }
+  }),
+  addHandwrittenNote: defineAction({
+    description: "Uploads a photo/scan of the user's own handwritten notes (JPEG/PNG/WebP/GIF, sent as base64) and stores it as an owned blob filed under one of their subjects and optionally a topic. Only the blob key is kept in the database.",
+    request: object({
+      subjectId: number2().int().positive(),
+      topicId: number2().int().positive().nullable().default(null),
+      title: string2().trim().min(1).max(160),
+      dataBase64: string2().min(1).max(14000000),
+      mimeType: string2().min(1).max(60)
+    }),
+    response: object({ id: number2() }),
+    async handler(ctx, args) {
+      const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+      if (!allowed.includes(args.mimeType)) {
+        throw new Error("Upload a photo of your notes — a JPEG, PNG, WebP or GIF image.");
+      }
+      const bytes = Buffer.from(args.dataBase64, "base64");
+      if (bytes.length > 10 * 1024 * 1024)
+        throw new Error("That photo is too big — pick one under 10 MB.");
+      if (bytes.length === 0)
+        throw new Error("That photo couldn't be read — try again.");
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
+      if (!owned[0])
+        throw new Error("Subject not found");
+      if (args.topicId !== null) {
+        const t = await db.select({ id: topics.id, subjectId: topics.subjectId }).from(topics).where(eq(topics.id, args.topicId)).limit(1);
+        if (!t[0] || t[0].subjectId !== args.subjectId)
+          throw new Error("That topic doesn't belong to this subject.");
+      }
+      const blobKey = `handwritten/${key}/${Date.now()}-${args.subjectId}`;
+      await ctx.blobs.put(blobKey, bytes, { contentType: args.mimeType });
+      const result = await db.insert(handwrittenNotes).values({ workspaceKey: key, subjectId: args.subjectId, topicId: args.topicId, title: args.title, blobKey, mimeType: args.mimeType }).returning({ id: handwrittenNotes.id });
+      const inserted = result[0];
+      if (!inserted)
+        throw new Error("addHandwrittenNote: insert returned no rows");
+      ctx.invalidateQueries();
+      return { id: inserted.id };
+    }
+  }),
+  deleteHandwrittenNote: defineAction({
+    description: "Deletes one handwritten-notes photo from the calling person's own workspace.",
+    request: object({ id: number2().int().positive() }),
+    response: okResponse,
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      await db.delete(handwrittenNotes).where(and(eq(handwrittenNotes.id, args.id), eq(handwrittenNotes.workspaceKey, key)));
+      ctx.invalidateQueries();
+      return { ok: true };
+    }
+  }),
+  setQuestionTimesAsked: defineAction({
+    description: "Sets how many times a practice question has appeared in the previous-year papers the user saved (0–50). This is the user's own count from their PYQs and powers the Most Repeated Questions ranking — the app never invents it.",
+    request: object({ id: number2().int().positive(), timesAsked: number2().int().min(0).max(50) }),
+    response: okResponse,
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      await db.update(questions).set({ timesAsked: args.timesAsked }).where(and(eq(questions.id, args.id), eq(questions.workspaceKey, key)));
+      ctx.invalidateQueries();
+      return { ok: true };
+    }
+  }),
+  analyzeRepeatedQuestions: defineAction({
+    description: "Reads the calling person's own saved PYQ papers (pasted question text) for one subject and uses the model to find which questions or question themes repeat across those papers, with how many of the saved papers each appears in. Grounded only in the user's saved PYQs.",
+    request: object({ subjectId: number2().int().positive() }),
+    response: object({
+      repeated: array(object({ question: string2(), appearances: number2(), note: string2() })),
+      papersUsed: number2()
+    }),
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      const subjectRows = await db.select().from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
+      const subject = subjectRows[0];
+      if (!subject)
+        throw new Error("Subject not found");
+      const papers = await db.select().from(pyqPapers).where(and(eq(pyqPapers.workspaceKey, key), eq(pyqPapers.subjectId, args.subjectId), eq(pyqPapers.kind, "note")));
+      const withText = papers.filter((p) => p.note.trim().length >= 10);
+      if (withText.length === 0) {
+        throw new Error("No pasted PYQ papers for this subject yet — save a PYQ with “Paste questions” (not just a link) in the Exam countdown & PYQ section, then run this.");
+      }
+      const combined = withText.map((p) => `### Paper: ${p.title}${p.year ? ` (${p.year})` : ""}
+${p.note}`).join(`
+
+`).slice(0, 40000);
+      const result = await ctx.inference.complete(`You are analysing a student's own previous-year question papers for ${subject.name}. Below are the papers they saved. Find the questions — or clearly repeated question themes asking the same thing in different words — that appear in MORE THAN ONE of these papers. For each, write the question/theme in one line, how many of the saved papers it appears in, and a short note (e.g. which years, or how the wording changed). If nothing repeats, return an empty list. Use ONLY these papers — never add questions from outside knowledge.
+
+---
+${combined}`, {
+        schema: object({
+          repeated: array(object({ question: string2().min(1).max(300), appearances: number2().int().min(2).max(50), note: string2().max(300) })).max(20)
+        }),
+        timeout_secs: 120
+      });
+      return { repeated: result.repeated, papersUsed: withText.length };
+    }
+  }),
+  askPreppo: defineAction({
+    description: "Ask Preppo: answers any study doubt for the calling person with a clear step-by-step explanation, a worked example and an exam tip. When the person has saved sources for the chosen subject, those notes are passed as context so the answer matches their course material; the answer itself is a general explanation, not limited to the notes.",
+    request: object({
+      question: string2().trim().min(1).max(600),
+      subjectId: number2().int().positive().nullable().default(null)
+    }),
+    response: object({
+      answer: string2(),
+      steps: array(string2()),
+      example: string2(),
+      examTip: string2()
+    }),
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      let context = "";
+      if (args.subjectId !== null) {
+        const subjectRows = await db.select().from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
+        const subject = subjectRows[0];
+        if (subject) {
+          const [topicRows, sourceRows] = await Promise.all([
+            db.select().from(topics).where(and(eq(topics.workspaceKey, key), eq(topics.subjectId, subject.id))).orderBy(asc(topics.id)),
+            db.select().from(sources).where(and(eq(sources.workspaceKey, key), eq(sources.subjectId, subject.id))).orderBy(asc(sources.id))
+          ]);
+          const topicList = topicRows.map((t) => `${t.unit ? `${t.unit}: ` : ""}${t.title}`).join("; ");
+          const notes = sourceRows.map((s) => `### ${s.title}
+${s.content}`).join(`
+
+`).slice(0, 20000);
+          context = `
+
+The student is studying ${subject.name} (${subject.code}). Their syllabus topics: ${topicList || "not added yet"}.${notes ? `
+
+Their own saved notes for this subject (prefer these definitions and notation where they cover the doubt):
+${notes}` : ""}`;
+        }
+      }
+      const result = await ctx.inference.complete(`You are Preppo, a friendly study buddy for a BTech student preparing for semester exams. Answer their doubt clearly, the way a good teacher would before an exam: first a direct answer in simple words, then the step-by-step logic or method, then one short worked example, then one practical exam tip (how this is asked, what mistake to avoid, or how to present it in the paper). Keep it focused and exam-useful; use plain formatting, no markdown tables.${context}
+
+Doubt: ${args.question}`, {
+        schema: object({
+          answer: string2().min(1).max(2500),
+          steps: array(string2().min(1).max(600)).max(8),
+          example: string2().max(2000),
+          examTip: string2().max(600)
+        }),
+        timeout_secs: 120
+      });
+      return result;
+    }
+  }),
+  generateLastMinutePrep: defineAction({
+    description: "Builds a last-minute prep sheet for one of the calling person's subjects from their OWN material only: unfinished and weak topics first, their saved formulas, flashcards and practice questions, plus a timed crash plan. Nothing is invented from outside their workspace.",
+    request: object({ subjectId: number2().int().positive() }),
+    response: object({
+      overview: string2(),
+      mustRevise: array(object({ title: string2(), why: string2(), minutes: number2() })),
+      keyFormulas: array(string2()),
+      rapidFire: array(object({ question: string2(), answer: string2() })),
+      checklist: array(string2()),
+      timePlan: string2()
+    }),
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      const subjectRows = await db.select().from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
+      const subject = subjectRows[0];
+      if (!subject)
+        throw new Error("Subject not found");
+      const [topicRows, formulaRows, flashcardRows, questionRows] = await Promise.all([
+        db.select().from(topics).where(and(eq(topics.workspaceKey, key), eq(topics.subjectId, subject.id))).orderBy(asc(topics.id)),
+        db.select().from(formulas).where(and(eq(formulas.workspaceKey, key), eq(formulas.subjectId, subject.id))),
+        db.select().from(flashcards).where(and(eq(flashcards.workspaceKey, key), eq(flashcards.subjectId, subject.id))),
+        db.select().from(questions).where(and(eq(questions.workspaceKey, key), eq(questions.subjectId, subject.id)))
+      ]);
+      if (topicRows.length === 0 && formulaRows.length === 0 && questionRows.length === 0 && flashcardRows.length === 0) {
+        throw new Error("Nothing saved for this subject yet — add topics, formulas or questions first, then generate the last-minute sheet.");
+      }
+      const weakByTopic = new Map;
+      for (const t of topicRows) {
+        const wrongs = questionRows.filter((q) => q.topicId === t.id).reduce((s, q) => s + q.wrongCount, 0);
+        const misses = flashcardRows.filter((c) => c.topicId === t.id).reduce((s, c) => s + c.misses, 0);
+        const repeats = questionRows.filter((q) => q.topicId === t.id).reduce((s, q) => s + (q.timesAsked ?? 0), 0);
+        weakByTopic.set(t.id, wrongs * 2 + misses + repeats);
+      }
+      const material = [
+        `Subject: ${subject.name} (${subject.code}), exam on ${subject.examDate}.`,
+        `
+Topics (status, weak/repeat score):
+${topicRows.map((t) => `- [${t.status}] ${t.unit ? `${t.unit}: ` : ""}${t.title} (score ${weakByTopic.get(t.id) ?? 0})`).join(`
+`) || "none"}`,
+        `
+Formulas saved:
+${formulaRows.map((f) => `- ${f.title}: ${f.formula}${f.note ? ` (${f.note})` : ""}`).join(`
+`) || "none"}`,
+        `
+Flashcards:
+${flashcardRows.map((c) => `- Q: ${c.front} → A: ${c.back}`).join(`
+`) || "none"}`,
+        `
+Practice questions:
+${questionRows.map((q) => `- Q: ${q.question} → A: ${q.answer}${(q.timesAsked ?? 0) > 0 ? ` [asked ${q.timesAsked}× in PYQs]` : ""}${q.wrongCount > 0 ? ` [got wrong ${q.wrongCount}×]` : ""}`).join(`
+`) || "none"}`
+      ].join(`
+`).slice(0, 40000);
+      const result = await ctx.inference.complete(`Build a LAST-MINUTE prep sheet for a student whose exam is very close, using ONLY the material below from their own PrepPilot workspace. Rules: mustRevise = the topics that matter most right now — unfinished topics first, then highest weak/repeat score, most PYQ-repeated next — each with a one-line why and a realistic minutes estimate (10–45). keyFormulas = copy from their saved formulas only (title — formula); if none are saved, return an empty list, never invent one. rapidFire = up to 8 quick question-answer pairs taken from their practice questions/flashcards, most repeated and most-got-wrong first. checklist = short do-this-now actions for the final hours. timePlan = one short paragraph: how to split the remaining time across the mustRevise list. overview = 2–3 sentences on where they stand from this material.
+
+---
+${material}`, {
+        schema: object({
+          overview: string2().min(1).max(1200),
+          mustRevise: array(object({ title: string2().min(1).max(200), why: string2().min(1).max(300), minutes: number2().int().min(5).max(120) })).max(12),
+          keyFormulas: array(string2().min(1).max(400)).max(20),
+          rapidFire: array(object({ question: string2().min(1).max(400), answer: string2().min(1).max(800) })).max(8),
+          checklist: array(string2().min(1).max(300)).max(10),
+          timePlan: string2().min(1).max(1200)
+        }),
+        timeout_secs: 120
+      });
+      return result;
     }
   }),
   listPromoSubscribers: defineAction({

@@ -71,6 +71,11 @@ export const questions = sqliteTable("questions", {
   // How many times the user got this question wrong (practice self-mark,
   // flashcards, mock tests). Powers the Weak Topics view.
   wrongCount: integer("wrong_count").notNull().default(0),
+  // How many times this question (or its topic) has appeared in the
+  // previous-year papers the user saved — set by the user when they spot
+  // it in a PYQ, or bumped from the Most Repeated Questions view. Powers
+  // the "most repeated" ranking; never invented by the app.
+  timesAsked: integer("times_asked").notNull().default(0),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -217,6 +222,45 @@ export const pyqPapers = sqliteTable("pyq_papers", {
   kind: text("kind", { enum: ["link", "note"] }).notNull().default("link"),
   link: text("link").notNull().default(""),
   note: text("note").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// One video lesson the user saved for a subject/topic: a link to a lecture
+// they found (YouTube, NPTEL, a class recording, …). The app keeps the
+// user's own lesson library — there is no built-in video catalogue.
+export const videoLessons = sqliteTable("video_lessons", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  workspaceKey: text("workspace_key").notNull().default("owner"),
+  subjectId: integer("subject_id")
+    .notNull()
+    .references(() => subjects.id),
+  topicId: integer("topic_id").references(() => topics.id),
+  title: text("title").notNull(),
+  url: text("url").notNull(),
+  note: text("note").notNull().default(""),
+  watched: integer("watched").notNull().default(0),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// One handwritten-notes entry: a photo/scan of the user's own handwritten
+// pages, stored as an owned blob. `blobKey` points at ctx.blobs storage;
+// only the key lives in the database. A note can hold several pages —
+// each page is its own row sharing the same title via `noteGroup`, or
+// simpler: one row per uploaded image with its own title.
+export const handwrittenNotes = sqliteTable("handwritten_notes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  workspaceKey: text("workspace_key").notNull().default("owner"),
+  subjectId: integer("subject_id")
+    .notNull()
+    .references(() => subjects.id),
+  topicId: integer("topic_id").references(() => topics.id),
+  title: text("title").notNull(),
+  blobKey: text("blob_key").notNull(),
+  mimeType: text("mime_type").notNull().default("image/jpeg"),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),

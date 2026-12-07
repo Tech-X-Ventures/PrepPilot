@@ -34,8 +34,16 @@ Sparkles,
 Target, Timer, TrendingUp,
 Trash2,
 Upload,
-X
+X,
+MonitorPlay,
+Search,
+ExternalLink,
+Zap,
+ImagePlus,
+Eye,
+Repeat
 } from "lucide-react";
+import { fileToBase64 } from "@hatch/space-sdk/client";
 import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
 import type { Actions } from "../../server/src/actions";
 import { api, type ApiResponse } from "./api";
@@ -56,7 +64,7 @@ type Task = State["tasks"][number];
 type Question = State["questions"][number];
 type Session = State["sessions"][number];
 type UnitTest = State["unitTests"][number];
-type Tab = "today" | "subjects" | "practice" | "revise" | "sources" | "tests" | "log";
+type Tab = "today" | "subjects" | "practice" | "revise" | "sources" | "tests" | "log" | "learn";
 
 // ---------- Install as app (PWA wiring) ----------
 // The manifest and icons are bundled assets, so their URLs are only known
@@ -217,6 +225,7 @@ export function App() {
     { id: "practice", label: "Practice", desc: "Questions, weak topics & answers", icon: Target },
     { id: "revise", label: "Revise", desc: "Flashcards & formula sheet", icon: Layers },
     { id: "sources", label: "Sources", desc: "Your notes, study guide & ask", icon: FileText },
+    { id: "learn", label: "Learn Hub", desc: "Videos, handwritten notes, Preppo & last-minute prep", icon: MonitorPlay },
     { id: "tests", label: "Tests", desc: "Mock tests & unit tests", icon: ClipboardList },
     { id: "log", label: "Progress", desc: "Study log & streak", icon: TrendingUp },
   ];
@@ -283,12 +292,14 @@ export function App() {
             {tab === "practice" && <PracticeView data={data} onGoTests={() => setTab("tests")} />}
             {tab === "revise" && <ReviseView data={data} onGoSubjects={() => setTab("subjects")} />}
             {tab === "sources" && <SourcesView data={data} onGoSubjects={() => setTab("subjects")} />}
+            {tab === "learn" && <LearnHubView data={data} today={today} onGoSubjects={() => setTab("subjects")} />}
             {tab === "tests" && <TestsView data={data} today={today} onGoPractice={() => setTab("practice")} />}
             {tab === "log" && <LogView data={data} today={today} />}
           </main>
         ) : null}
         {data && <InstallAppCard />}
         {data && <PromoMailCard data={data} />}
+        {data && data.isOwner && <PromoSendCard />}
         {data && <WorkspaceCard data={data} />}
       </div>
 
@@ -387,7 +398,7 @@ function InstallAppCard() {
   );
 }
 
-// ---------- Promotional mails (opt-in + owner send panel) ----------
+// ---------- Promotional mails (subscribe / opt-in — visible to everyone) ----------
 const PROMO_KINDS = [
   { id: "updates", label: "Product updates", desc: "Website changes, fixes and improvements" },
   { id: "features", label: "New features", desc: "New tools and features as they launch" },
@@ -535,15 +546,17 @@ function PromoMailCard({ data }: { data: State }) {
       <p className="mt-4 border-t border-[var(--border)] pt-4 text-[13px] leading-relaxed text-[var(--dim)]">
         No mail server is connected to PrepPilot yet, so subscribing only saves your email and choices here — nothing is sent automatically. Update mails are sent by the PrepPilot team from their own mailbox, only to people who opted in.
       </p>
-      {data.isOwner && <PromoOwnerPanel />}
     </section>
   );
 }
 
-// Owner-only: subscriber list + compose a promotional mail. Sending opens
-// the owner's own mail app with the matching subscribers in BCC — there is
-// no mail server in the app, and the UI says so.
-function PromoOwnerPanel() {
+// Owner-only, separate box: subscriber list + compose a promotional mail.
+// This whole card is rendered only when data.isOwner is true, so visitors
+// never see the sending controls. Sending opens the owner's own mail app
+// with the matching subscribers in BCC — there is no mail server in the
+// app, and the UI says so. The server action listPromoSubscribers is also
+// owner-only, so the data stays protected even if the UI is bypassed.
+function PromoSendCard() {
   const subs = useQuery({
     queryKey: ["promoSubscribers"],
     queryFn: () => api.listPromoSubscribers({}),
@@ -575,8 +588,15 @@ function PromoOwnerPanel() {
   };
 
   return (
-    <div className="mt-6 border-t border-[var(--border)] pt-5">
-      <h3 className="text-[15px] font-semibold tracking-tight">Send a promotional mail <span className="font-normal text-[var(--dim)]">(owner)</span></h3>
+    <section aria-label="Send promotional mail" className="card mt-4 p-6 sm:p-7">
+      <div className="flex items-center gap-2">
+        <Send size={18} aria-hidden className="text-[var(--accent)]" />
+        <h2 className="text-xl font-semibold tracking-tight">Send promotional mail</h2>
+        <span className="rounded-full bg-[var(--bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--dim)] ring-1 ring-[var(--border)]">Owner only</span>
+      </div>
+      <p className="mt-2 max-w-lg text-sm leading-relaxed text-[var(--dim)]">
+        Sirf tumhe dikhta hai ye box. Subscriber list dekho aur update mail compose karke apne mail app se bhejo.
+      </p>
       {subs.isPending ? (
         <p className="mt-2 text-sm text-[var(--dim)]">Loading subscribers…</p>
       ) : subs.error ? (
@@ -661,7 +681,7 @@ function PromoOwnerPanel() {
           </div>
         </>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -4383,5 +4403,624 @@ function AddSourceForm({ data }: { data: State }) {
       {savedNote && <p className="mt-3 text-sm text-[var(--go)]">{savedNote}</p>}
       {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
     </form>
+  );
+}
+
+// ---------- Learn Hub: video lessons, handwritten notes, Ask Preppo,
+// most repeated questions & last-minute prep ----------
+// Video recommendations come ONLY from the student's own tried-and-tested
+// sources (recorded from their own revision plan): CodeWithHarry for
+// Python, Apna College for Web Dev, Neso for Electronics, NPTEL for
+// Probability & Statistics and 3Blue1Brown for Linear Algebra. For many
+// topics the server also has one specific curated video (getBestVideoPick
+// — every link verified by hand, never guessed) which plays right here
+// in an embedded player. Where no verified pick exists, the topic card
+// honestly offers a YouTube search for that topic on the recommended
+// channel — PrepPilot recommends the channel and opens the search; the
+// student picks the actual video. Lessons they save themselves sit
+// alongside.
+type KnownSource = { channel: string; why: string };
+const LINEAR_ALGEBRA_WORDS = ["linear", "matrix", "matrices", "vector", "eigen", "determinant", "rank", "subspace", "transformation", "span", "basis", "orthogonal"];
+function knownSourceFor(subject: Subject, topicTitle?: string): KnownSource | null {
+  const code = subject.code.toUpperCase();
+  const name = subject.name.toLowerCase();
+  const topic = (topicTitle ?? "").toLowerCase();
+  if (code.includes("CSE101") || name.includes("python")) {
+    return { channel: "CodeWithHarry", why: "Tumhara Python ka tried-and-tested source — isi channel se tumhari revision plan thi." };
+  }
+  if (code.includes("CSE102") || name.includes("web")) {
+    return { channel: "Apna College", why: "Web Dev ke liye tumhara apna playlist source — HTML, CSS, Flexbox/Grid aur JavaScript yahi se planned tha." };
+  }
+  if (code.includes("ECE") || name.includes("electronic") || name.includes("digital logic")) {
+    return { channel: "Neso Academy", why: "Electronics ke liye tumhara apna source — Boolean algebra, number systems, K-map aur flip-flops yahi se planned the." };
+  }
+  if (code.includes("MAT") || name.includes("math") || name.includes("probability") || name.includes("statistics") || name.includes("algebra")) {
+    if (LINEAR_ALGEBRA_WORDS.some((w) => topic.includes(w))) {
+      return { channel: "3Blue1Brown", why: "Linear Algebra ko visually samajhne ke liye tumhara apna source — Essence of Linear Algebra series." };
+    }
+    return { channel: "NPTEL", why: "Probability aur Statistics ke liye tumhara apna lecture source." };
+  }
+  return null;
+}
+function youtubeSearchUrl(query: string): string {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+}
+
+type PreppoMsg = { role: "user" | "preppo"; question?: string; answer?: string; steps?: string[]; example?: string; examTip?: string };
+
+function LearnHubView({ data, today, onGoSubjects }: { data: State; today: string; onGoSubjects?: () => void }) {
+  void today;
+  if (data.subjects.length === 0) {
+    return (
+      <div className="glass mt-8 rounded-[24px] p-8 text-center">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)]/10 text-[var(--accent)]"><MonitorPlay size={22} /></div>
+        <h1 className="mt-4 text-xl font-extrabold">Learn Hub</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--dim)]">Add a subject first — video lessons, handwritten notes, doubts and last-minute prep are all filed under your subjects and topics.</p>
+        {onGoSubjects && <button type="button" onClick={onGoSubjects} className="btn-glow mt-5 min-h-11 rounded-full bg-[var(--accent)] px-6 text-sm font-medium text-[var(--accent-ink)]">Go to Subjects</button>}
+      </div>
+    );
+  }
+  return (
+    <div>
+      <section className="px-2 pb-2 pt-8 text-center sm:pt-14">
+        <h1 className="mx-auto max-w-2xl text-[40px] font-bold leading-[1.08] tracking-tight sm:text-[56px]">All your study material. One place.</h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-[var(--dim)]">Har topic ke liye recommended video source, tumhari handwritten notes ki photos, PYQ ke sabse repeated questions, koi bhi doubt ke liye Ask Preppo, aur exam se pehle ke liye last-minute prep — sab kuch yahi, tumhare apne subjects ke hisaab se.</p>
+      </section>
+      <AskPreppoCard data={data} />
+      <VideoLessonsSection data={data} />
+      <HandwrittenNotesSection data={data} />
+      <RepeatedQuestionsSection data={data} />
+      <LastMinutePrepSection data={data} />
+    </div>
+  );
+}
+
+function AskPreppoCard({ data }: { data: State }) {
+  const [subjectSel, setSubjectSel] = useState<string>("");
+  const effSubject = subjectSel === "" ? null : Number(subjectSel);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [chat, setChat] = useState<PreppoMsg[]>([]);
+  const ask = useMutation({
+    mutationFn: (q: string) => api.askPreppo({ question: q, subjectId: effSubject }),
+    onSuccess: (r, q) => setChat((c) => [...c, { role: "preppo", question: q, answer: r.answer, steps: r.steps, example: r.example, examTip: r.examTip }]),
+    onError: (e) => setError(e.message),
+  });
+  return (
+    <section aria-label="Ask Preppo" className="card mt-8 p-6 sm:p-7">
+      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><Sparkles size={20} aria-hidden className="text-[var(--accent)]" /> Ask Preppo</h2>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Koi bhi doubt ho — concept, formula, program, ya "ye exam mein kaise aayega" — Preppo se poochho. Step-by-step samjhaya jayega, ek worked example aur ek exam tip ke saath. Subject chuno to jawab tumhare syllabus aur saved notes ke context mein milega.</p>
+      {chat.length > 0 && (
+        <ul className="mt-5 space-y-4" aria-live="polite">
+          {chat.map((m, i) => m.role === "user" ? (
+            <li key={i} className="flex justify-end"><div className="max-w-[85%] rounded-[18px] bg-[var(--accent)] px-4 py-3 text-white"><p className="whitespace-pre-wrap text-sm leading-relaxed">{m.question}</p></div></li>
+          ) : (
+            <li key={i} className="rounded-[18px] bg-[var(--bg)] px-4 py-4 sm:px-5">
+              <span className="inline-block rounded-md bg-[var(--accent)]/10 px-2 py-0.5 text-[11px] font-bold text-[var(--accent)]">Preppo</span>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{m.answer}</p>
+              {m.steps && m.steps.length > 0 && (
+                <div className="mt-3">
+                  <h3 className="text-[13px] font-semibold tracking-tight">Step by step</h3>
+                  <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-[var(--dim)]">
+                    {m.steps.map((s, j) => <li key={j}>{s}</li>)}
+                  </ol>
+                </div>
+              )}
+              {m.example && m.example.trim() && (
+                <div className="mt-3">
+                  <h3 className="text-[13px] font-semibold tracking-tight">Example</h3>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[var(--dim)]">{m.example}</p>
+                </div>
+              )}
+              {m.examTip && m.examTip.trim() && <p className="mt-3 rounded-[12px] bg-[var(--surface)] px-3.5 py-2.5 text-[13px] leading-relaxed ring-1 ring-[var(--border)]"><span className="font-semibold">Exam tip: </span>{m.examTip}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {ask.isPending && <p className="mt-4 text-sm text-[var(--dim)]">Preppo soch raha hai…</p>}
+      <form
+        className="mt-5 flex flex-wrap items-end gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const q = text.trim();
+          if (!q) { setError("Pehle apna doubt likho."); return; }
+          setError("");
+          setChat((c) => [...c, { role: "user", question: q }]);
+          setText("");
+          ask.mutate(q);
+        }}
+      >
+        <label className="block">
+          <span className="sr-only">Subject for this doubt (optional)</span>
+          <select aria-label="Subject for this doubt (optional)" value={subjectSel} onChange={(e) => setSubjectSel(e.target.value)} className="min-h-12 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 text-sm">
+            <option value="">Any subject</option>
+            {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+          </select>
+        </label>
+        <label className="block min-w-52 flex-1">
+          <span className="sr-only">Your doubt</span>
+          <input {...FIELDS.askPreppo.question} type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Recursion samjha do, base case kya hota hai?" aria-label="Your doubt" className="min-h-12 w-full rounded-full bg-[var(--bg)] px-5 text-[15px]" />
+        </label>
+        <button type="submit" disabled={ask.isPending} className="btn-glow min-h-12 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-white disabled:opacity-60">Ask Preppo</button>
+      </form>
+      {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+    </section>
+  );
+}
+
+function VideoLessonsSection({ data }: { data: State }) {
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["state"] });
+  const [subjectSel, setSubjectSel] = useState<string>("");
+  const effSubject = subjectSel === "" ? (data.subjects[0]?.id ?? null) : Number(subjectSel);
+  const subject = data.subjects.find((s) => s.id === effSubject) ?? null;
+  const subjectTopics = data.topics.filter((t) => t.subjectId === effSubject);
+  const savedForTopic = (topicId: number) => data.videoLessons.filter((v) => v.topicId === topicId);
+  const generalSaved = data.videoLessons.filter((v) => v.subjectId === effSubject && v.topicId === null);
+  const [topicSel, setTopicSel] = useState<string>("");
+  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
+  const [note, setNote] = useState("");
+  const [formError, setFormError] = useState("");
+  const [savedNote, setSavedNote] = useState("");
+  const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [listError, setListError] = useState("");
+  const add = useMutation({
+    mutationFn: () => api.addVideoLesson({ subjectId: effSubject ?? 0, topicId: topicSel === "" ? null : Number(topicSel), title, url, note }),
+    onSuccess: () => { setTitle(""); setUrl(""); setNote(""); setTopicSel(""); setSavedNote("Video saved — ab ye is topic ke saath hamesha yahi milega."); invalidate(); },
+    onError: (e) => setFormError(e.message),
+  });
+  const remove = useMutation({
+    mutationFn: (id: number) => api.deleteVideoLesson({ id }),
+    onSuccess: () => { setConfirmingId(null); invalidate(); },
+    onError: (e) => setListError(e.message),
+  });
+  const setWatched = useMutation({
+    mutationFn: (v: { id: number; watched: boolean }) => api.setVideoWatched(v),
+    onSuccess: () => invalidate(),
+    onError: (e) => setListError(e.message),
+  });
+  type VideoPick = { found: boolean; videoId: string; title: string; channel: string; url: string; embedUrl: string; startSeconds: number };
+  const [picks, setPicks] = useState<Record<number, VideoPick | "loading" | "error">>({});
+  const loadPick = async (topicId: number) => {
+    setPicks((p) => ({ ...p, [topicId]: "loading" }));
+    try {
+      const r = await api.getBestVideoPick({ subjectId: effSubject ?? 0, topicId });
+      setPicks((p) => ({ ...p, [topicId]: r }));
+    } catch {
+      setPicks((p) => ({ ...p, [topicId]: "error" }));
+    }
+  };
+  const savePick = useMutation({
+    mutationFn: (v: { topicId: number; title: string; url: string }) => api.addVideoLesson({ subjectId: effSubject ?? 0, topicId: v.topicId, title: v.title, url: v.url, note: "PrepPilot pick" }),
+    onSuccess: () => invalidate(),
+    onError: (e) => setListError(e.message),
+  });
+  const watchedCount = data.videoLessons.filter((v) => v.watched).length;
+  const renderSaved = (v: State["videoLessons"][number]) => (
+    <li key={v.id} className="flex items-start gap-3 rounded-[14px] bg-[var(--bg)] px-4 py-3">
+      <button type="button" role="checkbox" aria-checked={v.watched} aria-label={v.watched ? `Mark "${v.title}" as not watched` : `Mark "${v.title}" as watched`} onClick={() => setWatched.mutate({ id: v.id, watched: !v.watched })} className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ring-1 ${v.watched ? "bg-[var(--go)] text-white ring-[var(--go)]" : "bg-[var(--surface)] ring-[var(--border)]"}`}>{v.watched && <Check size={14} aria-hidden />}</button>
+      <div className="min-w-0 flex-1">
+        <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold leading-snug text-[var(--accent)]">{v.title}<ExternalLink size={13} aria-hidden className="shrink-0" /></a>
+        {v.note && <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--dim)]">{v.note}</p>}
+      </div>
+      {confirmingId === v.id ? (
+        <span className="inline-flex shrink-0 items-center gap-1.5">
+          <button type="button" disabled={remove.isPending} aria-label={`Confirm delete video "${v.title}"`} onClick={() => remove.mutate(v.id)} className="min-h-9 rounded-full bg-red-600 px-3 text-[13px] font-bold text-white disabled:opacity-60">Delete</button>
+          <button type="button" aria-label={`Keep video "${v.title}"`} onClick={() => setConfirmingId(null)} className="min-h-9 rounded-full border border-[var(--border)] px-3 text-[13px] font-semibold">Keep</button>
+        </span>
+      ) : (
+        <button type="button" disabled={remove.isPending} aria-label={`Delete video "${v.title}"`} onClick={() => setConfirmingId(v.id)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[var(--dim)] disabled:opacity-50"><Trash2 size={15} aria-hidden /></button>
+      )}
+    </li>
+  );
+  return (
+    <section aria-label="Video lessons" className="card mt-4 p-6 sm:p-7">
+      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><MonitorPlay size={20} aria-hidden className="text-[var(--accent)]" /> Video lessons</h2>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Har topic ke liye tumhara recommended source — wahi channels jinse tumhari revision plan thi. Kai topics ke liye PrepPilot ek specific verified video pick bhi deta hai, jo yahi play ho jati hai. Jahan pick nahi hai, wahan search button sirf YouTube search kholta hai — channel PrepPilot recommend karta hai, lekin best video tum khud chunte ho; jo sahi lage uska link yahi save kar lo, phir dobara dhundna nahi padega. {data.videoLessons.length > 0 && <>{watchedCount} of {data.videoLessons.length} saved videos watched.</>}</p>
+      <label className="mt-4 block max-w-xs">
+        <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Subject</span>
+        <select aria-label="Subject for video lessons" value={effSubject ?? ""} onChange={(e) => { setSubjectSel(e.target.value); setTopicSel(""); }} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm">
+          {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+        </select>
+      </label>
+      {subject && (
+        <div className="mt-4">
+          {subjectTopics.length === 0 ? (
+            <p className="rounded-[14px] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--dim)]">Is subject ke topics abhi nahi hain — Subjects tab mein syllabus se topics add karo, phir har topic ke liye yaha recommended video source milega.</p>
+          ) : (
+            <ul className="space-y-2">
+              {subjectTopics.map((t) => {
+                const src = knownSourceFor(subject, t.title);
+                const saved = savedForTopic(t.id);
+                const pick = picks[t.id];
+                return (
+                  <li key={t.id} className="rounded-[16px] bg-[var(--bg)] px-4 py-3.5">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold leading-snug">{t.unit ? <span className="text-[var(--dim)]">{t.unit} · </span> : null}{t.title}</p>
+                        {src ? (
+                          <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]"><span className="font-semibold text-[var(--text)]">Recommended: {src.channel}</span> — {src.why}</p>
+                        ) : (
+                          <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Is subject ke liye koi fixed source set nahi hai — topic ke naam se search karke best video chuno aur neeche save kar lo.</p>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" disabled={pick === "loading"} onClick={() => void loadPick(t.id)} aria-label={`Show PrepPilot's video pick for "${t.title}"`} className="btn-glow inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-[13px] font-bold text-white disabled:opacity-60"><Play size={14} aria-hidden /> {pick === "loading" ? "Loading…" : "PrepPilot pick"}</button>
+                        <a href={youtubeSearchUrl(src ? `${t.title} ${src.channel}` : `${t.title} ${subject.name}`)} target="_blank" rel="noreferrer" aria-label={`Search YouTube for "${t.title}"${src ? ` on ${src.channel}` : ""}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-semibold"><Search size={14} aria-hidden /> Search YouTube for this topic</a>
+                      </div>
+                    </div>
+                    {pick === "error" && <p className="mt-3 text-sm text-red-600 dark:text-red-400">Pick load nahi ho payi — dobara try karo, ya search se video dhundo.</p>}
+                    {pick && typeof pick === "object" && !pick.found && (
+                      <p className="mt-3 rounded-[12px] bg-[var(--surface)] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--dim)]">Is topic ke liye abhi koi verified PrepPilot pick nahi hai. Upar wale search button se YouTube par is topic ki videos dekho — jo best lage, use neeche save kar lo.</p>
+                    )}
+                    {pick && typeof pick === "object" && pick.found && (
+                      <div className="mt-3">
+                        <div className="aspect-video w-full overflow-hidden rounded-[14px] bg-black">
+                          <iframe src={pick.embedUrl} title={pick.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen loading="lazy" />
+                        </div>
+                        <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+                          <p className="min-w-0 flex-1 text-[13px] leading-relaxed"><span className="font-semibold">PrepPilot pick · {pick.channel}: </span>{pick.title}</p>
+                          <a href={pick.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--accent)]">Watch on YouTube <ExternalLink size={13} aria-hidden className="shrink-0" /></a>
+                          {saved.some((v) => v.url === pick.url) ? (
+                            <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--go)]"><Check size={14} aria-hidden /> Saved</span>
+                          ) : (
+                            <button type="button" disabled={savePick.isPending} onClick={() => savePick.mutate({ topicId: t.id, title: pick.title, url: pick.url })} aria-label={`Save PrepPilot's pick for "${t.title}" to my videos`} className="btn-glow inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 text-[13px] font-bold text-white disabled:opacity-60"><Plus size={14} aria-hidden /> Save this video</button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    {saved.length > 0 && <ul className="mt-3 space-y-2">{saved.map(renderSaved)}</ul>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {generalSaved.length > 0 && (
+            <div className="mt-4">
+              <h3 className="text-[15px] font-semibold tracking-tight">Saved for the whole subject</h3>
+              <ul className="mt-2 space-y-2">{generalSaved.map(renderSaved)}</ul>
+            </div>
+          )}
+          {listError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{listError}</p>}
+        </div>
+      )}
+      <form
+        aria-label="Save a video lesson"
+        className="mt-6 rounded-[16px] bg-[var(--bg)] p-4 sm:p-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (effSubject === null) { setFormError("Add a subject first."); return; }
+          if (!title.trim()) { setFormError("Video ka title likho — jaise “Python OOP in one shot”."); return; }
+          if (!/^https?:\/\/\S+$/i.test(url.trim())) { setFormError("Sahi video link paste karo (http:// ya https:// se shuru)."); return; }
+          setFormError(""); setSavedNote("");
+          add.mutate();
+        }}
+      >
+        <h3 className="text-[15px] font-semibold tracking-tight">Save a video you found</h3>
+        <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Search se jo video sabse best lage, uska link yaha save kar do — topic ke saath jud jayega.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Topic (optional)</span>
+            <select aria-label="Topic for this video (optional)" value={topicSel} onChange={(e) => setTopicSel(e.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
+              <option value="">Whole subject</option>
+              {subjectTopics.map((t) => <option key={t.id} value={t.id}>{t.unit ? `${t.unit} — ` : ""}{t.title}</option>)}
+            </select>
+          </label>
+          <label className="block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Title</span>
+            <input {...FIELDS.addVideoLesson.title} type="text" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Video title" placeholder="e.g. K-Map in one video — Neso" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
+          </label>
+        </div>
+        <label className="mt-3 block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Video link</span>
+          <input {...FIELDS.addVideoLesson.url} type="url" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Video link" placeholder="https://www.youtube.com/watch?v=…" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
+        </label>
+        <label className="mt-3 block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Note (optional)</span>
+          <input {...FIELDS.addVideoLesson.note} type="text" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Video note (optional)" placeholder="e.g. Sirf pehle 40 minute kaafi hain" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
+        </label>
+        <button type="submit" disabled={add.isPending} className="btn-glow mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Plus size={15} aria-hidden />{add.isPending ? "Saving…" : "Save video"}</button>
+        {savedNote && <p className="mt-3 text-sm text-[var(--go)]">{savedNote}</p>}
+        {formError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{formError}</p>}
+      </form>
+    </section>
+  );
+}
+
+function HandwrittenNotesSection({ data }: { data: State }) {
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["state"] });
+  const [subjectSel, setSubjectSel] = useState<string>("");
+  const effSubject = subjectSel === "" ? (data.subjects[0]?.id ?? null) : Number(subjectSel);
+  const [topicSel, setTopicSel] = useState<string>("");
+  const [title, setTitle] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [error, setError] = useState("");
+  const [savedNote, setSavedNote] = useState("");
+  const [viewingId, setViewingId] = useState<number | null>(null);
+  const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [filterSubject, setFilterSubject] = useState<string>("");
+  const subjectTopics = data.topics.filter((t) => t.subjectId === effSubject);
+  const visible = data.handwrittenNotes.filter((n) => filterSubject === "" || n.subjectId === Number(filterSubject));
+  const upload = useMutation({
+    mutationFn: async () => {
+      if (!file) throw new Error("Pehle photo choose karo.");
+      if (file.size > 10 * 1024 * 1024) throw new Error("Photo 10 MB se badi hai — chhoti photo lo.");
+      const { dataBase64, mimeType } = await fileToBase64(file);
+      return api.addHandwrittenNote({ subjectId: effSubject ?? 0, topicId: topicSel === "" ? null : Number(topicSel), title, dataBase64, mimeType });
+    },
+    onSuccess: () => { setTitle(""); setFile(null); setTopicSel(""); setSavedNote("Handwritten notes saved — ab ye yahi milenge, phone gallery mein dhundna nahi padega."); invalidate(); },
+    onError: (e) => setError(e.message),
+  });
+  const remove = useMutation({
+    mutationFn: (id: number) => api.deleteHandwrittenNote({ id }),
+    onSuccess: () => { setConfirmingId(null); invalidate(); },
+    onError: (e) => setError(e.message),
+  });
+  return (
+    <section aria-label="Handwritten notes" className="card mt-4 p-6 sm:p-7">
+      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><NotebookPen size={20} aria-hidden className="text-[var(--accent)]" /> Handwritten notes</h2>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Apne haath ke likhe notes ki photo yaha save karo — subject aur topic ke saath. Exam se pehle gallery scroll nahi karni padegi; saari handwritten material ek jagah milegi.</p>
+      <form
+        aria-label="Upload handwritten notes"
+        className="mt-5 rounded-[16px] bg-[var(--bg)] p-4 sm:p-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (effSubject === null) { setError("Add a subject first."); return; }
+          if (!title.trim()) { setError("Notes ko title do — jaise “Unit 2 — Functions, page 1-2”."); return; }
+          if (!file) { setError("Pehle notes ki photo choose karo."); return; }
+          setError(""); setSavedNote("");
+          upload.mutate();
+        }}
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Subject</span>
+            <select aria-label="Subject for handwritten notes" value={effSubject ?? ""} onChange={(e) => { setSubjectSel(e.target.value); setTopicSel(""); }} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
+              {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+            </select>
+          </label>
+          <label className="block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Topic (optional)</span>
+            <select aria-label="Topic for handwritten notes (optional)" value={topicSel} onChange={(e) => setTopicSel(e.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
+              <option value="">Whole subject</option>
+              {subjectTopics.map((t) => <option key={t.id} value={t.id}>{t.unit ? `${t.unit} — ` : ""}{t.title}</option>)}
+            </select>
+          </label>
+        </div>
+        <label className="mt-3 block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Title</span>
+          <input {...FIELDS.addHandwrittenNote.title} type="text" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Handwritten notes title" placeholder="e.g. K-Map tricks — apne notes" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
+        </label>
+        <label className="mt-3 block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Photo of your notes</span>
+          <span className="flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm text-[var(--dim)]">
+            <ImagePlus size={16} aria-hidden className="shrink-0" />
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Choose a photo of your handwritten notes" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="min-w-0 flex-1 text-sm" />
+          </span>
+          {file && <span className="mt-1 block text-[13px] text-[var(--dim)]">{file.name} · {(file.size / 1024).toFixed(0)} KB</span>}
+        </label>
+        <button type="submit" disabled={upload.isPending} className="btn-glow mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Upload size={15} aria-hidden />{upload.isPending ? "Uploading…" : "Save notes photo"}</button>
+        {savedNote && <p className="mt-3 text-sm text-[var(--go)]">{savedNote}</p>}
+        {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      </form>
+      {data.handwrittenNotes.length > 0 && (
+        <div className="mt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-[15px] font-semibold tracking-tight">Your handwritten notes ({visible.length})</h3>
+            <label className="block">
+              <span className="sr-only">Filter handwritten notes by subject</span>
+              <select aria-label="Filter handwritten notes by subject" value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)} className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 text-[13px]">
+                <option value="">All subjects</option>
+                {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}
+              </select>
+            </label>
+          </div>
+          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {visible.map((n) => {
+              const topic = n.topicId !== null ? data.topics.find((t) => t.id === n.topicId) : undefined;
+              const viewing = viewingId === n.id;
+              return (
+                <li key={n.id} className="overflow-hidden rounded-[16px] bg-[var(--bg)]">
+                  <button type="button" onClick={() => setViewingId(viewing ? null : n.id)} aria-expanded={viewing} aria-label={viewing ? `Close "${n.title}"` : `View "${n.title}" full size`} className="block w-full">
+                    <img src={n.imageUrl} alt={`Handwritten notes: ${n.title}`} className={`w-full object-cover ${viewing ? "max-h-[480px] object-contain" : "h-32"}`} loading="lazy" />
+                  </button>
+                  <div className="px-3 py-2.5">
+                    <p className="text-[13px] font-semibold leading-snug">{n.title}</p>
+                    <p className="mt-0.5 text-xs text-[var(--dim)]">{subjectCode(data, n.subjectId)}{topic ? ` · ${topic.title}` : ""}</p>
+                    <div className="mt-1.5 flex items-center gap-1">
+                      <button type="button" onClick={() => setViewingId(viewing ? null : n.id)} aria-label={viewing ? `Close "${n.title}"` : `View "${n.title}"`} className="inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-[var(--accent)]"><Eye size={13} aria-hidden />{viewing ? "Close" : "View"}</button>
+                      {confirmingId === n.id ? (
+                        <span className="inline-flex items-center gap-1">
+                          <button type="button" disabled={remove.isPending} aria-label={`Confirm delete "${n.title}"`} onClick={() => remove.mutate(n.id)} className="min-h-8 rounded-full bg-red-600 px-2.5 text-xs font-bold text-white disabled:opacity-60">Delete</button>
+                          <button type="button" aria-label={`Keep "${n.title}"`} onClick={() => setConfirmingId(null)} className="min-h-8 rounded-full border border-[var(--border)] px-2.5 text-xs font-semibold">Keep</button>
+                        </span>
+                      ) : (
+                        <button type="button" disabled={remove.isPending} aria-label={`Delete "${n.title}"`} onClick={() => setConfirmingId(n.id)} className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--dim)] disabled:opacity-50"><Trash2 size={14} aria-hidden /></button>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function RepeatedQuestionsSection({ data }: { data: State }) {
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["state"] });
+  const [subjectSel, setSubjectSel] = useState<string>("");
+  const effSubject = subjectSel === "" ? (data.subjects[0]?.id ?? null) : Number(subjectSel);
+  const [analysis, setAnalysis] = useState<{ repeated: { question: string; appearances: number; note: string }[]; papersUsed: number } | null>(null);
+  const [analysisError, setAnalysisError] = useState("");
+  const [stepError, setStepError] = useState("");
+  const analyze = useMutation({
+    mutationFn: () => api.analyzeRepeatedQuestions({ subjectId: effSubject ?? 0 }),
+    onSuccess: (r) => { setAnalysis(r); setAnalysisError(""); },
+    onError: (e) => setAnalysisError(e.message),
+  });
+  const setTimes = useMutation({
+    mutationFn: (v: { id: number; timesAsked: number }) => api.setQuestionTimesAsked(v),
+    onSuccess: () => invalidate(),
+    onError: (e) => setStepError(e.message),
+  });
+  const subjectQuestions = data.questions.filter((q) => q.subjectId === effSubject).sort((a, b) => b.timesAsked - a.timesAsked || b.wrongCount - a.wrongCount);
+  const repeated = subjectQuestions.filter((q) => q.timesAsked > 0);
+  const subjectPyqs = data.pyqs.filter((p) => p.subjectId === effSubject);
+  return (
+    <section aria-label="Most repeated questions" className="card mt-4 p-6 sm:p-7">
+      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><Repeat size={20} aria-hidden className="text-[var(--accent)]" /> PYQ &amp; most repeated questions</h2>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Jo question baar-baar PYQs mein aata hai, wahi sabse zyada marks dilata hai. Yaha tum apne saved papers se repeated questions track kar sakte ho — count tum khud set karte ho jab paper mein question dikhe, aur PrepPilot tumhare paste kiye gaye PYQs ko padhkar repeats nikaal bhi sakta hai.</p>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Subject</span>
+          <select aria-label="Subject for repeated questions" value={effSubject ?? ""} onChange={(e) => { setSubjectSel(e.target.value); setAnalysis(null); setAnalysisError(""); }} className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm">
+            {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+          </select>
+        </label>
+        <button type="button" disabled={analyze.isPending || effSubject === null} onClick={() => analyze.mutate()} className="btn-glow inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Sparkles size={15} aria-hidden />{analyze.isPending ? "Papers padh raha hoon…" : "Find repeats in my PYQs"}</button>
+      </div>
+      <p className="mt-2 text-[13px] text-[var(--dim)]">{subjectPyqs.length} PYQ paper{subjectPyqs.length === 1 ? "" : "s"} saved for this subject ({subjectPyqs.filter((p) => p.kind === "note").length} with pasted questions). Papers Dashboard ke “Exam countdown &amp; PYQ” section mein save hote hain.</p>
+      {analysisError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{analysisError}</p>}
+      {analysis && (
+        <div className="mt-4 rounded-[16px] bg-[var(--bg)] px-4 py-4">
+          <h3 className="text-[15px] font-semibold tracking-tight">Repeated across your {analysis.papersUsed} pasted paper{analysis.papersUsed === 1 ? "" : "s"}</h3>
+          {analysis.repeated.length === 0 ? (
+            <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">In papers mein koi question repeat nahi mila. Aur saal ke papers paste karoge to pattern aur clear hoga.</p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {analysis.repeated.map((r, i) => (
+                <li key={i} className="flex gap-3 text-sm leading-relaxed">
+                  <span className="inline-flex h-6 shrink-0 items-center rounded-md bg-[var(--accent)]/10 px-2 text-xs font-bold text-[var(--accent)]">{r.appearances}×</span>
+                  <span><span className="font-medium">{r.question}</span>{r.note && <span className="block text-[13px] text-[var(--dim)]">{r.note}</span>}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      <div className="mt-5">
+        <h3 className="text-[15px] font-semibold tracking-tight">Most repeated — your count {repeated.length > 0 && `(${repeated.length})`}</h3>
+        {subjectQuestions.length === 0 ? (
+          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">Is subject ke practice questions abhi nahi hain — Practice tab mein apne topics se questions banao, phir jo PYQ mein dikhe uska count yaha badhao.</p>
+        ) : repeated.length === 0 ? (
+          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">Abhi kisi question par repeat count nahi hai. Neeche apne questions par + dabakar count set karo jab wo kisi PYQ mein dikhe.</p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {repeated.map((q) => (
+              <li key={q.id} className="flex items-start gap-3 rounded-[14px] bg-[var(--bg)] px-4 py-3">
+                <span className="inline-flex h-7 shrink-0 items-center rounded-md bg-[var(--accent)] px-2.5 text-[13px] font-bold text-white">{q.timesAsked}× in PYQs</span>
+                <p className="min-w-0 flex-1 text-sm font-medium leading-snug">{q.question}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {subjectQuestions.length > 0 && (
+          <div className="mt-4">
+            <h3 className="text-[15px] font-semibold tracking-tight">Set repeat counts</h3>
+            <ul className="mt-2 space-y-2">
+              {subjectQuestions.slice(0, 30).map((q) => (
+                <li key={q.id} className="flex items-center gap-3 rounded-[14px] bg-[var(--bg)] px-4 py-2.5">
+                  <p className="min-w-0 flex-1 truncate text-sm leading-snug" title={q.question}>{q.question}</p>
+                  <span className="inline-flex shrink-0 items-center gap-1.5">
+                    <button type="button" disabled={setTimes.isPending || q.timesAsked <= 0} aria-label={`One less PYQ appearance for: ${q.question}`} onClick={() => setTimes.mutate({ id: q.id, timesAsked: q.timesAsked - 1 })} className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-base font-bold disabled:opacity-40">−</button>
+                    <span className="w-8 text-center text-sm font-bold" aria-label={`${q.timesAsked} times in PYQs`}>{q.timesAsked}×</span>
+                    <button type="button" disabled={setTimes.isPending || q.timesAsked >= 50} aria-label={`One more PYQ appearance for: ${q.question}`} onClick={() => setTimes.mutate({ id: q.id, timesAsked: q.timesAsked + 1 })} className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent)] text-base font-bold text-white disabled:opacity-40">+</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {stepError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{stepError}</p>}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+type LastMinuteSheet = { overview: string; mustRevise: { title: string; why: string; minutes: number }[]; keyFormulas: string[]; rapidFire: { question: string; answer: string }[]; checklist: string[]; timePlan: string };
+
+function LastMinutePrepSection({ data }: { data: State }) {
+  const [subjectSel, setSubjectSel] = useState<string>("");
+  const effSubject = subjectSel === "" ? (data.subjects[0]?.id ?? null) : Number(subjectSel);
+  const subject = data.subjects.find((s) => s.id === effSubject) ?? null;
+  const [sheet, setSheet] = useState<LastMinuteSheet | null>(null);
+  const [openRapid, setOpenRapid] = useState<number | null>(null);
+  const gen = useMutation({
+    mutationFn: () => api.generateLastMinutePrep({ subjectId: effSubject ?? 0 }),
+    onSuccess: (r) => { setSheet(r); setOpenRapid(null); },
+    onError: () => { /* error shown from gen.error below */ },
+  });
+  const totalMinutes = sheet ? sheet.mustRevise.reduce((s, m) => s + m.minutes, 0) : 0;
+  return (
+    <section aria-label="Last minute prep" className="card mt-4 p-6 sm:p-7">
+      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><Zap size={20} aria-hidden className="text-[var(--accent)]" /> Last minute prep</h2>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Exam paas hai aur time kam? Subject chuno — PrepPilot tumhare apne material se ek crash sheet banayega: sabse pehle kya revise karna hai (unfinished + weak + sabse repeated pehle), tumhari saved formulas, rapid-fire questions aur ek timed plan. Bahar se kuch invent nahi hota.</p>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Subject</span>
+          <select aria-label="Subject for last minute prep" value={effSubject ?? ""} onChange={(e) => { setSubjectSel(e.target.value); setSheet(null); }} className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm">
+            {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+          </select>
+        </label>
+        <button type="button" disabled={gen.isPending || effSubject === null} onClick={() => gen.mutate()} className="btn-glow inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Zap size={15} aria-hidden />{gen.isPending ? "Crash sheet ban rahi hai…" : `Make my ${subject?.code ?? ""} crash sheet`}</button>
+      </div>
+      {gen.error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{gen.error.message}</p>}
+      {sheet && (
+        <div className="mt-6 space-y-6">
+          <p className="whitespace-pre-wrap text-sm leading-relaxed">{sheet.overview}</p>
+          <div>
+            <h3 className="text-[15px] font-semibold tracking-tight">Revise in this order {totalMinutes > 0 && <span className="font-normal text-[var(--dim)]">· ~{totalMinutes} min total</span>}</h3>
+            <ol className="mt-2 space-y-2">
+              {sheet.mustRevise.map((m, i) => (
+                <li key={i} className="flex gap-3 rounded-[14px] bg-[var(--bg)] px-4 py-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[13px] font-bold text-white">{i + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold leading-snug">{m.title} <span className="ml-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--dim)]"><Timer size={12} aria-hidden />{m.minutes} min</span></p>
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--dim)]">{m.why}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          {sheet.keyFormulas.length > 0 && (
+            <div>
+              <h3 className="text-[15px] font-semibold tracking-tight">Key formulas — tumhari sheet se</h3>
+              <ul className="mt-2 space-y-1.5">
+                {sheet.keyFormulas.map((f, i) => <li key={i} className="rounded-[12px] bg-[var(--bg)] px-4 py-2.5 font-mono text-[13px] leading-relaxed">{f}</li>)}
+              </ul>
+            </div>
+          )}
+          {sheet.rapidFire.length > 0 && (
+            <div>
+              <h3 className="text-[15px] font-semibold tracking-tight">Rapid fire — khud ko test karo</h3>
+              <ul className="mt-2 space-y-2">
+                {sheet.rapidFire.map((r, i) => {
+                  const open = openRapid === i;
+                  return (
+                    <li key={i} className="overflow-hidden rounded-[14px] bg-[var(--bg)]">
+                      <button type="button" aria-expanded={open} aria-label={`Rapid fire question: ${r.question}`} onClick={() => setOpenRapid(open ? null : i)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
+                        <span className="text-sm font-medium leading-snug">{r.question}</span>
+                        <ChevronDown size={16} aria-hidden className={`shrink-0 text-[var(--dim)] transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+                      </button>
+                      {open && <p className="whitespace-pre-wrap px-4 pb-3.5 text-sm leading-relaxed text-[var(--dim)]">{r.answer}</p>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+          {sheet.checklist.length > 0 && (
+            <div>
+              <h3 className="text-[15px] font-semibold tracking-tight">Final-hours checklist</h3>
+              <ul className="mt-2 space-y-1.5">
+                {sheet.checklist.map((c, i) => <li key={i} className="flex gap-2.5 text-sm leading-relaxed"><Check size={16} aria-hidden className="mt-0.5 shrink-0 text-[var(--go)]" /><span>{c}</span></li>)}
+              </ul>
+            </div>
+          )}
+          <div className="rounded-[14px] bg-[var(--bg)] px-4 py-3.5">
+            <h3 className="text-[15px] font-semibold tracking-tight">Time plan</h3>
+            <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-[var(--dim)]">{sheet.timePlan}</p>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

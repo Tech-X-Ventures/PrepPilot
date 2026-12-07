@@ -11,13 +11,20 @@
 //   - ctx.inference   -> a LOCAL template fallback (see localInference below).
 //     It extracts topics/formulas from pasted text, generates template
 //     practice questions and flashcards, builds a study guide from your
-//     saved sources by quoting them, and answers questions by searching
-//     your sources for matching sentences. It is NOT real AI — the real
+//     saved sources by quoting them, answers questions by searching
+//     your sources for matching sentences, answers Ask Preppo doubts with
+//     a structured template built from your own notes, builds the
+//     last-minute prep sheet by ranking your own topics/formulas/
+//     questions, and finds repeated questions by matching exact lines
+//     across your saved PYQ papers. It is NOT real AI — the real
 //     AI extract/generate only runs inside Muse. File text extraction
 //     (PDF / .docx / .txt / .md) is real: it runs locally inside the
 //     bundled server actions. Everything else (subjects, plan builder,
 //     timetable, questions you add, study log, progress) works exactly
 //     as in the Muse version.
+//   - ctx.blobs       -> local files under ./data/blobs, served at /blobs/…,
+//     so handwritten-notes photos you upload are stored on your computer
+//     and shown back in the app.
 //   - There is no login in PrepPilot any more: the app opens straight
 //     into your workspace. No sign-in, no account, no Clerk.
 //
@@ -28,6 +35,7 @@ import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { Actions } from "./server/actions.js";
 import { join } from "node:path";
+import { mkdir } from "node:fs/promises";
 
 const ROOT = import.meta.dir;
 const PORT = Number(process.env.PORT || 3000);
@@ -78,6 +86,7 @@ sqlite.exec(`
     answer TEXT NOT NULL,
     mastered INTEGER NOT NULL DEFAULT 0,
     wrong_count INTEGER NOT NULL DEFAULT 0,
+    times_asked INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL
   );
   CREATE TABLE IF NOT EXISTS sessions (
@@ -171,6 +180,27 @@ sqlite.exec(`
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS video_lessons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_key TEXT NOT NULL DEFAULT 'owner',
+    subject_id INTEGER NOT NULL REFERENCES subjects(id),
+    topic_id INTEGER REFERENCES topics(id),
+    title TEXT NOT NULL,
+    url TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    watched INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS handwritten_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_key TEXT NOT NULL DEFAULT 'owner',
+    subject_id INTEGER NOT NULL REFERENCES subjects(id),
+    topic_id INTEGER REFERENCES topics(id),
+    title TEXT NOT NULL,
+    blob_key TEXT NOT NULL,
+    mime_type TEXT NOT NULL DEFAULT 'image/jpeg',
+    created_at INTEGER NOT NULL
+  );
 `);
 // In case the DB was created by an older version of this package, make sure
 // the columns added later exist.
@@ -181,6 +211,7 @@ for (const [table, column] of [
   ["questions", "workspace_key TEXT NOT NULL DEFAULT 'owner'"],
   ["sessions", "workspace_key TEXT NOT NULL DEFAULT 'owner'"],
   ["questions", "wrong_count INTEGER NOT NULL DEFAULT 0"],
+  ["questions", "times_asked INTEGER NOT NULL DEFAULT 0"],
   ["tasks", "start_time TEXT NOT NULL DEFAULT ''"],
   ["tasks", "end_time TEXT NOT NULL DEFAULT ''"],
 ]) {
@@ -459,6 +490,175 @@ function askNotesLocal(prompt) {
   };
 }
 
+function analyzeRepeatedQuestionsLocal(combined) {
+  // Papers are "### Paper: <title> (<year>)\n<note text>" blocks joined by
+  // blank lines. A question counts as repeated only if the same normalised
+  // line appears in more than one saved paper — exact line matching, no
+  // invented themes. Returns { repeated, papersUsed } like the real action.
+  const paperBlocks = [...combined.matchAll(/### Paper: ([^\n]+)\n([\s\S]*?)(?=\n### Paper: |$)/g)];
+  const papersUsed = paperBlocks.length;
+  const byNorm = new Map(); // norm line -> { text, papers: Set(idx), firstIdx }
+  const normLine = (line) =>
+    line
+      .replace(/^[\s•\-–—*#\d.)\]]+/, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  paperBlocks.forEach(([ , , note], idx) => {
+    const seenInPaper = new Set();
+    for (const raw of note.split(/\r?\n/)) {
+      const text = raw.trim();
+      if (text.length < 10 || text.length > 300) continue;
+      const norm = normLine(text);
+      if (norm.length < 10 || seenInPaper.has(norm)) continue;
+      seenInPaper.add(norm);
+      if (!byNorm.has(norm)) byNorm.set(norm, { text, papers: new Set() });
+      byNorm.get(norm).papers.add(idx);
+    }
+  });
+  const repeated = [];
+  for (const { text, papers } of byNorm.values()) {
+    if (papers.size < 2) continue;
+    repeated.push({
+      question: text.slice(0, 300),
+      appearances: papers.size,
+      note: `Appears in ${papers.size} of your ${papersUsed} saved papers (same wording).`,
+    });
+  }
+  repeated.sort((a, b) => b.appearances - a.appearances);
+  return { repeated: repeated.slice(0, 20), papersUsed };
+}
+
+function askPreppoLocal(prompt) {
+  // Honest template answer (local mode, no AI): a structured revision
+  // plan for the doubt, grounded in the student's own notes where they
+  // cover it. Never invents a definition the notes do not contain.
+  const doubtMatch = prompt.match(/Doubt:\s*([\s\S]*?)\s*$/);
+  const doubt = (doubtMatch?.[1] || "your doubt").trim().slice(0, 600);
+  const subjectMatch = prompt.match(/The student is studying ([^(]+)\(/);
+  const subject = subjectMatch?.[1]?.trim() || "this subject";
+  const topicsMatch = prompt.match(/Their syllabus topics: ([^.]*)\./);
+  const topicList = (topicsMatch?.[1] || "").trim();
+  const notesIdx = prompt.indexOf("Their own saved notes for this subject");
+  const notesText = notesIdx >= 0 ? prompt.slice(notesIdx) : "";
+  const keywords = doubt
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 3 && !STOPWORDS.has(w));
+  const sentences = splitSentences(notesText.replace(/### [^\n]*/g, " "));
+  let hit = null;
+  let hitScore = 0;
+  for (const s of sentences) {
+    const low = s.toLowerCase();
+    let score = 0;
+    for (const kw of keywords) if (low.includes(kw)) score += 1;
+    if (score > hitScore) {
+      hitScore = score;
+      hit = s;
+    }
+  }
+  const answer =
+    `Local mode (no AI here) — this is a structured revision answer for: ${doubt}. ` +
+    (hit && hitScore > 0
+      ? `From your own notes on ${subject}: ${hit} `
+      : `Your saved notes on ${subject} do not cover this directly, so work from the steps below and your textbook. `) +
+    `Start with the definition in your own words, then the method, then one example.`;
+  const steps = [
+    `Write the definition of ${doubt} in one line, in your own words, from your ${subject} notes.`,
+    `List the 2–3 key ideas or steps involved, in order.`,
+    `Work one small example on ${doubt} and check each step against your notes.`,
+    `Note the one mistake students usually make here, and write the correct version next to it.`,
+    `Say the answer aloud once without looking — if you get stuck, that is the part to revise.`,
+  ];
+  const example =
+    hit && hitScore > 0
+      ? `From your notes: ${hit.slice(0, 800)} Now rework it once on paper, changing one number or one step, and check the result.`
+      : `Take one example of ${doubt} from your ${subject} notes or textbook, solve it on paper step by step, then cover the solution and redo it from memory.`;
+  const examTip = `In the paper this is usually asked as a short definition or a small problem — write the definition first, then the working or example, then a one-line conclusion. Do not leave it blank: even a partial method earns marks.`;
+  return {
+    answer: answer.slice(0, 2500),
+    steps: steps.map((s) => s.slice(0, 600)),
+    example: example.slice(0, 2000),
+    examTip: examTip.slice(0, 600),
+  };
+}
+
+function generateLastMinutePrepLocal(material) {
+  // Builds the crash sheet deterministically from the material the action
+  // already assembled (topics with status + weak/repeat score, formulas,
+  // flashcards, practice questions). Nothing is invented.
+  const subjectLine = material.match(/Subject: ([^\n]+)/)?.[1] || "your subject";
+  const topicRows = [...material.matchAll(/^-\s*\[([^\]]+)\]\s*(.+?)\s*\(score (\d+)\)\s*$/gm)].map((m) => ({
+    status: m[1].trim(),
+    title: m[2].trim(),
+    score: Number(m[3]),
+  }));
+  const formulaSection = material.split("Formulas saved:")[1]?.split("\nFlashcards:")[0] || "";
+  const keyFormulas = [...formulaSection.matchAll(/^-\s*(.+)$/gm)]
+    .map((m) => m[1].trim())
+    .filter((f) => f && f !== "none")
+    .slice(0, 20);
+  const questionSection = material.split("Practice questions:")[1] || "";
+  const qRows = [...questionSection.matchAll(/^-\s*Q:\s*(.+?)\s*→\s*A:\s*(.+?)(?:\s*\[asked (\d+)× in PYQs\])?(?:\s*\[got wrong (\d+)×\])?\s*$/gm)].map((m) => ({
+    question: m[1].trim(),
+    answer: m[2].trim(),
+    asked: Number(m[3] || 0),
+    wrong: Number(m[4] || 0),
+  }));
+  const flashSection = material.split("Flashcards:")[1]?.split("\nPractice questions:")[0] || "";
+  const flashRows = [...flashSection.matchAll(/^-\s*Q:\s*(.+?)\s*→\s*A:\s*(.+?)\s*$/gm)].map((m) => ({
+    question: m[1].trim(),
+    answer: m[2].trim(),
+  }));
+  const sortedTopics = [...topicRows].sort((a, b) => {
+    const aDone = a.status === "done" ? 1 : 0;
+    const bDone = b.status === "done" ? 1 : 0;
+    if (aDone !== bDone) return aDone - bDone;
+    return b.score - a.score;
+  });
+  const mustRevise = sortedTopics.slice(0, 12).map((t) => ({
+    title: t.title.slice(0, 200),
+    why:
+      t.status === "done"
+        ? `Finished, but weak/repeat score ${t.score} — keep it fresh.`
+        : `Not finished yet (weak/repeat score ${t.score}) — this is where marks are lost.`,
+    minutes: Math.min(45, Math.max(10, 15 + t.score * 5)),
+  }));
+  const rapidFire = [
+    ...[...qRows].sort((a, b) => b.asked * 2 + b.wrong - (a.asked * 2 + a.wrong)),
+    ...flashRows.map((f) => ({ ...f, asked: 0, wrong: 0 })),
+  ]
+    .slice(0, 8)
+    .map((r) => ({ question: r.question.slice(0, 400), answer: r.answer.slice(0, 800) }));
+  const totalMinutes = mustRevise.reduce((s, t) => s + t.minutes, 0);
+  const unfinished = topicRows.filter((t) => t.status !== "done").length;
+  const overview =
+    `${subjectLine}: you have ${topicRows.length} topics (${unfinished} unfinished), ` +
+    `${keyFormulas.length} saved formulas, ${qRows.length} practice questions and ${flashRows.length} flashcards. ` +
+    `Focus on the unfinished topics first, then the most repeated and most-got-wrong ones.`;
+  const checklist = [
+    "Revise the must-revise topics in order — definition first, then one example each.",
+    "Read every key formula aloud once, then write it from memory.",
+    "Do the rapid-fire questions without looking at the answers.",
+    "Re-check the questions you got wrong before — those are the likeliest to repeat.",
+    "Check your exam time and admit card, then stop learning new topics.",
+    "Sleep on time — a fresh mind beats one more late-night chapter.",
+  ].slice(0, 10);
+  const timePlan =
+    mustRevise.length === 0
+      ? "Everything is marked done — spend the remaining time on rapid-fire questions and formulas, then rest."
+      : `You have about ${totalMinutes} minutes of must-revise topics. Start with "${mustRevise[0].title}" (${mustRevise[0].minutes} min), then work down the list in order, taking a 5-minute break after every two topics. Keep the last 30 minutes for rapid-fire questions and one final read of the formulas.`;
+  return {
+    overview: overview.slice(0, 1200),
+    mustRevise,
+    keyFormulas,
+    rapidFire,
+    checklist,
+    timePlan: timePlan.slice(0, 1200),
+  };
+}
+
 const localInference = {
   async complete(prompt, opts) {
     let out;
@@ -476,6 +676,12 @@ const localInference = {
       out = generateStudyGuideLocal(textAfterSep(prompt));
     } else if (prompt.startsWith("Answer the student's question using ONLY")) {
       out = askNotesLocal(prompt);
+    } else if (prompt.startsWith("You are analysing a student's own previous-year question papers")) {
+      out = analyzeRepeatedQuestionsLocal(textAfterSep(prompt));
+    } else if (prompt.startsWith("You are Preppo, a friendly study buddy")) {
+      out = askPreppoLocal(prompt);
+    } else if (prompt.startsWith("Build a LAST-MINUTE prep sheet")) {
+      out = generateLastMinutePrepLocal(textAfterSep(prompt));
     } else {
       out = generateQuestionsLocal(prompt);
     }
@@ -484,11 +690,42 @@ const localInference = {
   },
 };
 
+// ---------- Local blob storage (handwritten-notes photos) ----------
+// ctx.blobs in Muse stores owned blobs; locally they are plain files
+// under ./data/blobs, served back at /blobs/<key>. Keys are generated by
+// the server actions (handwritten/<workspace>/<timestamp>-<subjectId>),
+// never by the client, and are sanitised here so they can never escape
+// the blobs directory.
+const BLOBS_DIR = join(ROOT, "data", "blobs");
+function safeBlobKey(key) {
+  return String(key)
+    .split("/")
+    .filter((p) => p && p !== "." && p !== "..")
+    .join("/");
+}
+const localBlobs = {
+  async put(key, bytes, opts) {
+    const safe = safeBlobKey(key);
+    const dir = join(BLOBS_DIR, safe.split("/").slice(0, -1).join("/"));
+    await mkdir(dir, { recursive: true });
+    const path = join(BLOBS_DIR, safe);
+    await Bun.write(path, bytes);
+    await Bun.write(
+      path + ".meta",
+      JSON.stringify({ contentType: opts?.contentType || "application/octet-stream" }),
+    );
+  },
+  async getUrl(key) {
+    return `/blobs/${safeBlobKey(key)}`;
+  },
+};
+
 // ---------- ctx shim (what the Muse runtime normally provides) ----------
 const ctx = {
   viewer: { isOwner: true, source: "local", userId: "local" },
   db: () => db,
   inference: localInference,
+  blobs: localBlobs,
   invalidateQueries: () => {},
 };
 
@@ -529,6 +766,25 @@ Bun.serve({
     }
     if (url.pathname === "/health") {
       return Response.json({ ok: true, app: "PrepPilot localhost" });
+    }
+    if (url.pathname.startsWith("/blobs/")) {
+      const safe = url.pathname
+        .slice("/blobs/".length)
+        .split("/")
+        .filter((p) => p && p !== "." && p !== "..")
+        .join("/");
+      const filePath = join(BLOBS_DIR, safe);
+      if (!filePath.startsWith(BLOBS_DIR)) return new Response("Forbidden", { status: 403 });
+      const file = Bun.file(filePath);
+      if (!(await file.exists())) return new Response("Not found", { status: 404 });
+      let type = "application/octet-stream";
+      try {
+        const meta = JSON.parse(await Bun.file(filePath + ".meta").text());
+        if (meta.contentType) type = meta.contentType;
+      } catch {
+        // No meta file — serve with a generic type.
+      }
+      return new Response(file, { headers: { "content-type": type } });
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
     const file = Bun.file(join(PUBLIC, path));
