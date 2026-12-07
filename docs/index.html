@@ -208,12 +208,12 @@ details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:va
 /* ============ PrepPilot Standalone — all data in this browser (localStorage) ============ */
 var LS_KEY="preppilot-standalone-v2";
 var TABS=[{id:"today",label:"Dashboard"},{id:"subjects",label:"Subjects"},{id:"practice",label:"Practice"},{id:"revise",label:"Revise"},{id:"learn",label:"Learn Hub"},{id:"sources",label:"Sources"},{id:"tests",label:"Tests"},{id:"log",label:"Progress"}];
-var STRATEGIES=[{id:"balanced",label:"Balanced",desc:"Sab subjects barabar, exam date ke order mein"},{id:"exam_first",label:"Exam first",desc:"Sabse paas wala exam pehle, baaki baad mein"},{id:"weak_first",label:"Weak topics first",desc:"Jahan galti zyada hui, wo topics pehle"},{id:"rotation",label:"Rotation",desc:"Har din har subject thoda-thoda, round-robin"}];
+var STRATEGIES=[{id:"balanced",label:"Balanced",desc:"All subjects equally, in exam date order"},{id:"exam_first",label:"Exam first",desc:"Closest exam first, the rest after"},{id:"weak_first",label:"Weak topics first",desc:"Topics where you made the most mistakes, first"},{id:"rotation",label:"Rotation",desc:"A little of every subject every day, round-robin"}];
 var COLORS=["#0071e3","#248a3d","#bf4800","#8944ab","#d70015","#008299","#c41e6b","#5a5ac8"];
 function emptyState(){return{subjects:[],topics:[],tasks:[],questions:[],sessions:[],unitTests:[],formulas:[],flashcards:[],mockAttempts:[],sources:[],promoSubscribers:[],dailyQuizAttempts:[],pyqs:[],videoLessons:[],handwrittenNotes:[],repeatedQuestions:[],preppoChat:[],settings:{dailyMinutes:120,ttStartTime:"09:00",ttFocus:45,ttBreak:10,ttStrategy:"balanced"}}}
 var state=emptyState();
 try{var raw=localStorage.getItem(LS_KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"){var base=emptyState();Object.keys(base).forEach(function(k){if(parsed[k]!=null)base[k]=parsed[k]});base.settings=Object.assign(emptyState().settings,parsed.settings||{});state=base}}}catch(e){}
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("Storage full hai — backup export karke kuch data hata do.")}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("Storage is full — export a backup and delete some data.")}}
 var uidN=Date.now()%100000;
 function uid(){return "id"+(++uidN)+"_"+Date.now().toString(36)}
 function todayStr(off){var d=new Date();d.setDate(d.getDate()+(off||0));return toStr(d)}
@@ -248,7 +248,7 @@ function emptyHTML(title,text,btnHTML){return '<div class="empty"><strong>'+esc(
 /* ============ File reading in the browser (PDF / .docx / .txt / .md) ============ */
 var NOTES_ACCEPT=".pdf,.docx,.txt,.md,.markdown";
 var libPromises={};
-function loadLib(key,url){if(!libPromises[key]){libPromises[key]=new Promise(function(res,rej){var s=document.createElement("script");s.src=url;s.onload=function(){res()};s.onerror=function(){rej(new Error("Library load nahi hui — internet connection check karke dobara try karo."))};document.head.appendChild(s)})}return libPromises[key]}
+function loadLib(key,url){if(!libPromises[key]){libPromises[key]=new Promise(function(res,rej){var s=document.createElement("script");s.src=url;s.onload=function(){res()};s.onerror=function(){rej(new Error("The library failed to load — check your internet connection and try again."))};document.head.appendChild(s)})}return libPromises[key]}
 async function extractFileText(file){
   if(file.size>10*1024*1024)throw new Error("That file is too big — pick one under 10 MB.");
   var name=file.name.toLowerCase();
@@ -275,7 +275,7 @@ async function extractFileText(file){
       pages.push(order.map(function(y){return lines[y].join(" ")}).join("\n"));
     }
     text=pages.join("\n\n");
-    if(!text.trim())throw new Error("Is PDF se koi text nahi mila — ye scanned/image PDF lagti hai. Text wala PDF upload karo, ya notes paste kar do.");
+    if(!text.trim())throw new Error("No text was found in this PDF — it looks like a scanned/image PDF. Upload a text-based PDF, or paste your notes.");
   } else {throw new Error("That file type isn't supported — upload a PDF, a Word .docx, a .txt or a .md file.")}
   var truncated=false;
   if(text.length>20000){text=text.slice(0,20000);truncated=true}
@@ -285,12 +285,12 @@ function handleNotesFile(input,textareaId,noteId){
   var file=input.files&&input.files[0];input.value="";
   if(!file)return;
   var note=document.getElementById(noteId);
-  if(note)note.textContent="“"+file.name+"” padh rahe hain…";
+  if(note)note.textContent="Reading “"+file.name+"”…";
   extractFileText(file).then(function(r){
     var ta=document.getElementById(textareaId);
     if(ta){ta.value=r.text;ta.dispatchEvent(new Event("input"))}
-    if(note)note.textContent="“"+file.name+"” se text aa gaya"+(r.truncated?" — file lambi thi, pehle 20,000 characters hi liye gaye hain.":"")+" Neeche review karke aage badho.";
-  }).catch(function(e){if(note)note.textContent="";toast(e.message||"File padh nahi paye.")});
+    if(note)note.textContent="“"+file.name+"” — text extracted"+(r.truncated?" — the file was long, only the first 20,000 characters were taken.":"")+" Review it below and continue.";
+  }).catch(function(e){if(note)note.textContent="";toast(e.message||"Could not read the file.")});
 }
 /* ============ Local extraction: topics / formulas from text ============ */
 function cleanLine(s){return s.replace(/^[\s•\-*▪◦]+/,"").replace(/^\d+[\).\:\-]\s*/,"").replace(/\s+/g," ").trim()}
@@ -330,7 +330,7 @@ function extractFormulasLocal(text){
 var Q_TEMPLATES=[
  {kind:"Explain",marks:5,q:function(t){return"Explain "+t+" with a suitable example."},a:function(t){return"Definition: Start with a precise one-line definition of "+t+".\nKey points: List the main features / steps in order.\nExample: Give one worked example and show the result.\nUse: Close with where "+t+" is used in practice."}},
  {kind:"Short note",marks:5,q:function(t){return"Write a short note on "+t+". Include syntax, steps or a diagram wherever applicable."},a:function(t){return"Definition → main features → syntax/steps → one example → one common mistake to avoid when writing about "+t+"."}},
- {kind:"Program",marks:8,q:function(t){return"Write a program / worked solution that demonstrates "+t+", and show its output."},a:function(t){return"Write clean code for "+t+", then dry-run it line by line in a small table and state the final output. Step marks milte hain dry run ke liye."}},
+ {kind:"Program",marks:8,q:function(t){return"Write a program / worked solution that demonstrates "+t+", and show its output."},a:function(t){return"Write clean code for "+t+", then dry-run it line by line in a small table and state the final output. Step marks are given for the dry run."}},
  {kind:"Output",marks:3,q:function(t){return"Predict the output of a code snippet based on "+t+" and justify each step."},a:function(t){return"Track values step by step in a table. Most marks are in the justification, not just the final answer."}},
  {kind:"Compare",marks:5,q:function(t,o){return o?"Differentiate between "+t+" and "+o+" with examples.":"Compare "+t+" with an alternative approach, with examples."},a:function(t){return"Use a table: basis of comparison down the side, the two items across the top, and an example in the last row."}},
  {kind:"Why / How",marks:3,q:function(t){return"Why is "+t+" important? Explain with a real-world use case."},a:function(t){return"Reason first, then the mechanism, then one concrete real-world example of "+t+"."}},
@@ -354,9 +354,9 @@ function buildStudyGuide(sourceList){
   var faqs=[];
   points.slice(0,5).forEach(function(p,idx){
     var core=p.replace(/[.:]+$/,"");
-    faqs.push({q:"Q"+(idx+1)+". "+(core.length>90?core.slice(0,90)+"…":core)+" — samjhao?",a:p});
+    faqs.push({q:"Q"+(idx+1)+". "+(core.length>90?core.slice(0,90)+"…":core)+" — explain?",a:p});
   });
-  return{summary:summary||"Selected sources mein summary banane layak text kam hai — thode lambe notes select karo.",points:points,faqs:faqs};
+  return{summary:summary||"There is not enough text in the selected sources to build a summary — select longer notes.",points:points,faqs:faqs};
 }
 function askNotesLocal(question,sourceList){
   var words=question.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(function(w){return w.length>2});
@@ -371,7 +371,7 @@ function askNotesLocal(question,sourceList){
   scored.sort(function(a,b){return b.score-a.score});
   var top=scored.slice(0,4);
   var need=Math.max(1,Math.ceil(words.length*0.25));
-  if(!top.length||top[0].score<need)return{answer:"Ye tumhare selected sources mein nahi mila. Sources mein jo hai usi se jawab milta hai — topic ke notes add karke dobara poochho.",inSources:false};
+  if(!top.length||top[0].score<need)return{answer:"This was not found in your selected sources. Answers come only from what is in your sources — add notes for this topic and ask again.",inSources:false};
   return{answer:top.map(function(t){return t.sent}).join(" "),inSources:true};
 }
 </script>
@@ -608,10 +608,10 @@ function fmtClockSec(sec){sec=Math.max(0,Math.round(sec));return String(Math.flo
 function pomodoroHTML(){
   var p=ui.pomo;
   var h='<section class="card mt4" style="padding:24px 28px" aria-label="Pomodoro focus timer"><div style="display:flex;align-items:center;gap:8px"><h2 class="sec">🍅 Pomodoro timer</h2>'
-    +(p.running?'<span class="badge green" style="margin-left:auto">'+(p.mode==="focus"?"Focusing":"Break")+" · chal raha hai</span>":'<span class="badge grey" style="margin-left:auto">Ready</span>')
-    +'</div><p class="dim small" style="margin:6px 0 0">Focus block khatam hote hi session tumhare study log mein auto-save ho jayega.</p>'
+    +(p.running?'<span class="badge green" style="margin-left:auto">'+(p.mode==="focus"?"Focusing":"Break")+" · running</span>":'<span class="badge grey" style="margin-left:auto">Ready</span>')
+    +'</div><p class="dim small" style="margin:6px 0 0">As soon as the focus block ends, the session will be auto-saved to your study log.</p>'
     +'<div class="pomo-clock" id="pomoClock" style="margin:18px 0 4px">'+fmtClockSec(p.left)+'</div>'
-    +'<p class="dim small" style="text-align:center;margin:0 0 16px" id="pomoModeLabel">'+(p.mode==="focus"?"Focus time — sirf padhai":"Break — thoda rest lo")+"</p>"
+    +'<p class="dim small" style="text-align:center;margin:0 0 16px" id="pomoModeLabel">'+(p.mode==="focus"?"Focus time — study only":"Break — take some rest")+"</p>"
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">'
     +(p.running?'<button class="btn" type="button" data-action="pomo-pause">Pause</button>':'<button class="btn primary" type="button" data-action="pomo-start">▶ Start '+(p.mode==="focus"?"focus":"break")+"</button>")
     +'<button class="btn" type="button" data-action="pomo-reset">Reset</button>'
@@ -621,7 +621,7 @@ function pomodoroHTML(){
     +'</span></label><label class="field"><span>Break length</span><span class="seg" role="group" aria-label="Pomodoro break length">'
     +[5,10,15].map(function(n){return '<button type="button" class="'+(p.breakMin===n?"active":"")+'" data-action="pomo-break" data-n="'+n+'">'+n+" min</button>"}).join("")
     +'</span></label></div>'
-    +'<label class="field" style="margin-bottom:0"><span>Subject (auto-log ke liye)</span><select id="pomoSubject"><option value="">General study</option>'
+    +'<label class="field" style="margin-bottom:0"><span>Subject (for auto-log)</span><select id="pomoSubject"><option value="">General study</option>'
     +state.subjects.map(function(s){return '<option value="'+s.id+'"'+(p.subjectId===s.id?" selected":"")+">"+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")
     +"</select></label></section>";
   return h;
@@ -638,8 +638,8 @@ function pomoTick(){
       var mins=p.focusMin;
       state.sessions.unshift({id:uid(),date:todayStr(),subjectId:p.subjectId||null,minutes:mins,note:"Pomodoro focus session"});
       save();p.mode="break";p.left=p.breakMin*60;
-      toast("Focus complete — "+mins+" min study log mein save ho gaya. Break time!");
-    }else{p.mode="focus";p.left=p.focusMin*60;toast("Break khatam — next focus block ke liye ready?")}
+      toast("Focus complete — "+mins+" min saved to your study log. Break time!");
+    }else{p.mode="focus";p.left=p.focusMin*60;toast("Break over — ready for the next focus block?")}
     if(ui.view==="today")renderAll();
   }
 }
@@ -664,16 +664,16 @@ function dailyQuizHTML(){
   var qs=dailyQuizPick(),streak=quizStreak(),q=ui.quiz;
   var h='<section class="card mt4" style="padding:24px 28px" aria-label="Daily quiz"><div style="display:flex;align-items:center;gap:8px"><h2 class="sec">✦ Daily quiz</h2>'
     +(streak>0?'<span class="badge amber" style="margin-left:auto">🔥 '+streak+" day"+(streak===1?"":"s")+"</span>":"")
-    +'</div><p class="dim small" style="margin:6px 0 0">Roz ek chhota quiz — tumhare apne topics aur saved questions se. Weak topics wale questions pehle aate hain.</p>';
+    +'</div><p class="dim small" style="margin:6px 0 0">One small quiz every day — from your own topics and saved questions. Questions from weak topics come first.</p>';
   if(!qs.length){
-    h+='<div class="mt4">'+emptyHTML("Quiz ke liye questions chahiye","Pehle Practice mein apne topics se questions generate karo — phir roz ka quiz yahin se banega.",'<button class="btn primary" type="button" data-action="goto" data-view="practice">Go to Practice</button>')+"</div>";
+    h+='<div class="mt4">'+emptyHTML("Questions needed for the quiz","Generate questions from your topics in Practice first — then your daily quiz will be built from them here.",'<button class="btn primary" type="button" data-action="goto" data-view="practice">Go to Practice</button>')+"</div>";
   } else if(attempt&&(!q||!q.finished)){
-    h+='<div class="mt4" style="background:var(--bg);border-radius:14px;padding:16px 18px"><b>Aaj ka quiz ho gaya ✓</b><p class="dim small" style="margin:4px 0 10px">Score: '+attempt.correct+"/"+attempt.total+" ("+Math.round(attempt.correct/attempt.total*100)+'%) — kal phir naya quiz milega.</p><button class="btn small" type="button" data-action="quiz-start">Dobara try karo</button></div>';
+    h+='<div class="mt4" style="background:var(--bg);border-radius:14px;padding:16px 18px"><b>Today’s quiz is done ✓</b><p class="dim small" style="margin:4px 0 10px">Score: '+attempt.correct+"/"+attempt.total+" ("+Math.round(attempt.correct/attempt.total*100)+'%) — a new quiz will be available tomorrow.</p><button class="btn small" type="button" data-action="quiz-start">Try again</button></div>';
   } else if(!q||(!q.started&&!q.finished)){
     h+='<div class="mt4"><button class="btn primary" type="button" data-action="quiz-start">Start today\'s quiz ('+qs.length+' questions)</button></div>';
   } else if(q.finished){
     var correct=qs.filter(function(x){return q.answers[x.id]===true}).length;
-    h+='<div class="mt4" style="text-align:center"><p class="dim small" style="margin:0">Aaj ka score</p><p style="font-size:52px;font-weight:700;margin:4px 0;line-height:1">'+correct+'<span class="dim">/'+qs.length+'</span></p><p class="dim">'+Math.round(correct/qs.length*100)+"% sahi — result save ho gaya hai.</p><button class=\"btn\" type=\"button\" data-action=\"quiz-start\">Ek baar aur</button></div>";
+    h+='<div class="mt4" style="text-align:center"><p class="dim small" style="margin:0">Today’s score</p><p style="font-size:52px;font-weight:700;margin:4px 0;line-height:1">'+correct+'<span class="dim">/'+qs.length+'</span></p><p class="dim">'+Math.round(correct/qs.length*100)+"% correct — your result has been saved.</p><button class=\"btn\" type=\"button\" data-action=\"quiz-start\">Once more</button></div>";
   } else {
     var cur=qs[q.idx];
     h+='<p class="dim small" style="margin:14px 0 0">Question '+(q.idx+1)+" of "+qs.length+"</p>"+barHTML(q.idx/qs.length)
@@ -707,8 +707,8 @@ function quizMark(ok){
 "use strict";
 /* ============ SYLLABUS TRACKER ============ */
 function syllabusTrackerHTML(){
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Syllabus tracker"><h2 class="sec">☰ Syllabus tracker</h2><p class="dim small" style="margin:6px 0 0">Har subject mein kitna syllabus complete hua — topics ke status se khud banta hai.</p>';
-  if(!state.subjects.length){h+='<div class="mt4">'+emptyHTML("No subjects yet","Subjects add karoge to har subject ka completion % yahan dikhega.")+"</div></section>";return h}
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Syllabus tracker"><h2 class="sec">☰ Syllabus tracker</h2><p class="dim small" style="margin:6px 0 0">How much of each subject’s syllabus is complete — built automatically from your topic statuses.</p>';
+  if(!state.subjects.length){h+='<div class="mt4">'+emptyHTML("No subjects yet","Add subjects and each subject’s completion % will show here.")+"</div></section>";return h}
   h+='<div style="margin-top:16px;display:grid;gap:14px">';
   state.subjects.forEach(function(s){
     var tops=subjTopics(s.id),done=tops.filter(function(t){return t.status==="done"}).length,learning=tops.filter(function(t){return t.status==="learning"}).length;
@@ -721,51 +721,51 @@ function syllabusTrackerHTML(){
 function examCountdownPyqHTML(){
   var today=todayStr();
   if(!ui.pyqSubject||!subjById(ui.pyqSubject))ui.pyqSubject=(state.subjects.filter(function(s){return s.examDate>=today})[0]||state.subjects[0]||{}).id||null;
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Exam countdown and previous year questions"><h2 class="sec">🗓 Exam countdown &amp; PYQ</h2><p class="dim small" style="margin:6px 0 0;max-width:560px">Har exam ka live countdown, aur usi subject ke previous year papers ek jagah. PYQ bank bahar se nahi aata — jo paper tum save karoge (college se mila, senior se mila, ya portal par hai) wahi yahan rahega.</p>';
-  if(!state.subjects.length){h+='<div class="mt4">'+emptyHTML("No subjects yet","Subject add karte hi uska countdown aur PYQ section yahan ban jayega.")+"</div></section>";return h}
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Exam countdown and previous year questions"><h2 class="sec">🗓 Exam countdown &amp; PYQ</h2><p class="dim small" style="margin:6px 0 0;max-width:560px">A live countdown for every exam, and that subject’s previous year papers in one place. The PYQ bank does not come from outside — only the papers you save (from college, from a senior, or from the portal) will stay here.</p>';
+  if(!state.subjects.length){h+='<div class="mt4">'+emptyHTML("No subjects yet","As soon as you add a subject, its countdown and PYQ section will appear here.")+"</div></section>";return h}
   h+='<div style="display:grid;gap:12px;margin-top:16px">';
   state.subjects.slice().sort(function(a,b){return a.examDate<b.examDate?-1:1}).forEach(function(s){
     var left=daysBetween(today,s.examDate),pyqCount=state.pyqs.filter(function(p){return p.subjectId===s.id}).length;
-    var label=left<0?"Exam ho gaya":left===0?"Aaj exam hai!":left+" din bache";
+    var label=left<0?"Exam is over":left===0?"Exam is today!":left+" days left";
     h+='<div style="background:var(--bg);border-radius:14px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-weight:600">'+esc(s.code)+" — "+esc(s.name)+'</span><span style="display:flex;gap:6px;align-items:center"><span class="badge '+(left<0?"grey":left<=7?"red":"blue")+'">'+label+'</span><span class="badge grey">'+pyqCount+' PYQ</span></span></div><p class="dim small" style="margin:4px 0 0">'+esc(fmtDate(s.examDate))+(s.examTime?" · "+esc(s.examTime):"")+"</p></div>";
   });
   h+='</div><h3 class="sub" style="margin-top:22px">Previous year questions (PYQ)</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px" role="group" aria-label="Choose a subject for PYQs">'
     +state.subjects.map(function(s){return '<button type="button" class="chip'+(ui.pyqSubject===s.id?" active":"")+'" data-action="pyq-subject" data-id="'+s.id+'">'+esc(s.code)+"</button>"}).join("")+"</div>";
   var mine=state.pyqs.filter(function(p){return p.subjectId===ui.pyqSubject});
-  if(!mine.length)h+='<p class="dim small" style="margin-top:12px">Is subject ka koi PYQ save nahi hai abhi. Neeche paper ka link ya questions paste karke save kar lo — exam se pehle yahin se milega.</p>';
+  if(!mine.length)h+='<p class="dim small" style="margin-top:12px">No PYQ is saved for this subject yet. Save the paper link or paste the questions below — you will find it here before the exam.</p>';
   mine.forEach(function(p){
     h+='<div class="task" style="margin-top:10px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div>"
-      +(p.kind==="link"&&p.link?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener" class="small">Paper kholo →</a>':"")
-      +(p.kind==="note"&&p.note?'<details class="src-body"><summary>Questions dekho</summary><pre>'+esc(p.note)+"</pre></details>":"")
+      +(p.kind==="link"&&p.link?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener" class="small">Open paper →</a>':"")
+      +(p.kind==="note"&&p.note?'<details class="src-body"><summary>View questions</summary><pre>'+esc(p.note)+"</pre></details>":"")
       +'</div><button class="icon-btn" type="button" data-action="delete-pyq" data-id="'+p.id+'" aria-label="Delete PYQ">✕</button></div>';
   });
   h+='<div style="margin-top:16px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><div class="err" id="pyqError"></div>'
     +'<div class="form-row"><label class="field"><span>Paper title</span><input type="text" id="pyqTitle" placeholder="End Term Paper" /></label><label class="field"><span>Year (optional)</span><input type="text" id="pyqYear" placeholder="2025" /></label></div>'
     +'<span class="seg" role="group" aria-label="PYQ type"><button type="button" class="active" data-action="pyq-kind" data-kind="link" id="pyqKindLink">Link</button><button type="button" data-action="pyq-kind" data-kind="note" id="pyqKindNote">Paste questions</button></span>'
     +'<input type="hidden" id="pyqKind" value="link" />'
-    +'<div id="pyqLinkWrap"><input type="url" id="pyqLink" placeholder="https://… (Drive / college portal ka paper link)" style="margin-top:12px" /></div>'
-    +'<div id="pyqNoteWrap" style="display:none"><textarea id="pyqNote" placeholder="Paper ke questions yahan paste karo…" style="margin-top:12px"></textarea></div>'
-    +'<button class="btn primary" type="button" data-action="add-pyq" style="margin-top:14px">+ PYQ save karo</button></div></section>';
+    +'<div id="pyqLinkWrap"><input type="url" id="pyqLink" placeholder="https://… (paper link from Drive / college portal)" style="margin-top:12px" /></div>'
+    +'<div id="pyqNoteWrap" style="display:none"><textarea id="pyqNote" placeholder="Paste the paper questions here…" style="margin-top:12px"></textarea></div>'
+    +'<button class="btn primary" type="button" data-action="add-pyq" style="margin-top:14px">+ Save PYQ</button></div></section>';
   return h;
 }
 /* ============ CUSTOMISED TIMETABLE BUILDER ============ */
 function timetableBuilderHTML(){
   var st=state.settings;
   var h='<section id="build-plan" class="card mt4" style="padding:24px 28px" aria-label="Customised learning timetable"><h2 class="sec">Customised learning timetable</h2>'
-    +'<p class="dim small" style="margin:6px 0 0;max-width:560px">Apni timing aur style set karo — timetable tumhare exam dates, weak topics aur roz ke time se khud banega.</p>'
+    +'<p class="dim small" style="margin:6px 0 0;max-width:560px">Set your timing and style — the timetable will be built automatically from your exam dates, weak topics and daily time.</p>'
     +'<div class="err" id="ttError" style="margin-top:14px"></div><div class="okmsg" id="ttOk"></div>'
-    +'<div class="form-row" style="margin-top:6px"><label class="field"><span>Roz padhai kab shuru karte ho?</span><input type="time" id="ttStart" value="'+esc(st.ttStartTime||"09:00")+'" /></label>'
-    +'<label class="field"><span>Roz kitne minute padhoge?</span><input type="number" id="ttDaily" value="'+(st.dailyMinutes||120)+'" min="30" max="720" step="15" /></label></div>'
-    +'<div class="form-row"><label class="field"><span>Ek focus block kitna lamba?</span><span class="seg" id="ttFocusSeg">'
+    +'<div class="form-row" style="margin-top:6px"><label class="field"><span>When do you start studying each day?</span><input type="time" id="ttStart" value="'+esc(st.ttStartTime||"09:00")+'" /></label>'
+    +'<label class="field"><span>How many minutes will you study each day?</span><input type="number" id="ttDaily" value="'+(st.dailyMinutes||120)+'" min="30" max="720" step="15" /></label></div>'
+    +'<div class="form-row"><label class="field"><span>How long is one focus block?</span><span class="seg" id="ttFocusSeg">'
     +[25,45,60,90].map(function(n){return '<button type="button" data-action="tt-focus" data-n="'+n+'" class="'+((st.ttFocus||45)===n?"active":"")+'">'+n+" min</button>"}).join("")
-    +'</span><span class="small dim" style="display:block;margin-top:6px">25 = Pomodoro style · 45–60 = normal padhai ke liye best</span></label>'
-    +'<label class="field"><span>Blocks ke beech break</span><span class="seg" id="ttBreakSeg">'
+    +'</span><span class="small dim" style="display:block;margin-top:6px">25 = Pomodoro style · 45–60 = best for normal study</span></label>'
+    +'<label class="field"><span>Break between blocks</span><span class="seg" id="ttBreakSeg">'
     +[0,5,10,15].map(function(n){return '<button type="button" data-action="tt-break" data-n="'+n+'" class="'+((st.ttBreak==null?10:st.ttBreak)===n?"active":"")+'">'+n+" min</button>"}).join("")
     +"</span></label></div>"
-    +'<span style="display:block;font-size:13px;font-weight:500;color:var(--dim);margin-bottom:8px">Timetable kis style mein bane?</span><div class="strat-grid" role="group" aria-label="Timetable strategy">'
+    +'<span style="display:block;font-size:13px;font-weight:500;color:var(--dim);margin-bottom:8px">Which style should the timetable use?</span><div class="strat-grid" role="group" aria-label="Timetable strategy">'
     +STRATEGIES.map(function(s){return '<button type="button" class="strat'+(st.ttStrategy===s.id?" active":"")+'" data-action="tt-strategy" data-id="'+s.id+'"><span class="s-label">'+s.label+'</span><span class="s-desc" style="display:block">'+s.desc+"</span></button>"}).join("")
-    +'</div><p class="small dim" style="margin:14px 0 0;line-height:1.6"><b style="color:var(--text)">Ye kaise kaam karta hai:</b> Exam jitna paas, subject utna pehle · Weak topics ko zyada weight · Har din utne hi focus blocks jitne tumhare daily minutes mein fit hon, har block ke beech tumhara break · Jis din topics kam, din jaldi khatam — koi block zabardasti lamba nahi hota. Rebuild karne par jo tick ho chuka hai wo nahi udta.</p>'
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" type="button" data-action="build-timetable">✦ Build my custom timetable</button><button class="btn" type="button" data-action="build-plan-simple">Simple daily plan banao</button></div>'
+    +'</div><p class="small dim" style="margin:14px 0 0;line-height:1.6"><b style="color:var(--text)">How this works:</b> The closer the exam, the earlier the subject · Weak topics get more weight · Each day has only as many focus blocks as fit in your daily minutes, with your break between each block · On days with fewer topics, the day ends early — no block is stretched forcibly. Rebuilding does not remove anything already ticked.</p>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" type="button" data-action="build-timetable">✦ Build my custom timetable</button><button class="btn" type="button" data-action="build-plan-simple">Build a simple daily plan</button></div>'
     +'<input type="hidden" id="ttFocus" value="'+(st.ttFocus||45)+'" /><input type="hidden" id="ttBreak" value="'+(st.ttBreak==null?10:st.ttBreak)+'" /><input type="hidden" id="ttStrategy" value="'+esc(st.ttStrategy||"balanced")+'" />'
     +"</section>";
   return h;
@@ -806,15 +806,15 @@ function examEditorHTML(s){
   return '<div style="margin-bottom:20px"><h3 class="sub">Exam date &amp; time</h3><div class="err" id="examErr-'+s.id+'" style="margin-top:10px"></div><div class="okmsg" id="examOk-'+s.id+'"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Exam date</span><input type="date" id="examDate-'+s.id+'" value="'+esc(s.examDate)+'" /></label><label class="field"><span>Exam time (e.g. 10:00 AM – 12:30 PM)</span><input type="text" id="examTime-'+s.id+'" value="'+esc(s.examTime||"")+'" placeholder="10:00 AM" /></label></div><button class="btn small" type="button" data-action="save-exam" data-id="'+s.id+'">Save exam date</button></div>';
 }
 function syllabusHTML(s){
-  var h='<div style="margin-bottom:20px"><h3 class="sub">Add topics from your syllabus</h3><p class="dim small" style="margin:4px 0 10px">Upload the syllabus file — PDF, Word, .txt or .md — or paste the text. Topics nikal kar pehle review ke liye dikhenge.</p>'
-    +'<textarea id="syllabusText-'+s.id+'" placeholder="Syllabus yahan paste karo — Unit 1, Unit 2 ke topics ke saath…"></textarea>'
+  var h='<div style="margin-bottom:20px"><h3 class="sub">Add topics from your syllabus</h3><p class="dim small" style="margin:4px 0 10px">Upload the syllabus file — PDF, Word, .txt or .md — or paste the text. Topics will be extracted and shown for review first.</p>'
+    +'<textarea id="syllabusText-'+s.id+'" placeholder="Paste the syllabus here — with Unit 1, Unit 2 topics…"></textarea>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="syllabusFile-'+s.id+'">📄 Upload syllabus file</label><input type="file" id="syllabusFile-'+s.id+'" accept="'+NOTES_ACCEPT+'" data-file-for="syllabusText-'+s.id+'" data-note-for="syllabusNote-'+s.id+'" /><button class="btn primary small" type="button" data-action="extract-syllabus" data-id="'+s.id+'">Extract topics</button></div>'
     +'<p class="dim small" id="syllabusNote-'+s.id+'" style="margin:8px 0 0"></p>';
   var d=ui.syllabusDraft;
   if(d&&d.subjectId===s.id){
     if(!d.topics.length)h+='<p class="small" style="color:var(--red);margin-top:10px">Nothing extractable found in that text — try pasting a longer section.</p>';
     else{
-      h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">'+d.topics.length+' topics mile — review karo:</b>';
+      h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">'+d.topics.length+' topics found — review them:</b>';
       d.topics.forEach(function(t,i){h+='<div class="topic-row" style="background:var(--surface)"><span class="tt">'+esc(t.title)+(t.unit?' <span class="badge grey">'+esc(t.unit)+"</span>":"")+'</span><button class="icon-btn" type="button" data-action="draft-topic-remove" data-i="'+i+'" aria-label="Remove topic">✕</button></div>'});
       h+='<button class="btn go small" type="button" data-action="save-syllabus-draft" data-id="'+s.id+'">Save '+d.topics.length+" topics</button></div>";
     }
@@ -823,7 +823,7 @@ function syllabusHTML(s){
 }
 function notesStudySetHTML(s){
   var h='<div style="margin-bottom:20px"><h3 class="sub">Turn your notes into a study set</h3><p class="dim small" style="margin:4px 0 10px">Upload your notes file — PDF, Word, .txt or .md — or paste the text. PrepPilot pulls out the topics, writes practice questions with model answers, and collects every formula — review each set, then save what you want.</p>'
-    +'<textarea id="notesText-'+s.id+'" placeholder="Apne notes yahan paste karo…"></textarea>'
+    +'<textarea id="notesText-'+s.id+'" placeholder="Paste your notes here…"></textarea>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="notesFile-'+s.id+'">📄 Upload notes file</label><input type="file" id="notesFile-'+s.id+'" accept="'+NOTES_ACCEPT+'" data-file-for="notesText-'+s.id+'" data-note-for="notesNote-'+s.id+'" /><button class="btn primary small" type="button" data-action="make-studyset" data-id="'+s.id+'">Make study set</button></div>'
     +'<p class="dim small" id="notesNote-'+s.id+'" style="margin:8px 0 0"></p>';
   var d=ui.notesDraft;
@@ -837,7 +837,7 @@ function notesStudySetHTML(s){
 function topicListHTML(s){
   var tops=subjTopics(s.id);
   var h='<div><h3 class="sub">Topics ('+tops.length+")</h3>";
-  if(!tops.length)h+='<p class="dim small" style="margin:8px 0 0">Abhi koi topic nahi — upar syllabus se extract karo ya neeche haath se add karo.</p>';
+  if(!tops.length)h+='<p class="dim small" style="margin:8px 0 0">No topics yet — extract them from the syllabus above or add them manually below.</p>';
   tops.forEach(function(t){
     var label=t.status==="done"?"Done":t.status==="learning"?"Learning":"To do";
     h+='<div class="topic-row" style="margin-top:7px"><span class="tt'+(t.status==="done"?" done":"")+'">'+esc(t.title)+(t.unit?' <span class="badge grey">'+esc(t.unit)+"</span>":"")+'</span><button class="status-btn status-'+t.status+'" type="button" data-action="cycle-topic" data-id="'+t.id+'" title="Tap to change status">'+label+'</button><button class="icon-btn" type="button" data-action="delete-topic" data-id="'+t.id+'" aria-label="Delete topic">✕</button></div>';
@@ -866,7 +866,7 @@ function subjectChips(current,action){
   return '<div style="display:flex;gap:6px;flex-wrap:wrap" role="group">'+state.subjects.map(function(s){return '<button type="button" class="chip'+(current===s.id?" active":"")+'" data-action="'+action+'" data-id="'+s.id+'">'+esc(s.code)+"</button>"}).join("")+"</div>";
 }
 function viewPractice(){
-  var h='<section class="hero"><h1>Practice like it\'s the real exam.</h1><p class="lede">Exam-style questions with model answers, generated from your own syllabus topics. Mark yourself honestly — galtiyan hi tumhare weak topics banati hain.</p></section>';
+  var h='<section class="hero"><h1>Practice like it\'s the real exam.</h1><p class="lede">Exam-style questions with model answers, generated from your own syllabus topics. Mark yourself honestly — your mistakes are what create your weak topics.</p></section>';
   if(!state.subjects.length){h+='<div class="mt6">'+emptyHTML("Practice questions","Add a subject first — questions are generated from your own syllabus topics.",'<button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button>')+"</div>";return h}
   ui.practiceSubject=effSubject(ui.practiceSubject,state.subjects);
   var sid=ui.practiceSubject,subj=subjById(sid),tops=subjTopics(sid);
@@ -881,7 +881,7 @@ function viewPractice(){
   var filter=ui.practiceFilter;
   var qs=allQ.filter(function(q){return filter==="all"?true:filter==="mastered"?q.mastered:!q.mastered});
   h+='<div style="margin-top:32px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h2 class="sec" style="font-size:19px">'+(filter==="all"?"All questions":filter==="mastered"?"Mastered questions":"Still learning")+'</h2><p class="dim small" style="margin:2px 0 0">'+qs.length+" shown • "+mastered+"/"+allQ.length+" mastered in "+esc(subj.code)+'</p></div><span class="seg"><button type="button" data-action="q-filter" data-f="all" class="'+(filter==="all"?"active":"")+'">All</button><button type="button" data-action="q-filter" data-f="learning" class="'+(filter==="learning"?"active":"")+'">Learning</button><button type="button" data-action="q-filter" data-f="mastered" class="'+(filter==="mastered"?"active":"")+'">Mastered</button></span></div>';
-  if(!qs.length)h+='<div class="mt4">'+emptyHTML("No questions here yet",tops.length?"Generate a practice set above — questions from your topics will land here.":"Is subject mein pehle topics add karo (Subjects tab), phir questions banege.")+"</div>";
+  if(!qs.length)h+='<div class="mt4">'+emptyHTML("No questions here yet",tops.length?"Generate a practice set above — questions from your topics will land here.":"Add topics for this subject first (Subjects tab), then questions will be generated.")+"</div>";
   qs.forEach(function(q){h+=questionCardHTML(q)});
   h+=addQuestionHTML(sid)+weakTopicsHTML();
   return h;
@@ -897,12 +897,12 @@ function questionCardHTML(q){
     +'<button class="icon-btn" type="button" data-action="delete-question" data-id="'+q.id+'" aria-label="Delete question">✕</button></div></div>';
 }
 function addQuestionHTML(sid){
-  return '<section class="glass mt6" style="padding:20px 24px"><h2 class="sec" style="font-size:16px">Add your own question</h2><p class="dim small" style="margin:4px 0 12px">From class, PYQs, or your notes — save it here for revision.</p><div class="err" id="addQError"></div><label class="field"><span>Question</span><textarea id="ownQ" placeholder="e.g. What is the difference between a list and a tuple?"></textarea></label><label class="field"><span>Model answer</span><textarea id="ownA" placeholder="Answer yahan likho…"></textarea></label><button class="btn primary small" type="button" data-action="add-question" data-id="'+sid+'">Save question</button></section>';
+  return '<section class="glass mt6" style="padding:20px 24px"><h2 class="sec" style="font-size:16px">Add your own question</h2><p class="dim small" style="margin:4px 0 12px">From class, PYQs, or your notes — save it here for revision.</p><div class="err" id="addQError"></div><label class="field"><span>Question</span><textarea id="ownQ" placeholder="e.g. What is the difference between a list and a tuple?"></textarea></label><label class="field"><span>Model answer</span><textarea id="ownA" placeholder="Write the answer here…"></textarea></label><button class="btn primary small" type="button" data-action="add-question" data-id="'+sid+'">Save question</button></section>';
 }
 function weakTopicsHTML(){
   var rows=state.topics.map(function(t){return{topic:t,score:weakScore(t.id),subj:subjById(t.subjectId)}}).filter(function(r){return r.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,10);
-  var h='<section class="card mt8" style="padding:24px 28px" aria-label="Weak topics"><h2 class="sec">Weak topics</h2><p class="dim small" style="margin:6px 0 0">Ye list tumhari asli galtiyon se banti hai — practice/mock mein wrong hue questions aur flashcard misses. Sabse weak sabse upar.</p>';
-  if(!rows.length){h+='<p class="dim" style="font-size:14.5px;margin-top:12px">Abhi koi weak topic nahi — jaise hi tum questions galat karoge ya flashcards miss karoge, wo topics yahan aa jayenge.</p></section>';return h}
+  var h='<section class="card mt8" style="padding:24px 28px" aria-label="Weak topics"><h2 class="sec">Weak topics</h2><p class="dim small" style="margin:6px 0 0">This list is built from your actual mistakes — questions you got wrong in practice/mocks and flashcard misses. Weakest first.</p>';
+  if(!rows.length){h+='<p class="dim" style="font-size:14.5px;margin-top:12px">No weak topics yet — as soon as you get questions wrong or miss flashcards, those topics will appear here.</p></section>';return h}
   rows.forEach(function(r){h+='<div class="topic-row" style="margin-top:8px"><span class="tt">'+esc(r.topic.title)+' <span class="badge grey">'+esc(r.subj?r.subj.code:"")+'</span></span><span class="badge red">weak score '+r.score+"</span></div>"});
   return h+"</section>";
 }
@@ -911,7 +911,7 @@ function weakTopicsHTML(){
 "use strict";
 /* ============ REVISE: FLASHCARDS + FORMULA SHEET ============ */
 function viewRevise(){
-  var h='<section class="hero"><h1>Revise in minutes.</h1><p class="lede">Flashcards aur formula sheet — exam se pehle ki tez revision ke liye.</p></section>';
+  var h='<section class="hero"><h1>Revise in minutes.</h1><p class="lede">Flashcards and formula sheet — for fast revision before the exam.</p></section>';
   if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Flashcards &amp; formula sheet</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — flashcards and formulas are made from your own topics and notes.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
   ui.reviseSubject=effSubject(ui.reviseSubject,state.subjects);
   var sid=ui.reviseSubject;
@@ -926,17 +926,17 @@ function flashcardsHTML(sid){
   var known=allCards.filter(function(c){return c.known}).length;
   if(ui.flashIdx>=cards.length)ui.flashIdx=0;
   var card=cards[ui.flashIdx];
-  var h='<section style="margin-top:40px" aria-label="Flashcards"><h2 class="sec">▦ Flashcards</h2><p class="dim small" style="margin:6px 0 0">'+known+"/"+allCards.length+" known · Card par tap karke answer dekho, phir honestly mark karo.</p>"
+  var h='<section style="margin-top:40px" aria-label="Flashcards"><h2 class="sec">▦ Flashcards</h2><p class="dim small" style="margin:6px 0 0">'+known+"/"+allCards.length+" known · Tap a card to see the answer, then mark yourself honestly.</p>"
     +'<div class="form-row" style="margin-top:14px"><label class="field"><span>Topic</span><select id="flashGenTopic"><option value="all">All topics</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>Deck filter</span><select id="flashFilter"><option value="all"'+(ui.flashTopic==="all"?" selected":"")+">All topics</option>"+tops.map(function(t){return '<option value="'+t.id+'"'+(ui.flashTopic===t.id?" selected":"")+">"+esc(t.title)+"</option>"}).join("")+"</select></label></div>"
     +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="generate-flashcards" data-id="'+sid+'">Generate flashcards</button></div>';
   if(card){
     h+='<div class="flash-stage" data-action="flash-flip" role="button" aria-label="Flashcard — tap to flip" style="margin-top:16px">'
-      +(ui.flashFlipped?'<div class="small" style="font-weight:700;color:var(--dim)">ANSWER</div><div class="f-back">'+esc(card.back)+'</div><div class="small dim">Tap karke question dobara dekho</div>':'<div class="f-front">'+esc(card.front)+'</div><div class="small dim">Tap to reveal the answer</div>')
+      +(ui.flashFlipped?'<div class="small" style="font-weight:700;color:var(--dim)">ANSWER</div><div class="f-back">'+esc(card.back)+'</div><div class="small dim">Tap to see the question again</div>':'<div class="f-front">'+esc(card.front)+'</div><div class="small dim">Tap to reveal the answer</div>')
       +"</div>"
       +'<p class="dim small" style="text-align:center;margin:10px 0 0">Card '+(ui.flashIdx+1)+" of "+cards.length+(card.known?' · <span class="badge green">Known</span>':"")+(card.misses?' · <span class="badge red">'+card.misses+" misses</span>":"")+"</p>"
       +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn" type="button" data-action="flash-prev">← Prev</button><button class="btn go" type="button" data-action="flash-known" data-id="'+card.id+'">✓ I know this</button><button class="btn danger" type="button" data-action="flash-miss" data-id="'+card.id+'">✕ Still learning</button><button class="btn" type="button" data-action="flash-next">Next →</button><button class="icon-btn" type="button" data-action="delete-flashcard" data-id="'+card.id+'" aria-label="Delete flashcard">✕</button></div>';
   } else {
-    h+='<div class="mt4">'+emptyHTML("No flashcards yet","Generate flashcards from this subject's topics, or add your own below.")+"</div>";
+    h+='<div class="mt4">'+emptyHTML("No flashcards yet","Generate flashcards from this subject’s topics, or add your own below.")+"</div>";
   }
   h+='<section class="glass mt6" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add your own flashcard</h3><div class="err" id="flashError" style="margin-top:10px"></div><label class="field" style="margin-top:10px"><span>Front (question / prompt)</span><textarea id="flashFront" placeholder="e.g. What does len() do in Python?"></textarea></label><label class="field"><span>Back (answer)</span><textarea id="flashBack" placeholder="Returns the number of items in a list, string, tuple…"></textarea></label><button class="btn primary small" type="button" data-action="add-flashcard" data-id="'+sid+'">Save flashcard</button></section></section>';
   return h;
@@ -952,7 +952,7 @@ function formulaSheetHTML(sid){
   h+='<section class="glass mt6" style="padding:20px 24px"><h3 class="sub">Extract formulas from notes</h3><textarea id="formulaText-'+sid+'" placeholder="Paste the part of your notes with formulas and equations — or upload the file below…" style="margin-top:12px"></textarea>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="formulaFile-'+sid+'">📄 Upload notes file</label><input type="file" id="formulaFile-'+sid+'" accept="'+NOTES_ACCEPT+'" data-file-for="formulaText-'+sid+'" data-note-for="formulaNote-'+sid+'" /><button class="btn primary small" type="button" data-action="extract-formulas" data-id="'+sid+'">Extract formulas</button></div><p class="dim small" id="formulaNote-'+sid+'" style="margin:8px 0 0"></p>';
   if(d&&d.subjectId===sid){
-    if(!d.formulas.length)h+='<p class="small" style="color:var(--red);margin-top:10px">In notes mein koi formula nahi mila — equations wali lines (jisme = ho) paste karo.</p>';
+    if(!d.formulas.length)h+='<p class="small" style="color:var(--red);margin-top:10px">No formula was found in these notes — paste lines with equations (containing =).</p>';
     else{h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">'+d.formulas.length+" formulas mile:</b>"+d.formulas.map(function(f){return '<div class="topic-row" style="background:var(--surface)"><span class="tt"><b>'+esc(f.title)+'</b> — <span style="font-family:ui-monospace,monospace">'+esc(f.formula)+"</span></span></div>"}).join("")+'<button class="btn go small" type="button" data-action="save-formula-draft" data-id="'+sid+'">Save '+d.formulas.length+" formulas</button></div>"}
   }
   h+='</section><section class="glass mt4" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add a formula</h3><div class="err" id="formulaError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Name</span><input type="text" id="formulaTitle" placeholder="e.g. Bayes\' theorem" /></label><label class="field"><span>Formula</span><input type="text" id="formulaValue" placeholder="P(A|B) = P(B|A) × P(A) / P(B)" /></label></div><label class="field"><span>Note (optional)</span><input type="text" id="formulaNoteText" placeholder="What it\'s used for…" /></label><button class="btn primary small" type="button" data-action="add-formula" data-id="'+sid+'">Save formula</button></section></section>';
@@ -963,7 +963,7 @@ function formulaSheetHTML(sid){
 "use strict";
 /* ============ TESTS: MOCK + UT TRACKER ============ */
 function viewTests(){
-  var h='<section class="hero"><h1>Test yourself.</h1><p class="lede">Mock tests exam conditions mein, aur unit tests ka pura record ek jagah.</p></section>';
+  var h='<section class="hero"><h1>Test yourself.</h1><p class="lede">Mock tests in exam conditions, and a complete record of unit tests in one place.</p></section>';
   if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Mock tests &amp; unit tests</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — mock tests are built from your saved practice questions.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
   return h+mockHTML()+utHTML();
 }
@@ -1025,7 +1025,7 @@ function mockFinish(){
   if(mockTimer){clearInterval(mockTimer);mockTimer=null}
   var correct=m.qs.filter(function(q){return m.answers[q.id]===true}).length;
   state.mockAttempts.unshift({id:uid(),subjectId:m.subjectId,total:m.qs.length,correct:correct,durationSeconds:m.elapsed,takenAt:new Date().toISOString()});
-  m.phase="done";save();renderAll();toast("Mock test save ho gaya — score: "+correct+"/"+m.qs.length);
+  m.phase="done";save();renderAll();toast("Mock test saved — score: "+correct+"/"+m.qs.length);
 }
 function utHTML(){
   var today=todayStr();
@@ -1041,8 +1041,8 @@ function utHTML(){
     return h+'<button class="icon-btn" type="button" data-action="delete-ut" data-id="'+u.id+'" aria-label="Delete unit test">✕</button></div>';
   }
   var h='<section style="margin-top:48px" aria-label="Unit test tracker"><h2 class="sec">▤ Unit test tracker</h2>'
-    +'<h3 class="sub" style="margin-top:18px;font-size:14px">Coming up</h3>'+(upcoming.length?upcoming.map(function(u){return utRow(u,false)}).join(""):'<p class="dim small" style="margin-top:8px">Koi upcoming UT nahi.</p>')
-    +'<h3 class="sub" style="margin-top:22px;font-size:14px">Results</h3>'+(results.length?results.map(function(u){return utRow(u,true)}).join(""):'<p class="dim small" style="margin-top:8px">Abhi koi result nahi — UT ho jaye to marks yahan save karo.</p>')
+    +'<h3 class="sub" style="margin-top:18px;font-size:14px">Coming up</h3>'+(upcoming.length?upcoming.map(function(u){return utRow(u,false)}).join(""):'<p class="dim small" style="margin-top:8px">No upcoming UT.</p>')
+    +'<h3 class="sub" style="margin-top:22px;font-size:14px">Results</h3>'+(results.length?results.map(function(u){return utRow(u,true)}).join(""):'<p class="dim small" style="margin-top:8px">No results yet — once a UT is done, save the marks here.</p>')
     +'<section class="glass mt6" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add a unit test</h3><div class="err" id="utError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Subject</span><select id="utSubject">'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label><label class="field"><span>Title</span><input type="text" id="utTitle" placeholder="UT-1" /></label></div><div class="form-row"><label class="field"><span>Date</span><input type="date" id="utDate" /></label><label class="field"><span>Max marks</span><input type="number" id="utMax" value="20" min="1" max="200" /></label></div><button class="btn primary small" type="button" data-action="add-ut">Add unit test</button></section></section>';
   return h;
 }
@@ -1054,15 +1054,15 @@ function viewSources(){
   var h='<section class="hero"><h1>Your notes, working for you.</h1><p class="lede">Save your notes as sources — upload a PDF, Word, .txt or .md file, or paste the text — one per subject or topic. Then build a study guide from them, or ask questions and get answers grounded only in what you saved. If it\'s not in your sources, PrepPilot will say so.</p></section>';
   if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Sources</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — sources are filed under your subjects and topics.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
   h+='<section style="margin-top:40px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 class="sec">Your sources</h2><span class="small dim">'+state.sources.length+" saved</span></div>";
-  if(!state.sources.length)h+='<div class="mt4">'+emptyHTML("No sources yet","Neeche apne notes add karo — file upload ya paste. Phir unse study guide aur sawalon ke jawab banege.")+"</div>";
+  if(!state.sources.length)h+='<div class="mt4">'+emptyHTML("No sources yet","Add your notes below — upload a file or paste. Then a study guide and answers to your questions will be built from them.")+"</div>";
   state.sources.forEach(function(src){
     var s=subjById(src.subjectId),t=src.topicId?topicById(src.topicId):null,sel=!!ui.srcSelected[src.id];
-    h+='<div class="qcard" style="margin-top:10px"><label class="checkline" style="padding:0"><input type="checkbox" data-action-change="src-select" data-id="'+src.id+'"'+(sel?" checked":"")+' /><span style="font-weight:600">'+esc(src.title)+'</span></label><div class="q-meta">'+esc(s?s.code:"")+(t?" · "+esc(t.title):"")+" · "+src.content.length+' characters</div><details class="src-body"><summary>Notes dekho</summary><pre>'+esc(src.content)+'</pre></details><div class="q-actions"><button class="btn small danger" type="button" data-action="delete-source" data-id="'+src.id+'">Delete source</button></div></div>';
+    h+='<div class="qcard" style="margin-top:10px"><label class="checkline" style="padding:0"><input type="checkbox" data-action-change="src-select" data-id="'+src.id+'"'+(sel?" checked":"")+' /><span style="font-weight:600">'+esc(src.title)+'</span></label><div class="q-meta">'+esc(s?s.code:"")+(t?" · "+esc(t.title):"")+" · "+src.content.length+' characters</div><details class="src-body"><summary>View notes</summary><pre>'+esc(src.content)+'</pre></details><div class="q-actions"><button class="btn small danger" type="button" data-action="delete-source" data-id="'+src.id+'">Delete source</button></div></div>';
   });
   h+="</section>";
   /* Study guide */
   var selSources=state.sources.filter(function(s){return ui.srcSelected[s.id]});
-  h+='<section class="card mt8" style="padding:24px 28px" aria-label="Study guide"><h2 class="sec">📖 Study guide</h2><p class="dim small" style="margin:6px 0 0">Upar sources tick karo, phir unse summary, key points aur FAQs banao — sirf tumhare notes se.</p><button class="btn primary" type="button" data-action="make-guide" style="margin-top:14px">Build study guide ('+selSources.length+' selected)</button><div id="guideOut">';
+  h+='<section class="card mt8" style="padding:24px 28px" aria-label="Study guide"><h2 class="sec">📖 Study guide</h2><p class="dim small" style="margin:6px 0 0">Tick sources above, then build a summary, key points and FAQs from them — only from your notes.</p><button class="btn primary" type="button" data-action="make-guide" style="margin-top:14px">Build study guide ('+selSources.length+' selected)</button><div id="guideOut">';
   if(ui.guide){
     var g=ui.guide;
     h+='<h3 class="sub" style="margin-top:20px">Summary</h3><p style="line-height:1.65;margin:8px 0 0">'+esc(g.summary)+'</p><h3 class="sub" style="margin-top:18px">Key points</h3><ul style="margin:8px 0 0;padding-left:20px;line-height:1.65">'+g.points.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+'</ul>';
@@ -1070,17 +1070,17 @@ function viewSources(){
   }
   h+="</div></section>";
   /* Ask your notes */
-  h+='<section class="card mt4" style="padding:24px 28px" aria-label="Ask your notes"><h2 class="sec">✎ Ask your notes</h2><p class="dim small" style="margin:6px 0 0">Sawal poochho — jawab sirf selected sources se milega. Sources mein nahi hoga to saaf bol diya jayega.</p><div style="margin-top:14px" id="chatBox">'
+  h+='<section class="card mt4" style="padding:24px 28px" aria-label="Ask your notes"><h2 class="sec">✎ Ask your notes</h2><p class="dim small" style="margin:6px 0 0">Ask a question — the answer will come only from the selected sources. If it is not in the sources, that will be stated clearly.</p><div style="margin-top:14px" id="chatBox">'
     +(ui.chat.length?ui.chat.map(function(m){
       if(m.role==="user")return '<div class="chat-msg chat-user">'+esc(m.text)+"</div>";
       return '<div class="chat-msg chat-bot"><span class="badge '+(m.inSources?"green":"amber")+'">'+(m.inSources?"From your sources":"Not in your sources")+'</span><div style="margin-top:6px">'+esc(m.text)+"</div></div>";
-    }).join(""):'<p class="dim small">Abhi koi sawal nahi — pehla sawal neeche likho.</p>')
-    +'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="askInput" placeholder="Apne notes se kuch poochho…" style="flex:1;min-width:200px" /><button class="btn primary" type="button" data-action="ask-notes">Ask</button></div></section>';
+    }).join(""):'<p class="dim small">No questions yet — write your first question below.</p>')
+    +'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="askInput" placeholder="Ask something from your notes…" style="flex:1;min-width:200px" /><button class="btn primary" type="button" data-action="ask-notes">Ask</button></div></section>';
   /* Add a source */
   var firstSubj=state.subjects[0];
   h+='<section class="glass mt6" style="padding:20px 24px"><h2 class="sec" style="font-size:17px">Add a source</h2><p class="dim small" style="margin:4px 0 12px;max-width:560px">Upload your notes file — PDF, Word (.docx), .txt or .md — or paste the text, give it a title, and file it under a subject (and a topic, if it belongs to one). PrepPilot reads the text out of the file; the file itself isn\'t stored.</p><div class="err" id="srcError"></div>'
     +'<div class="form-row"><label class="field"><span>Subject</span><select id="srcSubject">'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label><label class="field"><span>Title</span><input type="text" id="srcTitle" placeholder="e.g. Unit 3 class notes" /></label></div>'
-    +'<label class="field"><span>Notes text</span><textarea id="srcText" placeholder="Notes yahan paste karo, ya file upload karo…" style="min-height:130px"></textarea></label>'
+    +'<label class="field"><span>Notes text</span><textarea id="srcText" placeholder="Paste notes here, or upload a file…" style="min-height:130px"></textarea></label>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="file-label" for="srcFile">📄 Upload notes file</label><input type="file" id="srcFile" accept="'+NOTES_ACCEPT+'" data-file-for="srcText" data-note-for="srcNote" /><button class="btn primary small" type="button" data-action="add-source">Save source</button></div><p class="dim small" id="srcNote" style="margin:8px 0 0"></p></section>';
   return h;
 }
@@ -1098,7 +1098,7 @@ function viewProgress(){
     +'<div class="card" style="padding:24px 28px"><h2 class="sec" style="font-size:15px">Log a session</h2><div class="err" id="logError" style="margin-top:12px"></div><div class="form-row"><label class="field"><span>Minutes studied</span><input type="number" id="logMinutes" min="5" max="720" step="5" placeholder="45" /></label><label class="field"><span>Subject (optional)</span><select id="logSubject"><option value="">General study</option>'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label></div><label class="field"><span>Note (optional)</span><input type="text" id="logNote" placeholder="e.g. Python Unit 3 — file handling" /></label><button class="btn primary" type="button" data-action="add-log">Add to study log</button></div></section>';
   h+=weeklyReportHTML();
   h+='<section style="margin-top:32px"><h2 class="sec" style="font-size:17px">Recent sessions</h2>';
-  if(!state.sessions.length)h+='<div class="mt4">'+emptyHTML("No sessions yet","Upar pehla session log karo — minutes aur streak yahin se banege.")+"</div>";
+  if(!state.sessions.length)h+='<div class="mt4">'+emptyHTML("No sessions yet","Log your first session above — your minutes and streak will be built from here.")+"</div>";
   state.sessions.slice(0,15).forEach(function(l){
     var s=l.subjectId?subjById(l.subjectId):null;
     h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+l.minutes+" min"+(l.note?" — "+esc(l.note):"")+'</div><div class="t-meta">'+esc(fmtDate(l.date))+(s?" · "+esc(s.code):"")+'</div></div><button class="icon-btn" type="button" data-action="delete-log" data-id="'+l.id+'" aria-label="Delete log entry">✕</button></div>';
@@ -1119,18 +1119,18 @@ function weeklyReportHTML(){
   var unfinished=unfinishedTopics().length;
   var hasData=state.sessions.length||weekTasks.length||weekQuizzes.length||weekMocks.length;
   var h='<section class="glass mt6" style="padding:20px 24px;border-radius:16px" aria-label="Weekly report"><h2 class="sec" style="font-size:16px">📊 Weekly report</h2>';
-  if(!hasData){h+='<p class="dim small" style="margin:8px 0 0;line-height:1.6">Is hafte ka report banne ke liye pehle kuch logged hona chahiye — session log karo, Pomodoro chalao ya daily quiz do. Jaise-jaise data aayega, hafte bhar ka hisaab yahin dikhega.</p></section>';return h}
+  if(!hasData){h+='<p class="dim small" style="margin:8px 0 0;line-height:1.6">For this week’s report, something needs to be logged first — log a session, run the Pomodoro or take the daily quiz. As data comes in, the full week’s summary will show here.</p></section>';return h}
   var byDay={};for(var i=0;i<7;i++)byDay[addDaysStr(today,-6+i)]=0;
   weekSessions.forEach(function(x){if(byDay[x.date]!=null)byDay[x.date]+=x.minutes});
   var maxDay=Math.max(1,Math.max.apply(null,Object.values(byDay)));
   h+='<div class="week-bars">'+Object.keys(byDay).sort().map(function(d){var v=byDay[d];return '<div class="wb"><div class="small" style="font-weight:600">'+v+'</div><div class="col" style="height:'+Math.max(3,Math.round(v/maxDay*64))+'px"></div><div class="d">'+parseD(d).toLocaleDateString("en-IN",{weekday:"narrow"})+"</div></div>"}).join("")+"</div>"
-    +'<p style="font-size:14.5px;line-height:1.65;margin:14px 0 0">Is hafte <b>'+weekMin+' min</b> padhai'+(prevMin?" (pichle hafte "+prevMin+" min — "+(weekMin>=prevMin?"▲ "+(weekMin-prevMin)+" min zyada":"▼ "+(prevMin-weekMin)+" min kam")+")":"")+" · Plan tasks: <b>"+weekDone+"/"+weekTasks.length+"</b> done"
+    +'<p style="font-size:14.5px;line-height:1.65;margin:14px 0 0">This week <b>'+weekMin+' min</b> studied'+(prevMin?" (last week "+prevMin+" min — "+(weekMin>=prevMin?"▲ "+(weekMin-prevMin)+" min more":"▼ "+(prevMin-weekMin)+" min less")+")":"")+" · Plan tasks: <b>"+weekDone+"/"+weekTasks.length+"</b> done"
     +(quizAvg!=null?" · Daily quiz average: <b>"+quizAvg+"%</b> ("+weekQuizzes.length+" quiz)":"")
-    +(weekMocks.length?" · Mock tests: <b>"+weekMocks.length+"</b> ("+weekMocks.reduce(function(s,a){return s+a.correct},0)+"/"+weekMocks.reduce(function(s,a){return s+a.total},0)+" sahi)":"")+"</p>"
-    +'<h3 class="sub" style="margin-top:16px;font-size:14px">Kya reh gaya</h3><ul style="margin:8px 0 0;padding-left:20px;line-height:1.7;font-size:14.5px">'
-    +(overdue.length?'<li><b style="color:var(--red)">'+overdue.length+" overdue block</b> <span class='dim'>— pichle dino ke blocks abhi tick nahi hue. Dashboard par “Overdue — catch up” mein milenge.</span></li>":"")
-    +(unfinished?'<li><b>'+unfinished+" topics</b> <span class='dim'>abhi unfinished hain — timetable rebuild karne se wo aane wale dino mein aa jayenge.</span></li>":"")
-    +(!overdue.length&&!unfinished?'<li><span class="dim">Sab clear — koi overdue block nahi, saare topics done. 🎉</span></li>':"")
+    +(weekMocks.length?" · Mock tests: <b>"+weekMocks.length+"</b> ("+weekMocks.reduce(function(s,a){return s+a.correct},0)+"/"+weekMocks.reduce(function(s,a){return s+a.total},0)+" correct)":"")+"</p>"
+    +'<h3 class="sub" style="margin-top:16px;font-size:14px">What is left</h3><ul style="margin:8px 0 0;padding-left:20px;line-height:1.7;font-size:14.5px">'
+    +(overdue.length?'<li><b style="color:var(--red)">'+overdue.length+" overdue block</b> <span class='dim'>— blocks from past days are still unticked. You will find them in “Overdue — catch up” on the Dashboard.</span></li>":"")
+    +(unfinished?'<li><b>'+unfinished+" topics</b> <span class='dim'>are still unfinished — rebuilding the timetable will bring them into the coming days.</span></li>":"")
+    +(!overdue.length&&!unfinished?'<li><span class="dim">All clear — no overdue blocks, all topics done. 🎉</span></li>':"")
     +"</ul></section>";
   return h;
 }
@@ -1146,8 +1146,8 @@ function globalCardsHTML(){
   /* INSTALL */
   var standalone=isStandaloneMode();
   h+='<section class="card mt4" style="padding:24px 28px" aria-label="Install PrepPilot as an app"><h2 class="sec">Install as app</h2>';
-  if(standalone)h+='<p class="dim small" style="margin:6px 0 0;line-height:1.6"><b style="color:var(--go)">Tum pehle se app mode mein ho</b> — PrepPilot home screen se khula hai, bina browser UI ke. Study data is browser mein save hota hai, isliye apna backup (neeche Workspace card se) time-time par export kar lena.</p>';
-  else h+='<p class="dim small" style="margin:6px 0 0;line-height:1.6;max-width:560px">PrepPilot ko phone par app ki tarah install karo — home screen par icon aayega aur app full-screen khulega, bina browser UI ke. Jab tum PrepPilot ko phone ke browser (Chrome/Safari) mein khologe, install wahin se hoga; study data is browser mein hi rehta hai, isliye backup export karna yaad rakhna.</p>'
+  if(standalone)h+='<p class="dim small" style="margin:6px 0 0;line-height:1.6"><b style="color:var(--go)">You are already in app mode</b> — PrepPilot is open from your home screen, without browser UI. Study data is saved in this browser, so export your backup (from the Workspace card below) from time to time.</p>';
+  else h+='<p class="dim small" style="margin:6px 0 0;line-height:1.6;max-width:560px">Install PrepPilot on your phone like an app — an icon will appear on your home screen and the app will open full-screen, without browser UI. When you open PrepPilot in your phone’s browser (Chrome/Safari), install from there; study data stays in this browser, so remember to export a backup.</p>'
     +'<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn primary" type="button" data-action="install-app">'+(deferredInstallPrompt?"Install PrepPilot":"Install options dikhao")+'</button></div><div id="installHelp"></div>';
   h+="</section>";
   /* PROMO */
@@ -1155,9 +1155,9 @@ function globalCardsHTML(){
   var subscribed=mine&&mine.status==="subscribed";
   h+='<section class="card mt4" style="padding:24px 28px" aria-label="Promotional mails"><h2 class="sec">Promotional mails</h2><p class="dim small" style="margin:6px 0 0;max-width:560px;line-height:1.6">Get PrepPilot mails about website changes, new features and study offers on your email. Only the kinds you tick — unsubscribe anytime.</p><div class="err" id="promoError" style="margin-top:12px"></div><div class="okmsg" id="promoOk"></div>';
   if(subscribed){
-    h+='<p style="font-size:14.5px;margin:12px 0 0">✓ <b>'+esc(mine.email)+'</b> subscribed hai — '+( [mine.updates?"Product updates":null,mine.features?"New features":null,mine.tips?"Study tips & offers":null].filter(Boolean).join(", ")||"koi kind nahi")+'</p><button class="btn small" type="button" data-action="promo-unsubscribe" style="margin-top:12px">Unsubscribe</button>';
+    h+='<p style="font-size:14.5px;margin:12px 0 0">✓ <b>'+esc(mine.email)+'</b> is subscribed — '+( [mine.updates?"Product updates":null,mine.features?"New features":null,mine.tips?"Study tips & offers":null].filter(Boolean).join(", ")||"no kind selected")+'</p><button class="btn small" type="button" data-action="promo-unsubscribe" style="margin-top:12px">Unsubscribe</button>';
   } else {
-    if(mine&&mine.status==="unsubscribed")h+='<p class="dim small" style="margin:10px 0 0">Tum pehle unsubscribe kar chuke ho — dobara subscribe kar sakte ho.</p>';
+    if(mine&&mine.status==="unsubscribed")h+='<p class="dim small" style="margin:10px 0 0">You have already unsubscribed — you can subscribe again.</p>';
     h+='<label class="field" style="margin-top:12px"><span>Your email</span><input type="email" id="promoEmail" placeholder="you@example.com" value="'+(mine?esc(mine.email):"")+'" /></label>'
       +'<label class="checkline"><input type="checkbox" id="promoUpdates" checked /> Product updates</label>'
       +'<label class="checkline"><input type="checkbox" id="promoFeatures" checked /> New features</label>'
@@ -1170,21 +1170,21 @@ function globalCardsHTML(){
   /* WORKSPACE */
   var counts=state.subjects.length+" subjects · "+state.topics.length+" topics · "+state.questions.length+" questions · "+state.flashcards.length+" flashcards · "+state.formulas.length+" formulas · "+state.sources.length+" sources · "+state.pyqs.length+" PYQs · "+state.videoLessons.length+" saved videos · "+state.handwrittenNotes.length+" note photos · "+state.repeatedQuestions.length+" repeated questions · "+state.dailyQuizAttempts.length+" daily quizzes · "+state.unitTests.length+" unit tests · "+state.sessions.length+" logged sessions";
   h+='<section class="card mt4" style="padding:24px 28px" aria-label="Your workspace"><h2 class="sec">Your private workspace</h2><p class="dim small" style="margin:6px 0 0;line-height:1.6">'+counts+" — all stored only in this browser on this device, visible only to you.</p>"
-    +'<h3 class="sub" style="margin-top:18px">Backup — export / import</h3><p class="dim small" style="margin:4px 0 12px;line-height:1.6">Ye standalone file GitHub Pages par chalegi — data browser ke localStorage mein rehta hai. Browser data clear hone se pehle JSON backup export kar lo; naye browser/device par wahi backup import kar dena, sab wapas aa jayega.</p>'
+    +'<h3 class="sub" style="margin-top:18px">Backup — export / import</h3><p class="dim small" style="margin:4px 0 12px;line-height:1.6">This standalone file will run on GitHub Pages — data stays in the browser’s localStorage. Export a JSON backup before clearing browser data; import the same backup on a new browser/device and everything will come back.</p>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-action="export-backup">Export backup (.json)</button><label class="file-label" for="importFile">Import backup</label><input type="file" id="importFile" accept=".json,application/json" /></div><div class="err" id="importError" style="margin-top:12px"></div>'
-    +'<h3 class="sub" style="margin-top:20px">Start fresh</h3><p class="dim small" style="margin:4px 0 12px">Saara data is browser se hata kar khaali workspace se shuru karo. Ye wapas nahi aayega — pehle backup le lena.</p><button class="btn danger" type="button" data-action="wipe-all">Delete everything &amp; start fresh</button></section>';
+    +'<h3 class="sub" style="margin-top:20px">Start fresh</h3><p class="dim small" style="margin:4px 0 12px">Remove all data from this browser and start with an empty workspace. This cannot be undone — take a backup first.</p><button class="btn danger" type="button" data-action="wipe-all">Delete everything &amp; start fresh</button></section>';
   return h;
 }
 function promoOwnerHTML(){
   var subs=state.promoSubscribers.filter(function(s){return s.status==="subscribed"});
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Send promotional mail"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 class="sec">Send promotional mail</h2><span class="badge amber" style="margin-left:auto">Owner only</span></div><p class="dim small" style="margin:6px 0 0;max-width:560px;line-height:1.6">Ye card signup wale card se alag hai aur sirf owner ke liye hai — visitors ko ye kabhi nahi dikhta. Live site par ye sirf owner ko render hota hai; is standalone edition mein workspace tumhara apna hai, isliye ye isi device par dikhta hai.</p>';
-  if(!subs.length){h+='<p class="dim small" style="margin:12px 0 0">Abhi koi subscriber nahi hai — pehla subscription upar wale Promotional mails card se aayega.</p></section>';return h}
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Send promotional mail"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 class="sec">Send promotional mail</h2><span class="badge amber" style="margin-left:auto">Owner only</span></div><p class="dim small" style="margin:6px 0 0;max-width:560px;line-height:1.6">This card is separate from the signup card and is only for the owner — visitors never see it. On the live site it renders only for the owner; in this standalone edition the workspace is your own, so it shows on this device.</p>';
+  if(!subs.length){h+='<p class="dim small" style="margin:12px 0 0">No subscribers yet — the first subscription will come from the Promotional mails card above.</p></section>';return h}
   h+='<p class="dim small" style="margin:6px 0 10px">'+subs.length+" subscriber"+(subs.length===1?"":"s")+": "+subs.map(function(s){return esc(s.email)}).join(", ")+'</p>'
-    +'<label class="field"><span>Audience</span><select id="promoAudience"><option value="all">All subscribers</option><option value="updates">Product updates wale</option><option value="features">New features wale</option><option value="tips">Study tips &amp; offers wale</option></select></label>'
+    +'<label class="field"><span>Audience</span><select id="promoAudience"><option value="all">All subscribers</option><option value="updates">Product updates subscribers</option><option value="features">New features subscribers</option><option value="tips">Study tips &amp; offers subscribers</option></select></label>'
     +'<label class="field"><span>Subject</span><input type="text" id="promoSubject" placeholder="What\'s new in PrepPilot" /></label>'
-    +'<label class="field"><span>Message</span><textarea id="promoMessage" placeholder="Update ki details yahan likho…"></textarea></label>'
+    +'<label class="field"><span>Message</span><textarea id="promoMessage" placeholder="Write the update details here…"></textarea></label>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="promo-send">Open in my mail app</button><button class="btn small" type="button" data-action="promo-copy">Copy recipient list</button></div>'
-    +'<p class="dim" style="font-size:12.5px;margin:10px 0 0">Sending opens your own mail app with recipients in BCC — PrepPilot itself doesn\'t send mail yet. No mail server is connected; real bulk sending ke liye verified domain + email service lagega.</p></section>';
+    +'<p class="dim" style="font-size:12.5px;margin:10px 0 0">Sending opens your own mail app with recipients in BCC — PrepPilot itself doesn\'t send mail yet. No mail server is connected; real bulk sending will need a verified domain + email service.</p></section>';
   return h;
 }
 function promoRecipients(){
@@ -1222,22 +1222,22 @@ function handleAction(action,el){
   case "pyq-subject":ui.pyqSubject=id;renderAll();break;
   case "pyq-kind":{document.getElementById("pyqKind").value=el.getAttribute("data-kind");document.getElementById("pyqKindLink").classList.toggle("active",el.getAttribute("data-kind")==="link");document.getElementById("pyqKindNote").classList.toggle("active",el.getAttribute("data-kind")==="note");document.getElementById("pyqLinkWrap").style.display=el.getAttribute("data-kind")==="link"?"":"none";document.getElementById("pyqNoteWrap").style.display=el.getAttribute("data-kind")==="note"?"":"none";break}
   case "add-pyq":{
-    if(!ui.pyqSubject){showErr("pyqError","Pehle ek subject add karo — PYQ usi ke neeche save hoga.");break}
+    if(!ui.pyqSubject){showErr("pyqError","Add a subject first — the PYQ will be saved under it.");break}
     var title=val("pyqTitle"),kind=val("pyqKind")||"link",link=val("pyqLink"),note=val("pyqNote");
-    if(!title){showErr("pyqError","Paper ka title likho (e.g. End Term Paper).");break}
-    if(kind==="link"&&!link){showErr("pyqError","Paper ka link daalo, ya “Paste questions” chun kar questions paste karo.");break}
-    if(kind==="note"&&!note){showErr("pyqError","Questions paste karo, ya “Link” chun kar paper ka link daalo.");break}
-    state.pyqs.unshift({id:uid(),subjectId:ui.pyqSubject,title:title,year:val("pyqYear"),kind:kind,link:link,note:note});save();renderAll();toast("PYQ save ho gaya — neeche list mein hai.");break}
-  case "delete-pyq":askConfirm("Delete this PYQ?","Ye paper entry hat jayegi.","Delete PYQ",function(){state.pyqs=state.pyqs.filter(function(p){return p.id!==id});save();renderAll()});break;
+    if(!title){showErr("pyqError","Write the paper title (e.g. End Term Paper).");break}
+    if(kind==="link"&&!link){showErr("pyqError","Add the paper link, or choose “Paste questions” and paste the questions.");break}
+    if(kind==="note"&&!note){showErr("pyqError","Paste the questions, or choose “Link” and add the paper link.");break}
+    state.pyqs.unshift({id:uid(),subjectId:ui.pyqSubject,title:title,year:val("pyqYear"),kind:kind,link:link,note:note});save();renderAll();toast("PYQ saved — it is in the list below.");break}
+  case "delete-pyq":askConfirm("Delete this PYQ?","This paper entry will be removed.","Delete PYQ",function(){state.pyqs=state.pyqs.filter(function(p){return p.id!==id});save();renderAll()});break;
   /* Timetable */
   case "tt-focus":document.getElementById("ttFocus").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
   case "tt-break":document.getElementById("ttBreak").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
   case "tt-strategy":document.getElementById("ttStrategy").value=id;document.querySelectorAll(".strat").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-id")===id)});break;
   case "build-timetable":{
-    try{var r=buildCustomTimetable({dailyMinutes:Math.max(30,parseInt(val("ttDaily"),10)||120),startTime:val("ttStart")||"09:00",focusMinutes:parseInt(val("ttFocus"),10)||45,breakMinutes:parseInt(val("ttBreak"),10)||0,strategy:val("ttStrategy")||"balanced"});save();renderAll();showOk("ttOk","Timetable ban gaya — "+r.taskCount+" blocks, "+r.daysCount+" din. Neeche “Coming days” mein pura schedule hai.");toast("Custom timetable ban gaya — "+r.taskCount+" blocks.")}
+    try{var r=buildCustomTimetable({dailyMinutes:Math.max(30,parseInt(val("ttDaily"),10)||120),startTime:val("ttStart")||"09:00",focusMinutes:parseInt(val("ttFocus"),10)||45,breakMinutes:parseInt(val("ttBreak"),10)||0,strategy:val("ttStrategy")||"balanced"});save();renderAll();showOk("ttOk","Timetable built — "+r.taskCount+" blocks, "+r.daysCount+" days. The full schedule is in “Coming days” below.");toast("Custom timetable built — "+r.taskCount+" blocks.")}
     catch(e){renderAll();showErr("ttError",e.message)}break}
   case "build-plan-simple":{
-    try{var daily=Math.max(30,parseInt(val("ttDaily"),10)||state.settings.dailyMinutes||120);var n=buildPlan(daily);state.settings.dailyMinutes=daily;save();renderAll();showOk("ttOk","Simple plan ban gaya — "+n+" tasks. Dashboard par aaj ke blocks dekho.");toast("Plan ban gaya — "+n+" tasks.")}
+    try{var daily=Math.max(30,parseInt(val("ttDaily"),10)||state.settings.dailyMinutes||120);var n=buildPlan(daily);state.settings.dailyMinutes=daily;save();renderAll();showOk("ttOk","Simple plan built — "+n+" tasks. See today’s blocks on the Dashboard.");toast("Plan built — "+n+" tasks.")}
     catch(e){renderAll();showErr("ttError",e.message)}break}
   }
 }
@@ -1253,33 +1253,33 @@ function handleAction2(action,el){
   switch(action){
   /* Subjects */
   case "toggle-subject":ui.expandedSubject=ui.expandedSubject===id?null:id;renderAll();break;
-  case "save-exam":{var s=subjById(id);var d=val("examDate-"+id),tm=val("examTime-"+id);if(!d){showErr("examErr-"+id,"Exam date chuno pehle.");break}s.examDate=d;s.examTime=tm;save();renderAll();toast("Exam date save ho gaya.");break}
+  case "save-exam":{var s=subjById(id);var d=val("examDate-"+id),tm=val("examTime-"+id);if(!d){showErr("examErr-"+id,"Choose the exam date first.");break}s.examDate=d;s.examTime=tm;save();renderAll();toast("Exam date saved.");break}
   case "add-subject":{
     var name=val("subName"),code=val("subCode").toUpperCase(),exam=val("subExam");
     if(!name){showErr("subjectError","Enter a subject name first.");break}
     if(!code){showErr("subjectError","Enter a subject code (like CSE101).");break}
     if(state.subjects.some(function(s){return s.code===code})){showErr("subjectError","A subject with code "+code+" already exists. Duplicate codes are blocked.");break}
-    if(!exam){showErr("subjectError","Exam date chuno — plan usi se banta hai.");break}
+    if(!exam){showErr("subjectError","Choose the exam date — the plan is built from it.");break}
     var ns={id:uid(),code:code,name:name,examDate:exam,examTime:val("subExamTime"),color:val("subColor")||COLORS[0]};
-    state.subjects.push(ns);ui.expandedSubject=ns.id;save();renderAll();toast(code+" added — ab iska syllabus add karo.");break}
+    state.subjects.push(ns);ui.expandedSubject=ns.id;save();renderAll();toast(code+" added — now add its syllabus.");break}
   case "delete-subject":{var s2=subjById(id);if(!s2)break;askConfirm("Delete "+s2.code+"?","This removes the subject, its topics, and every plan task, question, flashcard, formula, source, PYQ and unit test made from it.","Delete subject",function(){
     state.subjects=state.subjects.filter(function(x){return x.id!==id});state.topics=state.topics.filter(function(x){return x.subjectId!==id});state.tasks=state.tasks.filter(function(x){return x.subjectId!==id});state.questions=state.questions.filter(function(x){return x.subjectId!==id});state.flashcards=state.flashcards.filter(function(x){return x.subjectId!==id});state.formulas=state.formulas.filter(function(x){return x.subjectId!==id});state.sources=state.sources.filter(function(x){return x.subjectId!==id});state.pyqs=state.pyqs.filter(function(x){return x.subjectId!==id});state.unitTests=state.unitTests.filter(function(x){return x.subjectId!==id});state.mockAttempts=state.mockAttempts.filter(function(x){return x.subjectId!==id});state.videoLessons=state.videoLessons.filter(function(x){return x.subjectId!==id});state.handwrittenNotes=state.handwrittenNotes.filter(function(x){return x.subjectId!==id});state.repeatedQuestions=state.repeatedQuestions.filter(function(x){return x.subjectId!==id});state.preppoChat=state.preppoChat.filter(function(x){return x.subjectId!==id});
     if(ui.expandedSubject===id)ui.expandedSubject=null;save();renderAll();toast(s2.code+" deleted.")});break}
-  case "extract-syllabus":{var txt=val("syllabusText-"+id);if(txt.length<10){toast("Pehle syllabus paste karo ya file upload karo (kam se kam kuch lines).");break}ui.syllabusDraft={subjectId:id,topics:extractTopicsLocal(txt)};renderAll();break}
+  case "extract-syllabus":{var txt=val("syllabusText-"+id);if(txt.length<10){toast("Paste the syllabus or upload a file first (at least a few lines).");break}ui.syllabusDraft={subjectId:id,topics:extractTopicsLocal(txt)};renderAll();break}
   case "draft-topic-remove":if(ui.syllabusDraft){ui.syllabusDraft.topics.splice(parseInt(el.getAttribute("data-i"),10),1);renderAll()}break;
-  case "save-syllabus-draft":{if(ui.syllabusDraft){var added=saveTopicsTo(id,ui.syllabusDraft.topics);ui.syllabusDraft=null;save();renderAll();toast(added+" topics save ho gaye.")}break}
+  case "save-syllabus-draft":{if(ui.syllabusDraft){var added=saveTopicsTo(id,ui.syllabusDraft.topics);ui.syllabusDraft=null;save();renderAll();toast(added+" topics saved.")}break}
   case "make-studyset":{
-    var ntxt=val("notesText-"+id);if(ntxt.length<10){toast("Pehle notes paste karo ya file upload karo.");break}
+    var ntxt=val("notesText-"+id);if(ntxt.length<10){toast("Paste notes or upload a file first.");break}
     var tops=extractTopicsLocal(ntxt).slice(0,30),qs=[],off=0;
     tops.slice(0,8).forEach(function(t){var tmpTopic={id:"draft-"+t.title,subjectId:id,title:t.title};makeQuestionsForTopic({id:null,title:t.title},null,2,off).forEach(function(q){qs.push({question:q.question,answer:q.answer,topicTitle:t.title})});off+=2});
-    ui.notesDraft={subjectId:id,topics:tops,questions:qs,formulas:extractFormulasLocal(ntxt)};renderAll();toast("Study set ready hai — review karke save karo.");break}
-  case "save-studyset-topics":if(ui.notesDraft){var a2=saveTopicsTo(id,ui.notesDraft.topics);save();renderAll();toast(a2+" topics save ho gaye.")}break;
-  case "save-studyset-questions":if(ui.notesDraft){var addedQ=0;ui.notesDraft.questions.forEach(function(q){var topic=state.topics.filter(function(t){return t.subjectId===id&&t.title===q.topicTitle})[0];if(state.questions.some(function(x){return x.question===q.question&&x.subjectId===id}))return;state.questions.unshift({id:uid(),subjectId:id,topicId:topic?topic.id:null,question:q.question,answer:q.answer,mastered:false,wrongCount:0});addedQ++});save();renderAll();toast(addedQ+" questions Practice mein save ho gaye.")}break;
-  case "save-studyset-formulas":if(ui.notesDraft){var af=0;ui.notesDraft.formulas.forEach(function(f){if(state.formulas.some(function(x){return x.formula===f.formula&&x.subjectId===id}))return;state.formulas.push({id:uid(),subjectId:id,topicId:null,title:f.title,formula:f.formula,note:f.note||""});af++});save();renderAll();toast(af+" formulas Revise mein save ho gaye.")}break;
+    ui.notesDraft={subjectId:id,topics:tops,questions:qs,formulas:extractFormulasLocal(ntxt)};renderAll();toast("Study set is ready — review it and save.");break}
+  case "save-studyset-topics":if(ui.notesDraft){var a2=saveTopicsTo(id,ui.notesDraft.topics);save();renderAll();toast(a2+" topics saved.")}break;
+  case "save-studyset-questions":if(ui.notesDraft){var addedQ=0;ui.notesDraft.questions.forEach(function(q){var topic=state.topics.filter(function(t){return t.subjectId===id&&t.title===q.topicTitle})[0];if(state.questions.some(function(x){return x.question===q.question&&x.subjectId===id}))return;state.questions.unshift({id:uid(),subjectId:id,topicId:topic?topic.id:null,question:q.question,answer:q.answer,mastered:false,wrongCount:0});addedQ++});save();renderAll();toast(addedQ+" questions saved in Practice.")}break;
+  case "save-studyset-formulas":if(ui.notesDraft){var af=0;ui.notesDraft.formulas.forEach(function(f){if(state.formulas.some(function(x){return x.formula===f.formula&&x.subjectId===id}))return;state.formulas.push({id:uid(),subjectId:id,topicId:null,title:f.title,formula:f.formula,note:f.note||""});af++});save();renderAll();toast(af+" formulas saved in Revise.")}break;
   case "clear-studyset":ui.notesDraft=null;renderAll();break;
   case "cycle-topic":{var t=topicById(id);if(!t)break;t.status=t.status==="todo"?"learning":t.status==="learning"?"done":"todo";state.tasks.forEach(function(x){if(x.topicId===id&&x.kind==="learn")x.done=t.status==="done"});save();renderAll();break}
   case "delete-topic":{var t3=topicById(id);if(!t3)break;askConfirm("Delete this topic?","“"+t3.title+"” will be removed. Tasks already planned for it stay in your planner.","Delete topic",function(){state.topics=state.topics.filter(function(x){return x.id!==id});state.tasks.forEach(function(x){if(x.topicId===id)x.topicId=null});state.questions.forEach(function(x){if(x.topicId===id)x.topicId=null});state.flashcards.forEach(function(x){if(x.topicId===id)x.topicId=null});state.formulas.forEach(function(x){if(x.topicId===id)x.topicId=null});state.sources.forEach(function(x){if(x.topicId===id)x.topicId=null});save();renderAll();toast("Topic deleted.")});break}
-  case "add-topic":{var title=val("newTopicTitle-"+id);if(!title){toast("Topic title likho pehle.");break}if(subjTopics(id).some(function(t){return t.title.toLowerCase()===title.toLowerCase()})){toast("That topic is already in this subject's list.");break}state.topics.push({id:uid(),subjectId:id,unit:val("newTopicUnit-"+id),title:title,status:"todo"});save();renderAll();toast("Topic add ho gaya.");break}
+  case "add-topic":{var title=val("newTopicTitle-"+id);if(!title){toast("Write the topic title first.");break}if(subjTopics(id).some(function(t){return t.title.toLowerCase()===title.toLowerCase()})){toast("That topic is already in this subject’s list.");break}state.topics.push({id:uid(),subjectId:id,unit:val("newTopicUnit-"+id),title:title,status:"todo"});save();renderAll();toast("Topic added.");break}
   /* Practice */
   case "practice-subject":ui.practiceSubject=id;renderAll();break;
   case "gen-count":document.getElementById("genCount").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
@@ -1289,13 +1289,13 @@ function handleAction2(action,el){
     var topicSel=val("genTopic"),count=parseInt(val("genCount"),10)||10,made=0;
     var pool=topicSel==="all"?tops:tops.filter(function(t){return t.id===topicSel});
     for(var i=0;i<count;i++){var topic=pool[i%pool.length];var other=pool.length>1?pool[(i+1)%pool.length].title:null;var made1=makeQuestionsForTopic(topic,other,1,i*2+pool.length)[0];if(state.questions.some(function(q){return q.question===made1.question&&q.subjectId===sid}))continue;state.questions.unshift({id:uid(),subjectId:sid,topicId:topic.id,question:made1.question,answer:made1.answer,mastered:false,wrongCount:0});made++}
-    save();renderAll();toast(made?made+" questions generate ho gaye.":"Those questions are already in your bank.");break}
+    save();renderAll();toast(made?made+" questions generated.":"Those questions are already in your bank.");break}
   case "q-filter":ui.practiceFilter=el.getAttribute("data-f");renderAll();break;
   case "q-reveal":{var ans=document.getElementById("ans-"+id);if(ans)ans.classList.toggle("show");break}
-  case "q-right":case "q-wrong":{var q=state.questions.filter(function(x){return x.id===id})[0];if(q){if(action==="q-right"){q.mastered=true}else{q.wrongCount=(q.wrongCount||0)+1;q.mastered=false}save();renderAll();toast(action==="q-right"?"Sahi jawab — mastered mark ho gaya.":"Galat mark kiya — ye topic weak topics mein jayega.")}break}
+  case "q-right":case "q-wrong":{var q=state.questions.filter(function(x){return x.id===id})[0];if(q){if(action==="q-right"){q.mastered=true}else{q.wrongCount=(q.wrongCount||0)+1;q.mastered=false}save();renderAll();toast(action==="q-right"?"Correct answer — marked as mastered.":"Marked wrong — this topic will go to weak topics.")}break}
   case "q-mastered":{var q2=state.questions.filter(function(x){return x.id===id})[0];if(q2){q2.mastered=!q2.mastered;save();renderAll()}break}
   case "delete-question":askConfirm("Delete this question?","It will be removed from your question bank.","Delete question",function(){state.questions=state.questions.filter(function(x){return x.id!==id});save();renderAll()});break;
-  case "add-question":{var qq=val("ownQ"),aa=val("ownA");if(!qq||!aa){showErr("addQError","Question aur model answer dono likho.");break}state.questions.unshift({id:uid(),subjectId:id,topicId:null,question:qq,answer:aa,mastered:false,wrongCount:0});save();renderAll();toast("Question save ho gaya.");break}
+  case "add-question":{var qq=val("ownQ"),aa=val("ownA");if(!qq||!aa){showErr("addQError","Write both the question and the model answer.");break}state.questions.unshift({id:uid(),subjectId:id,topicId:null,question:qq,answer:aa,mastered:false,wrongCount:0});save();renderAll();toast("Question saved.");break}
   }
 }
 var _handleAction=handleAction;
@@ -1309,28 +1309,28 @@ function handleAction3(action,el){
   /* Revise */
   case "revise-subject":ui.reviseSubject=id;ui.flashIdx=0;ui.flashFlipped=false;renderAll();break;
   case "generate-flashcards":{
-    var tops=subjTopics(id);if(!tops.length){toast("Is subject mein pehle topics add karo — flashcards unhi se bante hain.");break}
+    var tops=subjTopics(id);if(!tops.length){toast("Add topics for this subject first — flashcards are built from them.");break}
     var sel=val("flashGenTopic"),pool=sel==="all"?tops:tops.filter(function(t){return t.id===sel}),made=0;
     pool.forEach(function(t){
       var qs=state.questions.filter(function(q){return q.topicId===t.id});
-      var front="Explain: "+t.title,back=qs.length?qs[0].answer:"Definition, key points aur ek example ke saath "+t.title+" samjhao — ye card tumhare topic se bana hai, answer apne notes se verify karo.";
+      var front="Explain: "+t.title,back=qs.length?qs[0].answer:"Explain "+t.title+" with its definition, key points and one example — this card is built from your topic, verify the answer from your own notes.";
       if(state.flashcards.some(function(c){return c.front===front&&c.subjectId===id}))return;
       state.flashcards.push({id:uid(),subjectId:id,topicId:t.id,front:front,back:back,known:false,misses:0});made++;
-      var front2="Key terms: "+t.title,back2="Is topic ke 3–5 sabse important terms, unki one-line definitions ke saath yaad karo.";
+      var front2="Key terms: "+t.title,back2="Learn the 3–5 most important terms of this topic, with their one-line definitions.";
       if(!state.flashcards.some(function(c){return c.front===front2&&c.subjectId===id})){state.flashcards.push({id:uid(),subjectId:id,topicId:t.id,front:front2,back:back2,known:false,misses:0});made++}
     });
-    save();renderAll();toast(made?made+" flashcards ban gaye.":"Flashcards pehle se maujood hain.");break}
+    save();renderAll();toast(made?made+" flashcards created.":"Flashcards already exist.");break}
   case "flash-flip":ui.flashFlipped=!ui.flashFlipped;renderAll();break;
   case "flash-prev":{var n=state.flashcards.filter(function(c){return c.subjectId===ui.reviseSubject&&(ui.flashTopic==="all"||c.topicId===ui.flashTopic)}).length;ui.flashIdx=(ui.flashIdx-1+n)%Math.max(1,n);ui.flashFlipped=false;renderAll();break}
   case "flash-next":{var n2=state.flashcards.filter(function(c){return c.subjectId===ui.reviseSubject&&(ui.flashTopic==="all"||c.topicId===ui.flashTopic)}).length;ui.flashIdx=(ui.flashIdx+1)%Math.max(1,n2);ui.flashFlipped=false;renderAll();break}
   case "flash-known":case "flash-miss":{var c=state.flashcards.filter(function(x){return x.id===id})[0];if(c){if(action==="flash-known")c.known=true;else{c.known=false;c.misses=(c.misses||0)+1}save();
     var list=state.flashcards.filter(function(x){return x.subjectId===ui.reviseSubject&&(ui.flashTopic==="all"||x.topicId===ui.flashTopic)});ui.flashIdx=Math.min(ui.flashIdx+1,list.length-1);if(ui.flashIdx<0)ui.flashIdx=0;ui.flashFlipped=false;renderAll()}break}
-  case "delete-flashcard":askConfirm("Delete this flashcard?","Ye card deck se hat jayega.","Delete card",function(){state.flashcards=state.flashcards.filter(function(x){return x.id!==id});save();renderAll()});break;
-  case "add-flashcard":{var f=val("flashFront"),b=val("flashBack");if(!f||!b){showErr("flashError","Front aur back dono likho.");break}state.flashcards.push({id:uid(),subjectId:id,topicId:null,front:f,back:b,known:false,misses:0});save();renderAll();toast("Flashcard save ho gaya.");break}
-  case "extract-formulas":{var ft=val("formulaText-"+id);if(ft.length<5){toast("Pehle notes paste karo ya file upload karo.");break}ui.formulaDraft={subjectId:id,formulas:extractFormulasLocal(ft)};renderAll();break}
-  case "save-formula-draft":{if(ui.formulaDraft){var af=0;ui.formulaDraft.formulas.forEach(function(f){if(state.formulas.some(function(x){return x.formula===f.formula&&x.subjectId===id}))return;state.formulas.push({id:uid(),subjectId:id,topicId:null,title:f.title,formula:f.formula,note:f.note||""});af++});ui.formulaDraft=null;save();renderAll();toast(af+" formulas save ho gaye.")}break}
-  case "delete-formula":askConfirm("Delete this formula?","Ye formula sheet se hat jayega.","Delete formula",function(){state.formulas=state.formulas.filter(function(x){return x.id!==id});save();renderAll()});break;
-  case "add-formula":{var ft2=val("formulaTitle"),fv=val("formulaValue");if(!ft2||!fv){showErr("formulaError","Name aur formula dono likho.");break}state.formulas.push({id:uid(),subjectId:id,topicId:null,title:ft2,formula:fv,note:val("formulaNoteText")});save();renderAll();toast("Formula save ho gaya.");break}
+  case "delete-flashcard":askConfirm("Delete this flashcard?","This card will be removed from the deck.","Delete card",function(){state.flashcards=state.flashcards.filter(function(x){return x.id!==id});save();renderAll()});break;
+  case "add-flashcard":{var f=val("flashFront"),b=val("flashBack");if(!f||!b){showErr("flashError","Write both the front and the back.");break}state.flashcards.push({id:uid(),subjectId:id,topicId:null,front:f,back:b,known:false,misses:0});save();renderAll();toast("Flashcard saved.");break}
+  case "extract-formulas":{var ft=val("formulaText-"+id);if(ft.length<5){toast("Paste notes or upload a file first.");break}ui.formulaDraft={subjectId:id,formulas:extractFormulasLocal(ft)};renderAll();break}
+  case "save-formula-draft":{if(ui.formulaDraft){var af=0;ui.formulaDraft.formulas.forEach(function(f){if(state.formulas.some(function(x){return x.formula===f.formula&&x.subjectId===id}))return;state.formulas.push({id:uid(),subjectId:id,topicId:null,title:f.title,formula:f.formula,note:f.note||""});af++});ui.formulaDraft=null;save();renderAll();toast(af+" formulas saved.")}break}
+  case "delete-formula":askConfirm("Delete this formula?","This will be removed from the formula sheet.","Delete formula",function(){state.formulas=state.formulas.filter(function(x){return x.id!==id});save();renderAll()});break;
+  case "add-formula":{var ft2=val("formulaTitle"),fv=val("formulaValue");if(!ft2||!fv){showErr("formulaError","Write both the name and the formula.");break}state.formulas.push({id:uid(),subjectId:id,topicId:null,title:ft2,formula:fv,note:val("formulaNoteText")});save();renderAll();toast("Formula saved.");break}
   /* Mock test */
   case "mock-subject":ui.mock.subjectId=id;renderAll();break;
   case "mock-count":ui.mock.count=parseInt(el.getAttribute("data-n"),10);renderAll();break;
@@ -1345,41 +1345,41 @@ function handleAction3(action,el){
   case "mock-finish":mockFinish();break;
   case "mock-reset":ui.mock={phase:"setup",subjectId:ui.mock.subjectId,count:10,minsPerQ:2};renderAll();break;
   /* UT tracker */
-  case "add-ut":{var usid=val("utSubject"),ut=val("utTitle"),ud=val("utDate");if(!usid){showErr("utError","Pehle ek subject add karo.");break}if(!ut){showErr("utError","UT ka title likho (e.g. UT-1).");break}if(!ud){showErr("utError","UT ki date chuno.");break}state.unitTests.push({id:uid(),subjectId:usid,title:ut,date:ud,maxMarks:Math.max(1,parseInt(val("utMax"),10)||20),marks:null});save();renderAll();toast("Unit test add ho gaya.");break}
-  case "ut-save-marks":{var u=state.unitTests.filter(function(x){return x.id===id})[0];var mv=parseInt(val("utMarks-"+id),10);if(u&&!isNaN(mv)){u.marks=Math.max(0,Math.min(u.maxMarks,mv));save();renderAll();toast("Marks save ho gaye.")}break}
-  case "delete-ut":askConfirm("Delete this unit test?","Ye UT entry hat jayegi.","Delete UT",function(){state.unitTests=state.unitTests.filter(function(x){return x.id!==id});save();renderAll()});break;
+  case "add-ut":{var usid=val("utSubject"),ut=val("utTitle"),ud=val("utDate");if(!usid){showErr("utError","Add a subject first.");break}if(!ut){showErr("utError","Write the UT title (e.g. UT-1).");break}if(!ud){showErr("utError","Choose the UT date.");break}state.unitTests.push({id:uid(),subjectId:usid,title:ut,date:ud,maxMarks:Math.max(1,parseInt(val("utMax"),10)||20),marks:null});save();renderAll();toast("Unit test added.");break}
+  case "ut-save-marks":{var u=state.unitTests.filter(function(x){return x.id===id})[0];var mv=parseInt(val("utMarks-"+id),10);if(u&&!isNaN(mv)){u.marks=Math.max(0,Math.min(u.maxMarks,mv));save();renderAll();toast("Marks saved.")}break}
+  case "delete-ut":askConfirm("Delete this unit test?","This UT entry will be removed.","Delete UT",function(){state.unitTests=state.unitTests.filter(function(x){return x.id!==id});save();renderAll()});break;
   /* Sources */
-  case "make-guide":{var sel=state.sources.filter(function(s){return ui.srcSelected[s.id]});if(!sel.length){toast("Pehle kam se kam ek source tick karo.");break}ui.guide=buildStudyGuide(sel);renderAll();toast("Study guide ban gaya.");break}
+  case "make-guide":{var sel=state.sources.filter(function(s){return ui.srcSelected[s.id]});if(!sel.length){toast("Tick at least one source first.");break}ui.guide=buildStudyGuide(sel);renderAll();toast("Study guide built.");break}
   case "ask-notes":{
     var qtext=val("askInput");if(!qtext)break;
     var sel2=state.sources.filter(function(s){return ui.srcSelected[s.id]});
     ui.chat.push({role:"user",text:qtext});
-    if(!sel2.length)ui.chat.push({role:"assistant",text:"Pehle upar kam se kam ek source tick karo — jawab sirf selected sources se milega.",inSources:false});
+    if(!sel2.length)ui.chat.push({role:"assistant",text:"Tick at least one source above first — the answer will come only from the selected sources.",inSources:false});
     else{var ans=askNotesLocal(qtext,sel2);ui.chat.push({role:"assistant",text:ans.answer,inSources:ans.inSources})}
     renderAll();break}
-  case "delete-source":askConfirm("Delete this source?","Ye notes source hat jayega — study guide aur Ask ke jawabon mein ye nahi milega.","Delete source",function(){state.sources=state.sources.filter(function(x){return x.id!==id});delete ui.srcSelected[id];save();renderAll()});break;
-  case "add-source":{var ssid=val("srcSubject"),stitle=val("srcTitle"),stext=val("srcText");if(!ssid){showErr("srcError","Pehle ek subject add karo.");break}if(!stitle){showErr("srcError","Source ko ek title do.");break}if(stext.length<10){showErr("srcError","Notes paste karo ya file upload karo (thoda lamba text chahiye).");break}var nsrc={id:uid(),subjectId:ssid,topicId:null,title:stitle,content:stext.slice(0,20000),createdAt:new Date().toISOString()};state.sources.unshift(nsrc);ui.srcSelected[nsrc.id]=true;save();renderAll();toast("Source save ho gaya — study guide bana sakte ho.");break}
+  case "delete-source":askConfirm("Delete this source?","This notes source will be removed — it will not appear in the study guide or Ask answers.","Delete source",function(){state.sources=state.sources.filter(function(x){return x.id!==id});delete ui.srcSelected[id];save();renderAll()});break;
+  case "add-source":{var ssid=val("srcSubject"),stitle=val("srcTitle"),stext=val("srcText");if(!ssid){showErr("srcError","Add a subject first.");break}if(!stitle){showErr("srcError","Give the source a title.");break}if(stext.length<10){showErr("srcError","Paste notes or upload a file (a somewhat longer text is needed).");break}var nsrc={id:uid(),subjectId:ssid,topicId:null,title:stitle,content:stext.slice(0,20000),createdAt:new Date().toISOString()};state.sources.unshift(nsrc);ui.srcSelected[nsrc.id]=true;save();renderAll();toast("Source saved — you can now build a study guide.");break}
   /* Progress */
   case "add-log":{var mins=parseInt(val("logMinutes"),10);if(isNaN(mins)||mins<1){showErr("logError","Enter how many minutes you studied.");break}state.sessions.unshift({id:uid(),date:todayStr(),subjectId:val("logSubject")||null,minutes:mins,note:val("logNote")});save();renderAll();toast(mins+" minutes logged. Keep the streak alive.");break}
   case "delete-log":state.sessions=state.sessions.filter(function(x){return x.id!==id});save();renderAll();break;
   /* Global cards */
   case "install-app":{
-    if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(function(){deferredInstallPrompt=null;toast("Install ho raha hai — PrepPilot tumhare home screen / app list mein aa jayega.")});}
-    else{var help=document.getElementById("installHelp");if(help)help.innerHTML='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px" class="small"><b>Android (Chrome):</b> Browser menu (⋮) → “Install app” / “Add to Home screen”.<br/><br/><b>iPhone (Safari):</b> Neeche <b>Share</b> button tap karo → <b>“Add to Home Screen”</b> chuno → Add. PrepPilot home screen par app icon ke saath aa jayega.</div>'}
+    if(deferredInstallPrompt){deferredInstallPrompt.prompt();deferredInstallPrompt.userChoice.then(function(){deferredInstallPrompt=null;toast("Installing — PrepPilot will appear on your home screen / app list.")});}
+    else{var help=document.getElementById("installHelp");if(help)help.innerHTML='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px" class="small"><b>Android (Chrome):</b> Browser menu (⋮) → “Install app” / “Add to Home screen”.<br/><br/><b>iPhone (Safari):</b> Tap the <b>Share</b> button below → choose <b>“Add to Home Screen”</b> → Add. PrepPilot will appear on your home screen with an app icon.</div>'}
     break}
   case "promo-subscribe":{
     var email=val("promoEmail");
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr("promoError","Sahi email likho (e.g. you@example.com).");break}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr("promoError","Write a valid email (e.g. you@example.com).");break}
     var kinds={updates:document.getElementById("promoUpdates").checked,features:document.getElementById("promoFeatures").checked,tips:document.getElementById("promoTips").checked};
-    if(!kinds.updates&&!kinds.features&&!kinds.tips){showErr("promoError","Kam se kam ek kind tick karo.");break}
+    if(!kinds.updates&&!kinds.features&&!kinds.tips){showErr("promoError","Tick at least one kind.");break}
     state.promoSubscribers=[{id:(state.promoSubscribers[0]||{}).id||uid(),email:email,updates:kinds.updates,features:kinds.features,tips:kinds.tips,status:"subscribed"}];
-    save();renderAll();toast("Subscribed! Sirf tick ki hui mails hi aayengi.");break}
-  case "promo-unsubscribe":if(state.promoSubscribers[0]){state.promoSubscribers[0].status="unsubscribed";save();renderAll();toast("Unsubscribed — ab koi promotional mail nahi aayega.")}break;
-  case "promo-send":{var recips=promoRecipients();if(!recips.length){toast("Is audience mein koi recipient nahi hai.");break}var subj=val("promoSubject")||"PrepPilot update",msg=val("promoMessage");window.location.href="mailto:?bcc="+encodeURIComponent(recips.join(","))+"&subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(msg);toast(recips.length+" recipients ke saath mail app khul raha hai.");break}
-  case "promo-copy":{var recips2=promoRecipients();if(!recips2.length){toast("Is audience mein koi recipient nahi hai.");break}if(navigator.clipboard)navigator.clipboard.writeText(recips2.join(", ")).then(function(){toast("Recipient list copy ho gayi ("+recips2.length+").")});break}
+    save();renderAll();toast("Subscribed! Only the mails you ticked will be sent.");break}
+  case "promo-unsubscribe":if(state.promoSubscribers[0]){state.promoSubscribers[0].status="unsubscribed";save();renderAll();toast("Unsubscribed — no promotional mail will be sent now.")}break;
+  case "promo-send":{var recips=promoRecipients();if(!recips.length){toast("There are no recipients in this audience.");break}var subj=val("promoSubject")||"PrepPilot update",msg=val("promoMessage");window.location.href="mailto:?bcc="+encodeURIComponent(recips.join(","))+"&subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(msg);toast(recips.length+" recipients — opening your mail app.");break}
+  case "promo-copy":{var recips2=promoRecipients();if(!recips2.length){toast("There are no recipients in this audience.");break}if(navigator.clipboard)navigator.clipboard.writeText(recips2.join(", ")).then(function(){toast("Recipient list copied ("+recips2.length+").")});break}
   case "export-backup":{
-    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="preppilot-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Backup download ho gaya.");break}
-  case "wipe-all":askConfirm("Delete everything?","Subjects, topics, plan, questions, sources — sab is browser se hat jayega. Pehle backup export kar lena.","Delete everything",function(){state=emptyState();ui.chat=[];ui.guide=null;ui.srcSelected={};ui.learnPlay=null;ui.learnPlaySaved=null;ui.pendingNoteImage=null;ui.crash=null;save();renderAll();toast("Workspace khaali ho gaya — fresh start.")});break;
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="preppilot-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Backup downloaded.");break}
+  case "wipe-all":askConfirm("Delete everything?","Subjects, topics, plan, questions, sources — everything will be removed from this browser. Export a backup first.","Delete everything",function(){state=emptyState();ui.chat=[];ui.guide=null;ui.srcSelected={};ui.learnPlay=null;ui.learnPlaySaved=null;ui.pendingNoteImage=null;ui.crash=null;save();renderAll();toast("Workspace cleared — fresh start.")});break;
   }
 }
 var _h2=handleAction;
@@ -1393,8 +1393,8 @@ document.addEventListener("change",function(e){
     file.text().then(function(txt){
       try{var data=JSON.parse(txt);if(!data||!Array.isArray(data.subjects))throw new Error("bad");
         var base=emptyState();Object.keys(base).forEach(function(k){if(data[k]!=null)base[k]=data[k]});base.settings=Object.assign(emptyState().settings,data.settings||{});
-        state=base;save();renderAll();toast("Backup import ho gaya — saara data wapas aa gaya.");
-      }catch(err){showErr("importError","Ye file valid PrepPilot backup nahi lagti — export ki hui .json file chuno.")}
+        state=base;save();renderAll();toast("Backup imported — all data is back.");
+      }catch(err){showErr("importError","This file does not look like a valid PrepPilot backup — choose an exported .json file.")}
     });return;
   }
   if(el.getAttribute("data-action-change")==="src-select"){ui.srcSelected[el.getAttribute("data-id")]=el.checked;renderAll();return}
@@ -1417,10 +1417,10 @@ renderAll();
 <script>
 "use strict";
 /* ============ LEARN HUB: verified video picks ============
-   Har pick ek specific video/playlist hai jo pehle verify ki gayi hai.
-   Jis topic ke liye verified video nahi hai, wahan pick NAHI banta —
-   sirf honest note + "Search YouTube for this topic" wala rasta milta hai.
-   Koi link guess ya invent nahi kiya gaya. */
+   Every pick is a specific video/playlist that has been verified in advance.
+   For a topic with no verified video, no pick is created —
+   only an honest note plus the "Search YouTube for this topic" option is shown.
+   No link has been guessed or invented. */
 var PY_VIDEO_ID="gfDE2a7MKjA";
 var PY_WATCH="https://www.youtube.com/watch?v=gfDE2a7MKjA";
 var PY_CHAPTERS=[
@@ -1477,21 +1477,21 @@ function getVideoPick(topic,subj){
         if(topicHasKey(tt,ch.keys[j]))return{videoId:PY_VIDEO_ID,playlistId:"",start:ch.start,watch:PY_WATCH,title:"Python Tutorial for Beginners in Hindi (With Notes) — "+ch.label,channel:"CodeWithHarry"};
       }
     }
-    return{videoId:PY_VIDEO_ID,playlistId:"",start:0,watch:PY_WATCH,title:"Python Tutorial for Beginners in Hindi (With Notes) — poora course, apna topic chapter list se chuno",channel:"CodeWithHarry"};
+    return{videoId:PY_VIDEO_ID,playlistId:"",start:0,watch:PY_WATCH,title:"Python Tutorial for Beginners in Hindi (With Notes) — full course, choose your topic from the chapter list",channel:"CodeWithHarry"};
   }
   if(fam==="web"){
     if(/css|flex|grid|responsive|bootstrap|selector|box model|animation/.test(tt))return{videoId:"ESnrn1kAD4E",playlistId:"",start:0,watch:"https://www.youtube.com/watch?v=ESnrn1kAD4E",title:"CSS Tutorial for Beginners | Complete CSS with Project, Notes & Code",channel:"Apna College"};
     if(/html/.test(tt))return{videoId:"HcOc7P5BMi4",playlistId:"",start:0,watch:"https://www.youtube.com/watch?v=HcOc7P5BMi4",title:"HTML Tutorial for Beginners | Complete HTML with Notes & Code",channel:"Apna College"};
-    if(/javascript|\bjs\b|dom|event|function|array|object/.test(tt))return{videoId:"",playlistId:"PLfqMhTWNBTe3H6c9OGXb5_6wcc1Mca52n",start:0,watch:"http://www.youtube.com/playlist?list=PLfqMhTWNBTe3H6c9OGXb5_6wcc1Mca52n",title:"Apna College — Web Development Course (JavaScript lectures isi playlist mein hain)",channel:"Apna College"};
+    if(/javascript|\bjs\b|dom|event|function|array|object/.test(tt))return{videoId:"",playlistId:"PLfqMhTWNBTe3H6c9OGXb5_6wcc1Mca52n",start:0,watch:"http://www.youtube.com/playlist?list=PLfqMhTWNBTe3H6c9OGXb5_6wcc1Mca52n",title:"Apna College — Web Development Course (JavaScript lectures are in this playlist)",channel:"Apna College"};
     return{videoId:"",playlistId:"PLfqMhTWNBTe3H6c9OGXb5_6wcc1Mca52n",start:0,watch:"http://www.youtube.com/playlist?list=PLfqMhTWNBTe3H6c9OGXb5_6wcc1Mca52n",title:"Apna College — Web Development Course (poori playlist)",channel:"Apna College"};
   }
   if(fam==="electronics"){
     if(/intro|basic|number system|binary|decimal|introduction/.test(tt))return{videoId:"2xXErGeeb_Q",playlistId:"",start:0,watch:"https://www.youtube.com/watch?v=2xXErGeeb_Q",title:"Introduction to Digital Electronics — Neso Academy",channel:"Neso Academy"};
-    return{videoId:"",playlistId:"PLBlnK6fEyqRjMH3mWf6kwqiTbT798eAOm",start:0,watch:"https://www.youtube-nocookie.com/embed/videoseries?list=PLBlnK6fEyqRjMH3mWf6kwqiTbT798eAOm",title:"Neso Academy — Digital Electronics playlist (is topic ki lecture isi playlist mein milegi)",channel:"Neso Academy"};
+    return{videoId:"",playlistId:"PLBlnK6fEyqRjMH3mWf6kwqiTbT798eAOm",start:0,watch:"https://www.youtube-nocookie.com/embed/videoseries?list=PLBlnK6fEyqRjMH3mWf6kwqiTbT798eAOm",title:"Neso Academy — Digital Electronics playlist (the lecture for this topic is in this playlist)",channel:"Neso Academy"};
   }
   if(fam==="maths"){
     if(/linear|vector|matrix|matrices|determinant|eigen|span|basis/.test(tt))return{videoId:"fNk_zzaMoSs",playlistId:"",start:0,watch:"https://www.youtube.com/watch?v=fNk_zzaMoSs",title:"Vectors | Chapter 1, Essence of Linear Algebra — 3Blue1Brown",channel:"3Blue1Brown"};
-    if(/probab|statistic|distribution|bayes|random|expectation|variance|sampling|hypothesis|regression|correlation|sets/.test(tt))return{videoId:"VVYLpmKRfQ8",playlistId:"",start:0,watch:"https://www.youtube.com/watch?v=VVYLpmKRfQ8",title:"Probability and Statistics — NPTEL (Dr. Somesh Kumar, IIT Kharagpur), Lecture 1 se shuru",channel:"NPTEL"};
+    if(/probab|statistic|distribution|bayes|random|expectation|variance|sampling|hypothesis|regression|correlation|sets/.test(tt))return{videoId:"VVYLpmKRfQ8",playlistId:"",start:0,watch:"https://www.youtube.com/watch?v=VVYLpmKRfQ8",title:"Probability and Statistics — NPTEL (Dr. Somesh Kumar, IIT Kharagpur), start from Lecture 1",channel:"NPTEL"};
     return null;
   }
   return null;
@@ -1509,8 +1509,8 @@ function savedForTopic(topicId,videoId,playlistId){
 }
 /* ============ LEARN HUB VIEW ============ */
 function viewLearn(){
-  var h='<section class="hero"><h1>Learn Hub.</h1><p class="lede">Har topic ke liye sabse kaam ki video, tumhari handwritten notes, sabse zyada repeat hue questions, Preppo se doubts, aur exam se pehle ka crash sheet — sab ek jagah.</p></section>';
-  if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Learn Hub</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — video picks aur baaki sab tumhare subjects aur topics se banta hai.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
+  var h='<section class="hero"><h1>Learn Hub.</h1><p class="lede">The most useful video for every topic, your handwritten notes, the most repeated questions, doubts with Preppo, and a crash sheet before the exam — all in one place.</p></section>';
+  if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Learn Hub</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — video picks and everything else is built from your subjects and topics.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
   ui.learnSubject=effSubject(ui.learnSubject,state.subjects);
   var sid=ui.learnSubject,subj=subjById(sid);
   h+='<div class="mt6"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 class="sub" style="color:var(--dim);text-transform:uppercase;font-size:13px;letter-spacing:.05em">Choose subject</h3><span class="small dim">'+esc(subj.code)+" — "+esc(subj.name)+'</span></div><div style="margin-top:10px">'+subjectChips(sid,"learn-subject")+"</div></div>";
@@ -1520,8 +1520,8 @@ function viewLearn(){
 function learnVideosHTML(sid,subj){
   var tops=subjTopics(sid);
   var saved=state.videoLessons.filter(function(v){return v.subjectId===sid});
-  var h='<section class="card mt6" style="padding:24px 28px" aria-label="Video lessons"><h2 class="sec">🎬 Video lessons</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6"><b style="color:var(--text)">PrepPilot pick</b> = us topic ke liye ek specific verified video, jo score maximise kare. <b style="color:var(--text)">Search YouTube for this topic</b> = PrepPilot channel recommend karta hai, video tum khud chunte ho — ye koi pick nahi hai.</p>';
-  if(!tops.length)h+='<div class="mt4">'+emptyHTML("Pehle topics chahiye","Is subject ke topics Subjects tab mein add karo — har topic ke neeche uski PrepPilot pick aur search ka rasta milega.")+"</div>";
+  var h='<section class="card mt6" style="padding:24px 28px" aria-label="Video lessons"><h2 class="sec">🎬 Video lessons</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6"><b style="color:var(--text)">PrepPilot pick</b> = one specific verified video for that topic, chosen to maximise your score. <b style="color:var(--text)">Search YouTube for this topic</b> = PrepPilot recommends a channel, you choose the video yourself — this is not a pick.</p>';
+  if(!tops.length)h+='<div class="mt4">'+emptyHTML("Topics needed first","Add this subject’s topics in the Subjects tab — below each topic you will find its PrepPilot pick and the search option.")+"</div>";
   tops.forEach(function(t){
     var pick=getVideoPick(t,subj),ch=recommendedChannel(t,subj);
     var isSaved=pick?savedForTopic(t.id,pick.videoId,pick.playlistId):false;
@@ -1529,31 +1529,31 @@ function learnVideosHTML(sid,subj){
     if(pick){
       h+='<p class="small" style="margin:8px 0 0"><span class="badge blue">PrepPilot pick</span> <b>'+esc(pick.title)+'</b> <span class="dim">· '+esc(pick.channel)+'</span></p>';
       if(ui.learnPlay===t.id)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(pick)+'" title="'+esc(pick.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
-      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="learn-play" data-id="'+t.id+'">'+(ui.learnPlay===t.id?"Player band karo":"▶ Play PrepPilot pick")+'</button>'
+      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="learn-play" data-id="'+t.id+'">'+(ui.learnPlay===t.id?"Close player":"▶ Play PrepPilot pick")+'</button>'
         +(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="learn-save-pick" data-id="'+t.id+'">＋ Save video</button>')
-        +'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener">YouTube par kholo →</a></div>';
+        +'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener">Open on YouTube →</a></div>';
     } else {
-      h+='<p class="small dim" style="margin:8px 0 0;line-height:1.6">Is topic ke liye abhi koi verified PrepPilot pick nahi hai — jhootha link nahi banayenge. Neeche search se '+(ch?esc(ch)+" channel ki ":"")+'video khud chun lo, phir use neeche “Apni video add karo” se save kar lo.</p>';
+      h+='<p class="small dim" style="margin:8px 0 0;line-height:1.6">There is no verified PrepPilot pick for this topic yet — we will not create a fake link. Use the search below to '+(ch?esc(ch)+" channel’s ":"")+'choose a video yourself, then save it below with “Add your own video”.</p>';
     }
-    h+='<div style="margin-top:8px"><a class="btn small" href="'+youtubeSearchURL(t,subj)+'" target="_blank" rel="noopener">🔍 Search YouTube for this topic</a> <span class="dim" style="font-size:12.5px">PrepPilot '+(ch?esc(ch)+" ko recommend karta hai":"ek channel recommend nahi karta")+' — video tum chunte ho.</span></div></div>';
+    h+='<div style="margin-top:8px"><a class="btn small" href="'+youtubeSearchURL(t,subj)+'" target="_blank" rel="noopener">🔍 Search YouTube for this topic</a> <span class="dim" style="font-size:12.5px">PrepPilot '+(ch?esc(ch)+" is recommended":"does not recommend a channel")+' — you choose the video.</span></div></div>';
   });
   /* Saved videos */
   h+='<h3 class="sub" style="margin-top:22px">Saved videos ('+saved.length+")</h3>";
-  if(!saved.length)h+='<p class="dim small" style="margin:8px 0 0">Abhi koi video save nahi hai. Kisi topic ki PrepPilot pick save karo, ya apni pasand ki video ka link neeche add karo.</p>';
+  if(!saved.length)h+='<p class="dim small" style="margin:8px 0 0">No video saved yet. Save a topic’s PrepPilot pick, or add a link to a video of your choice below.</p>';
   saved.forEach(function(v){
     var t=v.topicId?topicById(v.topicId):null;
-    h+='<div class="qcard" style="margin-top:10px"><div class="q-text" style="font-size:15px">'+esc(v.title)+'</div><div class="q-meta">'+(v.channel?esc(v.channel)+" · ":"")+(t?esc(t.title)+" · ":"")+'<a href="'+esc(v.url)+'" target="_blank" rel="noopener">YouTube par kholo →</a></div>';
+    h+='<div class="qcard" style="margin-top:10px"><div class="q-text" style="font-size:15px">'+esc(v.title)+'</div><div class="q-meta">'+(v.channel?esc(v.channel)+" · ":"")+(t?esc(t.title)+" · ":"")+'<a href="'+esc(v.url)+'" target="_blank" rel="noopener">Open on YouTube →</a></div>';
     if(ui.learnPlaySaved===v.id)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(v)+'" title="'+esc(v.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
-    h+='<div class="q-actions"><button class="btn small" type="button" data-action="learn-play-saved" data-id="'+v.id+'">'+(ui.learnPlaySaved===v.id?"Player band karo":"▶ Play")+'</button><button class="icon-btn" type="button" data-action="learn-delete-video" data-id="'+v.id+'" aria-label="Delete saved video">✕</button></div></div>';
+    h+='<div class="q-actions"><button class="btn small" type="button" data-action="learn-play-saved" data-id="'+v.id+'">'+(ui.learnPlaySaved===v.id?"Close player":"▶ Play")+'</button><button class="icon-btn" type="button" data-action="learn-delete-video" data-id="'+v.id+'" aria-label="Delete saved video">✕</button></div></div>';
   });
   /* Add own */
-  h+='<div style="margin-top:18px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><h3 class="sub">Apni video add karo</h3><div class="err" id="learnVideoError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Video title</span><input type="text" id="learnVideoTitle" placeholder="e.g. K-Map one-shot revision" /></label><label class="field"><span>Topic (optional)</span><select id="learnVideoTopic"><option value="">Koi topic nahi</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label></div><label class="field"><span>YouTube link</span><input type="url" id="learnVideoUrl" placeholder="https://www.youtube.com/watch?v=…" /></label><button class="btn primary small" type="button" data-action="learn-add-video" data-id="'+sid+'">Save video</button></div></section>';
+  h+='<div style="margin-top:18px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><h3 class="sub">Add your own video</h3><div class="err" id="learnVideoError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Video title</span><input type="text" id="learnVideoTitle" placeholder="e.g. K-Map one-shot revision" /></label><label class="field"><span>Topic (optional)</span><select id="learnVideoTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label></div><label class="field"><span>YouTube link</span><input type="url" id="learnVideoUrl" placeholder="https://www.youtube.com/watch?v=…" /></label><button class="btn primary small" type="button" data-action="learn-add-video" data-id="'+sid+'">Save video</button></div></section>';
   return h;
 }
 function learnNotesHTML(sid){
   var tops=subjTopics(sid);
   var notes=state.handwrittenNotes.filter(function(n){return n.subjectId===sid});
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Handwritten notes"><h2 class="sec">✍️ Handwritten notes</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">Apni haath se likhi notes ki photo upload karo — exam se pehle ek jagah sab mil jayengi. <b style="color:var(--text)">Note:</b> ye sirf photo save hoti hai — photo ke andar ka text read ya search nahi hota (OCR nahi hai). Badi photos browser mein chhoti karke save hoti hain taaki storage full na ho.</p>';
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Handwritten notes"><h2 class="sec">✍️ Handwritten notes</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">Upload photos of your handwritten notes — everything will be in one place before the exam. <b style="color:var(--text)">Note:</b> only the photo is saved — the text inside the photo cannot be read or searched (there is no OCR). Large photos are resized smaller in the browser so storage does not fill up.</p>';
   if(notes.length){
     h+='<div class="note-grid" style="margin-top:16px">';
     notes.forEach(function(n){
@@ -1561,10 +1561,10 @@ function learnNotesHTML(sid){
       h+='<figure class="note-card"><img class="note-img" src="'+n.image+'" alt="'+esc(n.title)+'" loading="lazy" /><figcaption style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-top:8px"><span><b style="font-size:14px">'+esc(n.title)+'</b>'+(t?'<span class="dim small" style="display:block">'+esc(t.title)+"</span>":"")+'</span><button class="icon-btn" type="button" data-action="learn-delete-note" data-id="'+n.id+'" aria-label="Delete note photo">✕</button></figcaption></figure>';
     });
     h+="</div>";
-  } else h+='<p class="dim small" style="margin-top:12px">Is subject ki koi note photo save nahi hai abhi.</p>';
-  h+='<div style="margin-top:16px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><div class="err" id="learnNoteError"></div><div class="form-row"><label class="field"><span>Note ka title</span><input type="text" id="learnNoteTitle" placeholder="e.g. Unit 2 — class notes, page 1" /></label><label class="field"><span>Topic (optional)</span><select id="learnNoteTopic"><option value="">Koi topic nahi</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+"</select></label></div>"
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="file-label" for="learnNoteFile">📷 Note ki photo chuno</label><input type="file" id="learnNoteFile" accept="image/*" /></div>'
-    +(ui.pendingNoteImage?'<div style="margin-top:12px"><img class="note-img" style="max-width:340px" src="'+ui.pendingNoteImage+'" alt="Selected note preview" /><p class="dim small" style="margin:6px 0 0">Ye photo save hogi — title dekar neeche Save dabao.</p></div>':'<p class="dim small" id="learnNoteHint" style="margin:8px 0 0">Photo chunne ke baad preview yahan dikhega.</p>')
+  } else h+='<p class="dim small" style="margin-top:12px">No note photo is saved for this subject yet.</p>';
+  h+='<div style="margin-top:16px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><div class="err" id="learnNoteError"></div><div class="form-row"><label class="field"><span>Note title</span><input type="text" id="learnNoteTitle" placeholder="e.g. Unit 2 — class notes, page 1" /></label><label class="field"><span>Topic (optional)</span><select id="learnNoteTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+"</select></label></div>"
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="file-label" for="learnNoteFile">📷 Choose a note photo</label><input type="file" id="learnNoteFile" accept="image/*" /></div>'
+    +(ui.pendingNoteImage?'<div style="margin-top:12px"><img class="note-img" style="max-width:340px" src="'+ui.pendingNoteImage+'" alt="Selected note preview" /><p class="dim small" style="margin:6px 0 0">This photo will be saved — give it a title and press Save below.</p></div>':'<p class="dim small" id="learnNoteHint" style="margin:8px 0 0">After choosing a photo, the preview will show here.</p>')
     +'<button class="btn primary small" type="button" data-action="learn-add-note" data-id="'+sid+'" style="margin-top:12px">Save note photo</button></div></section>';
   return h;
 }
@@ -1572,18 +1572,18 @@ function learnRepeatedHTML(sid,subj){
   var tops=subjTopics(sid);
   var reps=state.repeatedQuestions.filter(function(r){return r.subjectId===sid}).slice().sort(function(a,b){return (b.repeatCount||1)-(a.repeatCount||1)});
   var pyqs=state.pyqs.filter(function(p){return p.subjectId===sid});
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="PYQ and most repeated questions"><h2 class="sec">📄 PYQ &amp; most repeated questions</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">Jo question baar-baar papers mein aata hai, wahi sabse zyada marks dilata hai. Repeat count tum haath se +/− karke set karte ho — count PYQs se auto nahi niklta, isliye jo paper tumne dekha hai usi hisaab se bharna.</p>';
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="PYQ and most repeated questions"><h2 class="sec">📄 PYQ &amp; most repeated questions</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">The question that appears again and again in papers is the one that earns the most marks. You set the repeat count manually with +/− — the count is not derived automatically from PYQs, so fill it based on the papers you have seen.</p>';
   h+='<h3 class="sub" style="margin-top:18px">Most repeated — '+esc(subj.code)+'</h3>';
-  if(!reps.length)h+='<p class="dim small" style="margin-top:8px">Abhi koi repeated question save nahi hai. Neeche apne dekhe hue PYQs se question add karo aur batao wo kitni baar aaya hai.</p>';
+  if(!reps.length)h+='<p class="dim small" style="margin-top:8px">No repeated question saved yet. Add a question below from PYQs you have seen and say how many times it has appeared.</p>';
   reps.forEach(function(r){
     var t=r.topicId?topicById(r.topicId):null,c=r.repeatCount||1;
-    h+='<div class="topic-row" style="margin-top:8px"><span class="tt">'+esc(r.question)+(t?' <span class="badge grey">'+esc(t.title)+"</span>":"")+'</span><span class="stepper"><button type="button" data-action="rep-dec" data-id="'+r.id+'" aria-label="Repeat count kam karo">−</button><span class="badge '+(c>=4?"red":c>=2?"amber":"grey")+'">'+c+'× aaya</span><button type="button" data-action="rep-inc" data-id="'+r.id+'" aria-label="Repeat count badhao">+</button></span><button class="icon-btn" type="button" data-action="rep-delete" data-id="'+r.id+'" aria-label="Delete repeated question">✕</button></div>';
+    h+='<div class="topic-row" style="margin-top:8px"><span class="tt">'+esc(r.question)+(t?' <span class="badge grey">'+esc(t.title)+"</span>":"")+'</span><span class="stepper"><button type="button" data-action="rep-dec" data-id="'+r.id+'" aria-label="Decrease repeat count">−</button><span class="badge '+(c>=4?"red":c>=2?"amber":"grey")+'">'+c+'× appeared</span><button type="button" data-action="rep-inc" data-id="'+r.id+'" aria-label="Increase repeat count">+</button></span><button class="icon-btn" type="button" data-action="rep-delete" data-id="'+r.id+'" aria-label="Delete repeated question">✕</button></div>';
   });
-  h+='<div style="margin-top:16px;background:var(--bg);border-radius:14px;padding:14px 16px"><div class="err" id="repError"></div><label class="field"><span>Question (jaisa paper mein aaya tha)</span><textarea id="repQ" placeholder="e.g. K-map se f = Σm(0,1,2,5,7) simplify karo…" style="min-height:64px"></textarea></label><div class="form-row"><label class="field"><span>Topic (optional)</span><select id="repTopic"><option value="">Koi topic nahi</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>Kitni baar aaya hai?</span><input type="number" id="repCount" value="2" min="1" max="50" /></label></div><button class="btn primary small" type="button" data-action="rep-add" data-id="'+sid+'">Repeated question save karo</button></div>';
+  h+='<div style="margin-top:16px;background:var(--bg);border-radius:14px;padding:14px 16px"><div class="err" id="repError"></div><label class="field"><span>Question (as it appeared in the paper)</span><textarea id="repQ" placeholder="e.g. Simplify f = Σm(0,1,2,5,7) using a K-map…" style="min-height:64px"></textarea></label><div class="form-row"><label class="field"><span>Topic (optional)</span><select id="repTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>How many times has it appeared?</span><input type="number" id="repCount" value="2" min="1" max="50" /></label></div><button class="btn primary small" type="button" data-action="rep-add" data-id="'+sid+'">Save repeated question</button></div>';
   h+='<h3 class="sub" style="margin-top:22px">Saved PYQ papers — '+esc(subj.code)+' ('+pyqs.length+")</h3>";
-  if(!pyqs.length)h+='<p class="dim small" style="margin-top:8px">Is subject ka koi PYQ paper save nahi hai. Papers Dashboard ke “Exam countdown &amp; PYQ” card mein save hote hain.</p><button class="btn small" type="button" data-action="goto" data-view="today" style="margin-top:8px">Dashboard par PYQ save karo →</button>';
+  if(!pyqs.length)h+='<p class="dim small" style="margin-top:8px">No PYQ paper is saved for this subject. Papers are saved in the Dashboard’s “Exam countdown &amp; PYQ” card.</p><button class="btn small" type="button" data-action="goto" data-view="today" style="margin-top:8px">Save a PYQ on the Dashboard →</button>';
   pyqs.forEach(function(p){
-    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div></div>"+(p.kind==="link"&&p.link?'<a class="btn small ghost" href="'+esc(p.link)+'" target="_blank" rel="noopener">Paper kholo →</a>':"")+"</div>";
+    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div></div>"+(p.kind==="link"&&p.link?'<a class="btn small ghost" href="'+esc(p.link)+'" target="_blank" rel="noopener">Open paper →</a>':"")+"</div>";
   });
   return h+"</section>";
 }
@@ -1607,16 +1607,16 @@ function askPreppoLocal(question,sid){
     words.forEach(function(w){if(fl.indexOf(w)>=0)hit=true});
     if(hit)return{text:forms[i].title+": "+forms[i].formula+(forms[i].note?" — "+forms[i].note:""),from:true};
   }
-  return{text:"Ye doubt tumhare saved material mein nahi mila — Preppo sirf tumhare sources, questions aur formulas se jawab deta hai, bahar se kuch nahi jodta. Is topic ke notes Sources mein add karo ya Practice mein questions generate karo, phir dobara poochho.",from:false};
+  return{text:"This doubt was not found in your saved material — Preppo answers only from your sources, questions and formulas, and adds nothing from outside. Add notes for this topic in Sources or generate questions in Practice, then ask again.",from:false};
 }
 function learnPreppoHTML(sid,subj){
   var chat=state.preppoChat.filter(function(m){return m.subjectId===sid});
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Ask Preppo"><h2 class="sec">🤖 Ask Preppo</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">'+esc(subj.code)+' ka koi bhi doubt poochho — jawab sirf tumhare saved sources, practice questions aur formula sheet se milega. Material mein nahi hoga to Preppo saaf bol dega.</p><div style="margin-top:14px">'
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Ask Preppo"><h2 class="sec">🤖 Ask Preppo</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">'+esc(subj.code)+' — ask any doubt — the answer will come only from your saved sources, practice questions and formula sheet. If it is not in the material, Preppo will say so clearly.</p><div style="margin-top:14px">'
     +(chat.length?chat.map(function(m){
       if(m.role==="user")return '<div class="chat-msg chat-user">'+esc(m.text)+"</div>";
       return '<div class="chat-msg chat-bot"><span class="badge '+(m.from?"green":"amber")+'">'+(m.from?"From your material":"Not in your material")+'</span><div style="margin-top:6px">'+esc(m.text)+"</div></div>";
-    }).join(""):'<p class="dim small">Abhi koi doubt nahi poochha — pehla doubt neeche likho.</p>')
-    +'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="preppoInput" placeholder="'+esc(subj.code)+' mein doubt poochho…" style="flex:1;min-width:200px" /><button class="btn primary" type="button" data-action="preppo-ask" data-id="'+sid+'">Ask Preppo</button></div></section>';
+    }).join(""):'<p class="dim small">No doubt asked yet — write your first doubt below.</p>')
+    +'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="preppoInput" placeholder="'+esc(subj.code)+' — ask a doubt…" style="flex:1;min-width:200px" /><button class="btn primary" type="button" data-action="preppo-ask" data-id="'+sid+'">Ask Preppo</button></div></section>';
   return h;
 }
 function buildCrashSheet(sid){
@@ -1629,31 +1629,31 @@ function buildCrashSheet(sid){
   return{subjectId:sid,left:left,weak:weak,undone:undone,reps:reps,forms:forms};
 }
 function crashSheetText(cs,subj){
-  var lines=["PrepPilot crash sheet — "+subj.code+" ("+subj.name+")","Exam: "+fmtDate(subj.examDate)+(cs.left>=0?" · "+cs.left+" din bache":" · exam ho gaya"),""];
-  lines.push("SABSE PEHLE YE (most repeated):");
-  if(cs.reps.length)cs.reps.forEach(function(r,i){lines.push((i+1)+". ["+(r.repeatCount||1)+"×] "+r.question)});else lines.push("Koi repeated question save nahi hai.");
+  var lines=["PrepPilot crash sheet — "+subj.code+" ("+subj.name+")","Exam: "+fmtDate(subj.examDate)+(cs.left>=0?" · "+cs.left+" days left":" · exam is over"),""];
+  lines.push("START WITH THESE (most repeated):");
+  if(cs.reps.length)cs.reps.forEach(function(r,i){lines.push((i+1)+". ["+(r.repeatCount||1)+"×] "+r.question)});else lines.push("No repeated question saved.");
   lines.push("","WEAK TOPICS:");
-  if(cs.weak.length)cs.weak.forEach(function(t,i){lines.push((i+1)+". "+t.title)});else lines.push("Koi weak topic record nahi — practice galtiyon se banta hai.");
+  if(cs.weak.length)cs.weak.forEach(function(t,i){lines.push((i+1)+". "+t.title)});else lines.push("No weak topic record — it is built from practice mistakes.");
   lines.push("","FORMULAS / KEY LINES:");
-  if(cs.forms.length)cs.forms.forEach(function(f){lines.push("• "+f.title+": "+f.formula)});else lines.push("Formula sheet khaali hai.");
-  lines.push("","ABHI BAAKI TOPICS ("+cs.undone.length+"):");
+  if(cs.forms.length)cs.forms.forEach(function(f){lines.push("• "+f.title+": "+f.formula)});else lines.push("The formula sheet is empty.");
+  lines.push("","TOPICS STILL LEFT ("+cs.undone.length+"):");
   cs.undone.forEach(function(t){lines.push("• "+t.title)});
   return lines.join("\n");
 }
 function learnCrashHTML(sid,subj){
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Last-minute prep"><h2 class="sec">⚡ Last-minute prep</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">Exam se pehle ki crash sheet — sabse zyada repeat hue questions, tumhare weak topics, saari formulas aur baaki topics, ek hi page par. Ye sheet tumhare apne data se banti hai.</p><button class="btn primary" type="button" data-action="crash-build" data-id="'+sid+'" style="margin-top:14px">⚡ '+esc(subj.code)+' crash sheet banao</button>';
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Last-minute prep"><h2 class="sec">⚡ Last-minute prep</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">A crash sheet for before the exam — the most repeated questions, your weak topics, all formulas and the remaining topics, on one page. This sheet is built from your own data.</p><button class="btn primary" type="button" data-action="crash-build" data-id="'+sid+'" style="margin-top:14px">⚡ '+esc(subj.code)+' Build crash sheet</button>';
   var cs=ui.crash;
   if(cs&&cs.subjectId===sid){
-    h+='<div style="margin-top:16px;background:var(--bg);border-radius:16px;padding:18px 20px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">Crash sheet — '+esc(subj.code)+'</b><span class="badge '+(cs.left<0?"grey":cs.left<=3?"red":"blue")+'">'+(cs.left<0?"Exam ho gaya":cs.left===0?"Aaj exam hai":cs.left+" din bache")+'</span></div>'
-      +'<h3 class="sub" style="margin-top:16px;font-size:14px">1 · Sabse pehle ye — most repeated</h3>'
-      +(cs.reps.length?cs.reps.map(function(r){return '<div class="topic-row" style="background:var(--surface);margin-top:7px"><span class="tt">'+esc(r.question)+'</span><span class="badge red">'+(r.repeatCount||1)+"×</span></div>"}).join(""):'<p class="dim small" style="margin-top:6px">Koi repeated question save nahi hai — upar wale section mein add karo.</p>')
-      +'<h3 class="sub" style="margin-top:18px;font-size:14px">2 · Weak topics — pehle inhe pakdo</h3>'
-      +(cs.weak.length?cs.weak.map(function(t){return '<div class="topic-row" style="background:var(--surface);margin-top:7px"><span class="tt">'+esc(t.title)+'</span><span class="badge amber">weak score '+weakScore(t.id)+"</span></div>"}).join(""):'<p class="dim small" style="margin-top:6px">Abhi koi weak topic record nahi hai.</p>')
-      +'<h3 class="sub" style="margin-top:18px;font-size:14px">3 · Formulas — ek nazar mein</h3>'
-      +(cs.forms.length?cs.forms.map(function(f){return '<div class="topic-row" style="background:var(--surface);margin-top:7px"><span class="tt"><b>'+esc(f.title)+'</b> — <span style="font-family:ui-monospace,monospace">'+esc(f.formula)+"</span></span></div>"}).join(""):'<p class="dim small" style="margin-top:6px">Is subject ki formula sheet khaali hai — Revise tab mein add karo.</p>')
-      +'<h3 class="sub" style="margin-top:18px;font-size:14px">4 · Abhi baaki topics ('+cs.undone.length+")</h3>"
-      +(cs.undone.length?'<p style="font-size:14.5px;line-height:1.9;margin:6px 0 0">'+cs.undone.map(function(t){return "• "+esc(t.title)}).join("<br/>")+"</p>":'<p class="dim small" style="margin-top:6px">Saare topics done hain. 🎉</p>')
-      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn small" type="button" data-action="crash-copy" data-id="'+sid+'">Crash sheet copy karo</button></div></div>';
+    h+='<div style="margin-top:16px;background:var(--bg);border-radius:16px;padding:18px 20px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">Crash sheet — '+esc(subj.code)+'</b><span class="badge '+(cs.left<0?"grey":cs.left<=3?"red":"blue")+'">'+(cs.left<0?"Exam is over":cs.left===0?"Exam is today":cs.left+" days left")+'</span></div>'
+      +'<h3 class="sub" style="margin-top:16px;font-size:14px">1 · Start with these — most repeated</h3>'
+      +(cs.reps.length?cs.reps.map(function(r){return '<div class="topic-row" style="background:var(--surface);margin-top:7px"><span class="tt">'+esc(r.question)+'</span><span class="badge red">'+(r.repeatCount||1)+"×</span></div>"}).join(""):'<p class="dim small" style="margin-top:6px">No repeated question saved — add one in the section above.</p>')
+      +'<h3 class="sub" style="margin-top:18px;font-size:14px">2 · Weak topics — tackle these first</h3>'
+      +(cs.weak.length?cs.weak.map(function(t){return '<div class="topic-row" style="background:var(--surface);margin-top:7px"><span class="tt">'+esc(t.title)+'</span><span class="badge amber">weak score '+weakScore(t.id)+"</span></div>"}).join(""):'<p class="dim small" style="margin-top:6px">No weak topic record yet.</p>')
+      +'<h3 class="sub" style="margin-top:18px;font-size:14px">3 · Formulas — at a glance</h3>'
+      +(cs.forms.length?cs.forms.map(function(f){return '<div class="topic-row" style="background:var(--surface);margin-top:7px"><span class="tt"><b>'+esc(f.title)+'</b> — <span style="font-family:ui-monospace,monospace">'+esc(f.formula)+"</span></span></div>"}).join(""):'<p class="dim small" style="margin-top:6px">This subject’s formula sheet is empty — add formulas in the Revise tab.</p>')
+      +'<h3 class="sub" style="margin-top:18px;font-size:14px">4 · Topics still left ('+cs.undone.length+")</h3>"
+      +(cs.undone.length?'<p style="font-size:14.5px;line-height:1.9;margin:6px 0 0">'+cs.undone.map(function(t){return "• "+esc(t.title)}).join("<br/>")+"</p>":'<p class="dim small" style="margin-top:6px">All topics are done. 🎉</p>')
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn small" type="button" data-action="crash-copy" data-id="'+sid+'">Copy crash sheet</button></div></div>';
   }
   return h+"</section>";
 }
@@ -1661,7 +1661,7 @@ function learnCrashHTML(sid,subj){
 function handleNoteImageFile(input){
   var file=input.files&&input.files[0];input.value="";
   if(!file)return;
-  if(!/^image\//.test(file.type)){toast("Sirf image file chuno — notes ki photo.");return}
+  if(!/^image\//.test(file.type)){toast("Choose only an image file — a photo of your notes.");return}
   var url=URL.createObjectURL(file);
   var img=new Image();
   img.onload=function(){
@@ -1670,10 +1670,10 @@ function handleNoteImageFile(input){
       var c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
       ui.pendingNoteImage=c.toDataURL("image/jpeg",0.78);
-      URL.revokeObjectURL(url);renderAll();toast("Photo ready hai — title dekar Save dabao.");
-    }catch(e){URL.revokeObjectURL(url);toast("Photo process nahi ho payi — dobara try karo.")}
+      URL.revokeObjectURL(url);renderAll();toast("Photo is ready — give it a title and press Save.");
+    }catch(e){URL.revokeObjectURL(url);toast("The photo could not be processed — try again.")}
   };
-  img.onerror=function(){URL.revokeObjectURL(url);toast("Ye image khul nahi payi.")};
+  img.onerror=function(){URL.revokeObjectURL(url);toast("This image could not be opened.")};
   img.src=url;
 }
 function handleAction4(action,el){
@@ -1685,39 +1685,39 @@ function handleAction4(action,el){
   case "learn-save-pick":{
     var t=topicById(id);if(!t)break;
     var s=subjById(t.subjectId);var pick=getVideoPick(t,s);
-    if(!pick){toast("Is topic ke liye koi verified pick nahi hai.");break}
-    if(savedForTopic(t.id,pick.videoId,pick.playlistId)){toast("Ye video pehle se saved hai.");break}
+    if(!pick){toast("There is no verified pick for this topic.");break}
+    if(savedForTopic(t.id,pick.videoId,pick.playlistId)){toast("This video is already saved.");break}
     state.videoLessons.unshift({id:uid(),subjectId:t.subjectId,topicId:t.id,title:pick.title,url:pick.watch,videoId:pick.videoId,playlistId:pick.playlistId,start:pick.start||0,channel:pick.channel});
     save();renderAll();
     /* reload assertion: read back from localStorage */
     var ok=false;try{var chk=JSON.parse(localStorage.getItem(LS_KEY)||"{}");ok=(chk.videoLessons||[]).some(function(v){return v.topicId===t.id&&v.videoId===pick.videoId&&v.playlistId===pick.playlistId})}catch(e){}
-    toast(ok?"Video save ho gaya ✓ (storage mein confirm)":"Video save kiya — list mein check kar lo.");
+    toast(ok?"Video saved ✓ (confirmed in storage)":"Video saved — check it in the list.");
     break}
   case "learn-add-video":{
     var title=val("learnVideoTitle"),url=val("learnVideoUrl");
-    if(!title){showErr("learnVideoError","Video ka title likho pehle.");break}
+    if(!title){showErr("learnVideoError","Write the video title first.");break}
     var parsed=parseYouTube(url);
-    if(!parsed){showErr("learnVideoError","Sahi YouTube link daalo (youtube.com/watch?v=… ya youtu.be/…).");break}
-    state.videoLessons.unshift({id:uid(),subjectId:id,topicId:val("learnVideoTopic")||null,title:title,url:url,videoId:parsed.videoId,playlistId:parsed.playlistId,start:0,channel:"Tumhari pasand"});
-    save();renderAll();toast("Video save ho gaya — Saved videos mein hai.");break}
-  case "learn-delete-video":askConfirm("Delete this saved video?","Ye video Saved videos se hat jayegi.","Delete video",function(){state.videoLessons=state.videoLessons.filter(function(v){return v.id!==id});save();renderAll()});break;
+    if(!parsed){showErr("learnVideoError","Add a valid YouTube link (youtube.com/watch?v=… or youtu.be/…).");break}
+    state.videoLessons.unshift({id:uid(),subjectId:id,topicId:val("learnVideoTopic")||null,title:title,url:url,videoId:parsed.videoId,playlistId:parsed.playlistId,start:0,channel:"Your choice"});
+    save();renderAll();toast("Video saved — it is in Saved videos.");break}
+  case "learn-delete-video":askConfirm("Delete this saved video?","This video will be removed from Saved videos.","Delete video",function(){state.videoLessons=state.videoLessons.filter(function(v){return v.id!==id});save();renderAll()});break;
   case "learn-add-note":{
-    if(!ui.pendingNoteImage){showErr("learnNoteError","Pehle note ki photo chuno — preview dikhne ke baad Save dabao.");break}
+    if(!ui.pendingNoteImage){showErr("learnNoteError","Choose a note photo first — press Save after the preview appears.");break}
     var ntitle=val("learnNoteTitle");
-    if(!ntitle){showErr("learnNoteError","Note ko ek title do (e.g. Unit 2 — class notes).");break}
+    if(!ntitle){showErr("learnNoteError","Give the note a title (e.g. Unit 2 — class notes).");break}
     state.handwrittenNotes.unshift({id:uid(),subjectId:id,topicId:val("learnNoteTopic")||null,title:ntitle,image:ui.pendingNoteImage,createdAt:new Date().toISOString()});
-    ui.pendingNoteImage=null;save();renderAll();toast("Note photo save ho gayi.");break}
-  case "learn-delete-note":askConfirm("Delete this note photo?","Ye photo Learn Hub se hat jayegi.","Delete photo",function(){state.handwrittenNotes=state.handwrittenNotes.filter(function(n){return n.id!==id});save();renderAll()});break;
+    ui.pendingNoteImage=null;save();renderAll();toast("Note photo saved.");break}
+  case "learn-delete-note":askConfirm("Delete this note photo?","This photo will be removed from Learn Hub.","Delete photo",function(){state.handwrittenNotes=state.handwrittenNotes.filter(function(n){return n.id!==id});save();renderAll()});break;
   case "rep-add":{
     var q=val("repQ");
-    if(q.length<5){showErr("repError","Question likho — jaisa paper mein aaya tha.");break}
+    if(q.length<5){showErr("repError","Write the question — as it appeared in the paper.");break}
     var cnt=Math.max(1,Math.min(50,parseInt(val("repCount"),10)||1));
     state.repeatedQuestions.unshift({id:uid(),subjectId:id,topicId:val("repTopic")||null,question:q,repeatCount:cnt});
-    save();renderAll();toast("Repeated question save ho gaya.");break}
+    save();renderAll();toast("Repeated question saved.");break}
   case "rep-inc":case "rep-dec":{
     var r=state.repeatedQuestions.filter(function(x){return x.id===id})[0];
     if(r){r.repeatCount=Math.max(1,Math.min(50,(r.repeatCount||1)+(action==="rep-inc"?1:-1)));save();renderAll()}break}
-  case "rep-delete":askConfirm("Delete this repeated question?","Ye most-repeated list se hat jayega.","Delete question",function(){state.repeatedQuestions=state.repeatedQuestions.filter(function(x){return x.id!==id});save();renderAll()});break;
+  case "rep-delete":askConfirm("Delete this repeated question?","This will be removed from the most-repeated list.","Delete question",function(){state.repeatedQuestions=state.repeatedQuestions.filter(function(x){return x.id!==id});save();renderAll()});break;
   case "preppo-ask":{
     var qt=val("preppoInput");if(!qt)break;
     state.preppoChat.push({id:uid(),subjectId:id,role:"user",text:qt});
@@ -1725,10 +1725,10 @@ function handleAction4(action,el){
     state.preppoChat.push({id:uid(),subjectId:id,role:"assistant",text:ans.text,from:ans.from});
     if(state.preppoChat.length>60)state.preppoChat=state.preppoChat.slice(-60);
     save();renderAll();break}
-  case "crash-build":ui.crash=buildCrashSheet(id);renderAll();toast("Crash sheet ban gayi — neeche dekho.");break;
+  case "crash-build":ui.crash=buildCrashSheet(id);renderAll();toast("Crash sheet built — see below.");break;
   case "crash-copy":{
     var cs=ui.crash,subj=subjById(id);
-    if(cs&&subj&&navigator.clipboard)navigator.clipboard.writeText(crashSheetText(cs,subj)).then(function(){toast("Crash sheet copy ho gayi.")});
+    if(cs&&subj&&navigator.clipboard)navigator.clipboard.writeText(crashSheetText(cs,subj)).then(function(){toast("Crash sheet copied.")});
     break}
   }
 }

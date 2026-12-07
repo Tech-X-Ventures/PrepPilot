@@ -177,10 +177,10 @@ function fmtClockTime(value: string): string {
 }
 type TimetableStrategy = "balanced" | "exam_first" | "weak_first" | "rotation";
 const STRATEGIES: { id: TimetableStrategy; label: string; desc: string }[] = [
-  { id: "balanced", label: "Balanced", desc: "Sab subjects barabar, exam date ke order mein" },
-  { id: "exam_first", label: "Exam first", desc: "Sabse paas wala exam pehle, baaki baad mein" },
-  { id: "weak_first", label: "Weak topics first", desc: "Jahan galti zyada hui, wo topics pehle" },
-  { id: "rotation", label: "Rotation", desc: "Har din har subject thoda-thoda, round-robin" },
+  { id: "balanced", label: "Balanced", desc: "All subjects equally, in exam-date order" },
+  { id: "exam_first", label: "Exam first", desc: "The nearest exam first, the rest after" },
+  { id: "weak_first", label: "Weak topics first", desc: "Topics where you make the most mistakes come first" },
+  { id: "rotation", label: "Rotation", desc: "A bit of every subject every day, round-robin" },
 ];
 
 function Bar({ value }: { value: number }) {
@@ -336,7 +336,7 @@ function InstallAppCard() {
     setNote("");
     const promptEvent = deferredInstallPrompt;
     if (!promptEvent) {
-      setError("Is browser ne abhi install prompt nahi diya — neeche wale steps se home screen par add kar lo, wahi app jaisa khulega.");
+      setError("This browser hasn't offered an install prompt yet — use the steps below to add it to your home screen; it will open just like an app.");
       return;
     }
     setInstalling(true);
@@ -345,12 +345,12 @@ function InstallAppCard() {
       const choice = await promptEvent.userChoice;
       deferredInstallPrompt = null;
       if (choice.outcome === "accepted") {
-        setNote("Install ho raha hai — PrepPilot tumhare home screen / app list mein aa jayega.");
+        setNote("Installing — PrepPilot will appear on your home screen / app list.");
       } else {
-        setNote("Install cancel kar diya — jab chaaho, yahin se ya browser menu se phir try kar sakte ho.");
+        setNote("Install cancelled — you can try again anytime, from here or from the browser menu.");
       }
     } catch {
-      setError("Install prompt khul nahi paya — neeche wale manual steps try karo.");
+      setError("The install prompt couldn't open — try the manual steps below.");
     } finally {
       setInstalling(false);
     }
@@ -364,12 +364,12 @@ function InstallAppCard() {
       </div>
       {standalone ? (
         <p className="mt-2 max-w-lg text-sm leading-relaxed text-[var(--dim)]">
-          <span className="font-semibold text-[var(--go)]">Tum pehle se app mode mein ho</span> — PrepPilot home screen se khula hai, bina browser UI ke. Study data online sync hota hai, isliye fresh data ke liye internet lagega.
+          <span className="font-semibold text-[var(--go)]">You're already in app mode</span> — PrepPilot was opened from your home screen, without the browser UI. Study data syncs online, so you'll need internet for fresh data.
         </p>
       ) : (
         <>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-[var(--dim)]">
-            PrepPilot ko phone par app ki tarah install karo — home screen par icon aayega aur app full-screen khulega, bina browser UI ke. Jab tum PrepPilot ko phone ke browser (Chrome/Safari) mein khologe, install wahin se hoga; study data online sync hota hai, isliye fresh data ke liye internet lagega.
+            Install PrepPilot on your phone like an app — you'll get a home-screen icon and it opens full-screen, without the browser UI. When you open PrepPilot in your phone's browser (Chrome/Safari), the install happens from there; study data syncs online, so you'll need internet for fresh data.
           </p>
           <button
             type="button"
@@ -378,18 +378,18 @@ function InstallAppCard() {
             className="btn-glow mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"
           >
             <Download size={15} aria-hidden />
-            {installing ? "Opening install…" : canPrompt ? "Install PrepPilot" : "Install options dikhao"}
+            {installing ? "Opening install…" : canPrompt ? "Install PrepPilot" : "Show install options"}
           </button>
           {note && <p className="mt-3 text-sm text-[var(--go)]">{note}</p>}
           {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-[16px] bg-[var(--bg)] px-4 py-3.5">
               <p className="text-sm font-semibold">Android (Chrome)</p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Browser ke ⋮ menu mein jao → <span className="font-medium text-[var(--text)]">“Install app”</span> ya <span className="font-medium text-[var(--text)]">“Add to Home screen”</span> tap karo → Install confirm karo.</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Open the browser's ⋮ menu → tap <span className="font-medium text-[var(--text)]">“Install app”</span> or <span className="font-medium text-[var(--text)]">“Add to Home screen”</span> → then confirm Install.</p>
             </div>
             <div className="rounded-[16px] bg-[var(--bg)] px-4 py-3.5">
               <p className="text-sm font-semibold">iPhone (Safari)</p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Neeche <span className="font-medium text-[var(--text)]">Share</span> button tap karo → <span className="font-medium text-[var(--text)]">“Add to Home Screen”</span> chuno → Add. PrepPilot home screen par app icon ke saath aa jayega.</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Tap the <span className="font-medium text-[var(--text)]">Share</span> button below → choose <span className="font-medium text-[var(--text)]">“Add to Home Screen”</span> → Add. PrepPilot will appear on your home screen with an app icon.</p>
             </div>
           </div>
         </>
@@ -595,7 +595,7 @@ function PromoSendCard() {
         <span className="rounded-full bg-[var(--bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--dim)] ring-1 ring-[var(--border)]">Owner only</span>
       </div>
       <p className="mt-2 max-w-lg text-sm leading-relaxed text-[var(--dim)]">
-        Sirf tumhe dikhta hai ye box. Subscriber list dekho aur update mail compose karke apne mail app se bhejo.
+        Only you can see this box. View the subscriber list, compose an update mail and send it from your own mail app.
       </p>
       {subs.isPending ? (
         <p className="mt-2 text-sm text-[var(--dim)]">Loading subscribers…</p>
@@ -785,7 +785,7 @@ function TodayView({ data, today, onGoSubjects, onGoTests }: { data: State; toda
         strategy: ttStrategyVal,
         includeRevision: ttRevision,
       }),
-    onSuccess: (r) => { setBuiltNote(`Custom timetable ready — ${r.taskCount} time blocks across ${r.daysCount} day${r.daysCount === 1 ? "" : "s"}, har block ke saath uska time. Ye tumhare exam dates aur weak topics se bana hai.`); invalidate(); },
+    onSuccess: (r) => { setBuiltNote(`Custom timetable ready — ${r.taskCount} time blocks across ${r.daysCount} day${r.daysCount === 1 ? "" : "s"}, each block with its time. It's built from your exam dates and weak topics.`); invalidate(); },
     onError: (e) => setBuildError(e.message),
   });
   const handleBuildCustom = () => {
@@ -963,8 +963,8 @@ function TodayView({ data, today, onGoSubjects, onGoTests }: { data: State; toda
             <h2 className="text-xl font-semibold tracking-tight">Today's timetable</h2>
             <p className="mt-1 text-sm text-[var(--dim)]">
               {todaysTasks.some((t) => t.startTime)
-                ? "Time ke hisaab se tumhara din — har block ka start aur end time diya hai. Tick karte jao jaise-jaise khatam ho."
-                : "Tick blocks off as you finish — your topic progress updates automatically. Neeche custom timetable banaoge to har block ke saath time bhi aayega."}
+                ? "Your day by time — every block shows its start and end time. Tick them off as you finish."
+                : "Tick blocks off as you finish — your topic progress updates automatically. Build the custom timetable below and every block will also get a time."}
             </p>
           </div>
           {todaysTasks.length > 0 && (
@@ -1083,16 +1083,16 @@ function TodayView({ data, today, onGoSubjects, onGoTests }: { data: State; toda
           <div>
             <h2 className="text-xl font-semibold tracking-tight">Customised learning timetable</h2>
             <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">
-              Ye timetable sirf tumhare exam dates, weak topics (jahan tum galti karte ho), aur tumhari apni timings se banta hai. Har topic ko date ke saath <span className="font-medium text-[var(--text)]">start–end time</span> bhi milta hai.
+              This timetable is built only from your exam dates, weak topics (where you make mistakes), and your own timings. Every topic also gets a <span className="font-medium text-[var(--text)]">start–end time</span> along with its date.
             </p>
           </div>
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">Padhai kab shuru karte ho? (Start time)</span>
+            <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">When do you start studying? (Start time)</span>
             <input {...FIELDS.buildCustomTimetable.startTime} type="time" aria-label="Timetable start time" value={ttStartVal} onChange={(e) => setTtStart(e.target.value)} className="min-h-11 w-full rounded-full bg-[var(--bg)] px-4 text-[15px] font-medium" />
-            <span className="mt-1.5 block text-xs text-[var(--dim)]">Jaise subah 9 baje se padhte ho to 09:00 rakho — saare blocks yahin se shuru honge.</span>
+            <span className="mt-1.5 block text-xs text-[var(--dim)]">For example, if you start studying at 9 in the morning, set 09:00 — all blocks will start from here.</span>
           </label>
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">Study minutes per day</span>
@@ -1104,19 +1104,19 @@ function TodayView({ data, today, onGoSubjects, onGoTests }: { data: State; toda
                 ))}
               </div>
             </div>
-            <span className="mt-1.5 block text-xs text-[var(--dim)]">30 se 720 minutes ke beech.</span>
+            <span className="mt-1.5 block text-xs text-[var(--dim)]">Between 30 and 720 minutes.</span>
           </label>
           <div>
-            <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">Ek focus block kitna lamba?</span>
+            <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">How long is one focus block?</span>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Focus block length">
               {[25, 45, 60, 90].map((m) => (
                 <button key={m} type="button" aria-pressed={ttFocusVal === m} onClick={() => setTtFocus(m)} className={`rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors duration-200 ${ttFocusVal === m ? "bg-[var(--text)] text-[var(--surface)]" : "bg-[var(--bg)] text-[var(--dim)] hover:text-[var(--text)]"}`}>{m} min</button>
               ))}
             </div>
-            <span className="mt-1.5 block text-xs text-[var(--dim)]">25 = Pomodoro style · 45–60 = normal padhai ke liye best</span>
+            <span className="mt-1.5 block text-xs text-[var(--dim)]">25 = Pomodoro style · 45–60 = best for normal study</span>
           </div>
           <div>
-            <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">Blocks ke beech break</span>
+            <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">Break between blocks</span>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Break length">
               {[0, 5, 10, 15].map((m) => (
                 <button key={m} type="button" aria-pressed={ttBreakVal === m} onClick={() => setTtBreak(m)} className={`rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors duration-200 ${ttBreakVal === m ? "bg-[var(--text)] text-[var(--surface)]" : "bg-[var(--bg)] text-[var(--dim)] hover:text-[var(--text)]"}`}>{m === 0 ? "No break" : `${m} min`}</button>
@@ -1126,7 +1126,7 @@ function TodayView({ data, today, onGoSubjects, onGoTests }: { data: State; toda
         </div>
 
         <div className="mt-6">
-          <span className="mb-2 block text-[13px] font-medium text-[var(--dim)]">Timetable kis style mein bane?</span>
+          <span className="mb-2 block text-[13px] font-medium text-[var(--dim)]">Which style should the timetable use?</span>
           <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Timetable strategy">
             {STRATEGIES.map((s) => (
               <button key={s.id} type="button" aria-pressed={ttStrategyVal === s.id} onClick={() => setTtStrategy(s.id)} className={`rounded-[16px] px-4 py-3.5 text-left ring-1 transition-colors duration-200 ${ttStrategyVal === s.id ? "bg-[var(--text)] text-[var(--surface)] ring-[var(--text)]" : "bg-[var(--bg)] ring-[var(--border)] hover:ring-[var(--dim)]"}`}>
@@ -1140,21 +1140,21 @@ function TodayView({ data, today, onGoSubjects, onGoTests }: { data: State; toda
         <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-[16px] bg-[var(--bg)] px-4 py-3.5">
           <input type="checkbox" checked={ttRevision} onChange={(e) => setTtRevision(e.target.checked)} aria-label="Include full revision day before each exam" className="h-5 w-5 shrink-0 accent-[var(--accent)]" />
           <span>
-            <span className="block text-sm font-semibold">Har exam se ek din pehle full revision rakho</span>
-            <span className="block text-xs text-[var(--dim)]">Last day sirf revision ke liye — koi naya topic nahi.</span>
+            <span className="block text-sm font-semibold">Keep a full revision day before every exam</span>
+            <span className="block text-xs text-[var(--dim)]">The last day is only for revision — no new topic.</span>
           </span>
         </label>
 
         <div className="mt-3 rounded-[16px] bg-[var(--bg)] px-4 py-3 text-[13px] leading-relaxed text-[var(--dim)]">
-          <span className="font-semibold text-[var(--text)]">Ye kaise kaam karta hai:</span> Exam jitna paas, subject utna pehle · Weak topics ko zyada weight · Har din utne hi focus blocks jitne tumhare daily minutes mein fit hon, har block ke beech tumhara break · Jis din topics kam, din jaldi khatam — koi block zabardasti lamba nahi hota. Rebuild karne par jo tick ho chuka hai wo nahi udta.
+          <span className="font-semibold text-[var(--text)]">How this works:</span> The closer the exam, the earlier the subject · Weak topics get more weight · Each day gets only as many focus blocks as fit in your daily minutes, with your break between blocks · On days with fewer topics, the day ends early — no block is stretched just to fill time. Rebuilding never wipes what's already ticked.
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <button type="button" disabled={buildCustom.isPending || unfinishedTopics === 0} onClick={handleBuildCustom} className="btn-glow min-h-12 flex-1 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-[var(--accent-ink)] disabled:opacity-60 sm:flex-none sm:px-8">
-            {buildCustom.isPending ? "Timetable ban raha hai…" : "✦ Build my custom timetable"}
+            {buildCustom.isPending ? "Building timetable…" : "✦ Build my custom timetable"}
           </button>
           <button type="button" disabled={build.isPending || unfinishedTopics === 0} onClick={handleBuild} className="min-h-11 rounded-full px-5 text-sm font-semibold text-[var(--dim)] ring-1 ring-[var(--border)] transition-colors duration-200 hover:text-[var(--text)] disabled:opacity-50">
-            {build.isPending ? "Building…" : "Simple plan (bina time ke)"}
+            {build.isPending ? "Building…" : "Simple plan (no times)"}
           </button>
         </div>
         {unfinishedTopics === 0 && (
@@ -1166,7 +1166,7 @@ function TodayView({ data, today, onGoSubjects, onGoTests }: { data: State; toda
 
       <section aria-label="Coming days" className="mt-12">
           <h2 className="text-xl font-semibold tracking-tight">Coming days — full timetable</h2>
-          <p className="mt-1 text-sm text-[var(--dim)]">Your next 10 days, time ke saath. Kisi din par tap karo, us din ke saare blocks aur unke times dikhenge.</p>
+          <p className="mt-1 text-sm text-[var(--dim)]">Your next 10 days, with times. Tap any day to see all its blocks and their times.</p>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2">
             {upcomingDays.map(({ date, tasks }) => {
               const open = openDay === date;
@@ -1281,7 +1281,7 @@ function PomodoroTimer({ data, today }: { data: State; today: string }) {
     mutationFn: (v: { minutes: number; subjectId: number | null }) =>
       api.logSession({ date: today, subjectId: v.subjectId, minutes: v.minutes, note: "Pomodoro focus session" }),
     onSuccess: () => {
-      setNote("Focus block khatam — study log mein auto-save ho gaya.");
+      setNote("Focus block done — auto-saved to your study log.");
       queryClient.invalidateQueries({ queryKey: ["state"] });
     },
     onError: (e) => setError(e.message),
@@ -1306,7 +1306,7 @@ function PomodoroTimer({ data, today }: { data: State; today: string }) {
       setPhase("break");
       setSecondsLeft(breakLenRef.current * 60);
     } else {
-      setNote("Break khatam — agla focus block jab chaaho shuru karo.");
+      setNote("Break over — start the next focus block whenever you're ready.");
       setPhase("idle");
       setRunning(false);
       setSecondsLeft(focusLenRef.current * 60);
@@ -1349,7 +1349,7 @@ function PomodoroTimer({ data, today }: { data: State; today: string }) {
         <h2 className="text-xl font-semibold tracking-tight">Pomodoro timer</h2>
       </div>
       <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
-        Focus block khatam hote hi wo study log mein <span className="font-medium text-[var(--text)]">khud save</span> ho jata hai — streak aur weekly report mein bhi count hoga.
+        As soon as a focus block ends, it <span className="font-medium text-[var(--text)]">saves itself</span> to the study log — and it counts in your streak and weekly report too.
       </p>
 
       <div className="mt-5 rounded-[18px] bg-[var(--bg)] px-5 py-6 text-center">
@@ -1378,8 +1378,8 @@ function PomodoroTimer({ data, today }: { data: State; today: string }) {
           )}
         </div>
         <p className="mt-4 text-[13px] text-[var(--dim)]">
-          Aaj ke pomodoros: <span className="font-semibold text-[var(--text)]">{pomodorosToday}</span>
-          {cycles > 0 && <> · is sitting mein: <span className="font-semibold text-[var(--text)]">{cycles}</span></>}
+          Today's pomodoros: <span className="font-semibold text-[var(--text)]">{pomodorosToday}</span>
+          {cycles > 0 && <> · this sitting: <span className="font-semibold text-[var(--text)]">{cycles}</span></>}
         </p>
       </div>
 
@@ -1402,7 +1402,7 @@ function PomodoroTimer({ data, today }: { data: State; today: string }) {
         </div>
       </div>
       <label className="mt-4 block">
-        <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">Auto-log kis subject mein ho?</span>
+        <span className="mb-1.5 block text-[13px] font-medium text-[var(--dim)]">Which subject should the session auto-log under?</span>
         <select aria-label="Subject for the auto-logged Pomodoro session" value={subjectSel} onChange={(e) => setSubjectSel(e.target.value)} className="min-h-11 w-full rounded-[14px] bg-[var(--bg)] px-4 text-[15px]">
           <option value="">General revision</option>
           {data.subjects.map((s) => (
@@ -1518,13 +1518,13 @@ function DailyQuiz({ data, today, onGoSubjects }: { data: State; today: string; 
         )}
       </div>
       <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
-        Roz ek chhota quiz — tumhare apne topics aur saved questions se. Weak topics wale questions pehle aate hain.
+        One small quiz every day — from your own topics and saved questions. Questions from weak topics come first.
       </p>
 
       {quizQs.length === 0 ? (
         <div className="mt-4 rounded-[18px] bg-[var(--bg)] px-5 py-6 text-center">
           <p className="text-sm leading-relaxed text-[var(--dim)]">
-            Quiz ke liye pehle practice questions chahiye. Subjects mein syllabus se topics banao, phir Practice mein questions generate karo — kal se roz ka quiz yahin milega.
+            The quiz needs practice questions first. Create topics from your syllabus in Subjects, then generate questions in Practice — your daily quiz will appear here from tomorrow.
           </p>
           {onGoSubjects && (
             <button type="button" onClick={onGoSubjects} className="btn-glow mt-4 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white">
@@ -1534,13 +1534,13 @@ function DailyQuiz({ data, today, onGoSubjects }: { data: State; today: string; 
         </div>
       ) : finished ? (
         <div className="mt-4 rounded-[18px] bg-[var(--bg)] px-5 py-6 text-center">
-          <p className="text-sm font-medium text-[var(--dim)]">Aaj ka score</p>
+          <p className="text-sm font-medium text-[var(--dim)]">Today's score</p>
           <p className="mt-1 text-[44px] font-bold leading-none tracking-tight">{correctCount}<span className="text-[var(--dim)]">/{quizQs.length}</span></p>
-          <p className="mt-2 text-sm text-[var(--dim)]">{quizQs.length ? Math.round((correctCount / quizQs.length) * 100) : 0}% — galat wale questions Weak Topics mein chale gaye hain.</p>
-          {record.isPending && <p className="mt-2 text-[13px] text-[var(--dim)]">Score save ho raha hai…</p>}
+          <p className="mt-2 text-sm text-[var(--dim)]">{quizQs.length ? Math.round((correctCount / quizQs.length) * 100) : 0}% — the questions you got wrong have moved to Weak Topics.</p>
+          {record.isPending && <p className="mt-2 text-[13px] text-[var(--dim)]">Saving score…</p>}
           {saveError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{saveError}</p>}
           <button type="button" onClick={restart} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--surface)] px-5 text-sm font-semibold ring-1 ring-[var(--border)]">
-            <RotateCcw size={15} aria-hidden /> Ek aur try
+            <RotateCcw size={15} aria-hidden /> Try again
           </button>
         </div>
       ) : started && current ? (
@@ -1557,15 +1557,15 @@ function DailyQuiz({ data, today, onGoSubjects }: { data: State; today: string; 
                 <div className="bg-[var(--bg)] px-4 py-2.5"><span className="text-[11px] font-black uppercase tracking-wider text-[var(--dim)]">Model answer</span></div>
                 <div className="max-h-56 overflow-y-auto whitespace-pre-wrap bg-[var(--surface)] px-4 py-3.5 text-sm leading-relaxed">{current.answer}</div>
               </div>
-              <p className="mt-4 text-sm font-medium">Sach batao — sahi hua tha?</p>
+              <p className="mt-4 text-sm font-medium">Be honest — did you get it right?</p>
               <div className="mt-2 flex gap-2">
-                <button type="button" onClick={() => mark(true)} className="btn-glow inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--go)] px-4 text-sm font-bold text-white"><Check size={16} aria-hidden /> Sahi hua</button>
-                <button type="button" onClick={() => mark(false)} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold text-red-600 ring-1 ring-red-300 transition-colors duration-200 hover:bg-red-50 dark:text-red-400 dark:ring-red-900 dark:hover:bg-red-950"><X size={16} aria-hidden /> Galat hua</button>
+                <button type="button" onClick={() => mark(true)} className="btn-glow inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--go)] px-4 text-sm font-bold text-white"><Check size={16} aria-hidden /> I got it right</button>
+                <button type="button" onClick={() => mark(false)} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold text-red-600 ring-1 ring-red-300 transition-colors duration-200 hover:bg-red-50 dark:text-red-400 dark:ring-red-900 dark:hover:bg-red-950"><X size={16} aria-hidden /> I got it wrong</button>
               </div>
             </>
           ) : (
             <button type="button" onClick={() => setRevealed(true)} className="btn-glow mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-white">
-              Answer dekho <ArrowRight size={15} aria-hidden />
+              See the answer <ArrowRight size={15} aria-hidden />
             </button>
           )}
         </div>
@@ -1574,24 +1574,24 @@ function DailyQuiz({ data, today, onGoSubjects }: { data: State; today: string; 
           {todaysAttempt ? (
             <>
               <p className="text-sm leading-relaxed">
-                Aaj ka quiz ho gaya — score: <span className="font-bold">{todaysAttempt.correct}/{todaysAttempt.total}</span> ({todaysAttempt.total ? Math.round((todaysAttempt.correct / todaysAttempt.total) * 100) : 0}%)
+                Today's quiz is done — score: <span className="font-bold">{todaysAttempt.correct}/{todaysAttempt.total}</span> ({todaysAttempt.total ? Math.round((todaysAttempt.correct / todaysAttempt.total) * 100) : 0}%)
               </p>
-              <p className="mt-1 text-[13px] text-[var(--dim)]">Kal naya quiz aayega. Chaaho to aaj wala phir se try kar sakte ho — score update ho jayega.</p>
+              <p className="mt-1 text-[13px] text-[var(--dim)]">A new quiz arrives tomorrow. If you like, you can retry today's — your score will update.</p>
               <button type="button" onClick={restart} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--surface)] px-5 text-sm font-semibold ring-1 ring-[var(--border)]">
-                <RotateCcw size={15} aria-hidden /> Quiz phir se do
+                <RotateCcw size={15} aria-hidden /> Retake the quiz
               </button>
             </>
           ) : (
             <>
-              <p className="text-sm leading-relaxed">Aaj ke <span className="font-bold">{quizQs.length} questions</span> ready hain — {[...new Set(quizQs.map((q) => subjectCode(data, q.subjectId)))].join(", ")} se.</p>
+              <p className="text-sm leading-relaxed">Today's <span className="font-bold">{quizQs.length} questions</span> are ready — {[...new Set(quizQs.map((q) => subjectCode(data, q.subjectId)))].join(", ")}.</p>
               <button type="button" onClick={restart} className="btn-glow mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-white">
-                <Play size={16} aria-hidden /> Aaj ka quiz shuru karo
+                <Play size={16} aria-hidden /> Start today's quiz
               </button>
             </>
           )}
           {data.dailyQuizAttempts.length > 0 && (
             <div className="mt-5 border-t border-[var(--border)] pt-3">
-              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--dim)]"><History size={13} aria-hidden /> Pichhle quizzes</p>
+              <p className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--dim)]"><History size={13} aria-hidden /> Past quizzes</p>
               <ul className="mt-2 space-y-1">
                 {data.dailyQuizAttempts.slice(0, 5).map((a) => (
                   <li key={a.id} className="flex items-baseline justify-between text-sm">
@@ -1620,7 +1620,7 @@ function SyllabusTracker({ data, today }: { data: State; today: string }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><ListChecks size={19} aria-hidden className="text-[var(--accent)]" /> Syllabus tracker</h2>
-          <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Har subject mein kitna syllabus complete hua — topic ko Subjects mein “done” mark karte hi % badhta hai.</p>
+          <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">How much of each subject's syllabus is complete — the % rises as soon as you mark a topic “done” in Subjects.</p>
         </div>
         {total > 0 && (
           <div className="text-right">
@@ -1633,7 +1633,7 @@ function SyllabusTracker({ data, today }: { data: State; today: string }) {
         <div className="mt-4"><Bar value={done / total} /></div>
       )}
       {data.subjects.length === 0 ? (
-        <p className="mt-4 text-sm text-[var(--dim)]">Abhi koi subject nahi hai — Subjects mein apna pehla subject add karo, syllabus tracker yahin ban jayega.</p>
+        <p className="mt-4 text-sm text-[var(--dim)]">No subjects yet — add your first subject in Subjects and the syllabus tracker will appear here.</p>
       ) : (
         <ul className="mt-5 space-y-4">
           {data.subjects.map((s) => {
@@ -1654,7 +1654,7 @@ function SyllabusTracker({ data, today }: { data: State; today: string }) {
                       ? "No topics yet"
                       : `${subDone}/${subTopics.length} done${subLearning ? ` · ${subLearning} in progress` : ""} · ${Math.round(pct * 100)}%`}
                     {daysLeft >= 0 && subTopics.length > 0 && subDone < subTopics.length && (
-                      <> · <span className={daysLeft <= 7 ? "font-medium text-[var(--accent)]" : ""}>{daysLeft} din mein exam</span></>
+                      <> · <span className={daysLeft <= 7 ? "font-medium text-[var(--accent)]" : ""}>exam in {daysLeft} day{daysLeft === 1 ? "" : "s"}</span></>
                     )}
                     {subTopics.length > 0 && subDone === subTopics.length && <> · <span className="font-medium text-[var(--go)]">Syllabus complete ✓</span></>}
                   </p>
@@ -1667,7 +1667,7 @@ function SyllabusTracker({ data, today }: { data: State; today: string }) {
       )}
       {total > 0 && (
         <p className="mt-5 border-t border-[var(--border)] pt-4 text-[13px] text-[var(--dim)]">
-          {done} done · {learning} in progress · {total - done - learning} abhi bache hain — jo reh gaya hai wahi timetable aur weak topics mein pehle aata hai.
+          {done} done · {learning} in progress · {total - done - learning} still to go — whatever is left is what comes first in the timetable and weak topics.
         </p>
       )}
     </section>
@@ -1676,9 +1676,9 @@ function SyllabusTracker({ data, today }: { data: State; today: string }) {
 
 // ---------- Exam countdown + PYQ ----------
 // Live countdown to every upcoming exam, plus the person's own saved
-// previous-year papers per subject (link ya pasted questions). PrepPilot
-// ke paas koi ready-made PYQ bank nahi hai — ye jagah tumhare apne
-// papers sambhalne ke liye hai.
+// previous-year papers per subject (link or pasted questions). PrepPilot
+// has no ready-made PYQ bank — this space is for keeping your own
+// papers.
 function ExamCountdownPyq({ data, today, onGoTests }: { data: State; today: string; onGoTests?: () => void }) {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["state"] });
@@ -1711,7 +1711,7 @@ function ExamCountdownPyq({ data, today, onGoTests }: { data: State; today: stri
       setLink("");
       setNoteText("");
       setFormError("");
-      setSavedNote("PYQ save ho gaya — neeche list mein hai.");
+      setSavedNote("PYQ saved — it's in the list below.");
       invalidate();
     },
     onError: (e) => setFormError(e.message),
@@ -1726,19 +1726,19 @@ function ExamCountdownPyq({ data, today, onGoTests }: { data: State; today: stri
     setFormError("");
     setSavedNote("");
     if (effSubject === null) {
-      setFormError("Pehle ek subject add karo — PYQ usi ke neeche save hoga.");
+      setFormError("Add a subject first — the PYQ will be saved under it.");
       return;
     }
     if (!title.trim()) {
-      setFormError("Paper ka naam likho — jaise “End Term Paper” ya “UT-1 Paper”.");
+      setFormError("Write the paper's name — like “End Term Paper” or “UT-1 Paper”.");
       return;
     }
     if (kind === "link" && !/^https?:\/\/\S+$/i.test(link.trim())) {
-      setFormError("Valid link paste karo (http:// ya https:// se shuru) — ya “Paste questions” mode mein paper ka text paste karo.");
+      setFormError("Paste a valid link (starting with http:// or https://) — or switch to “Paste questions” mode and paste the paper's text.");
       return;
     }
     if (kind === "note" && noteText.trim().length < 10) {
-      setFormError("Paper ke kuch questions ya usme aaya hua content paste karo (kam se kam kuch lines).");
+      setFormError("Paste some of the paper's questions or the content it covered (at least a few lines).");
       return;
     }
     addPyq.mutate();
@@ -1750,11 +1750,11 @@ function ExamCountdownPyq({ data, today, onGoTests }: { data: State; today: stri
     <section aria-label="Exam countdown and previous year questions" className="card mt-4 p-6 sm:p-7">
       <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><CalendarClock size={19} aria-hidden className="text-[var(--accent)]" /> Exam countdown &amp; PYQ</h2>
       <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">
-        Har exam ka live countdown, aur usi subject ke previous year papers ek jagah. PYQ bank bahar se nahi aata — jo paper tum save karoge (college se mila, senior se mila, ya portal par hai) wahi yahan rahega.
+        A live countdown for every exam, with that subject's previous-year papers in one place. The PYQ bank doesn't come from outside — only the papers you save (from college, from a senior, or from the portal) live here.
       </p>
 
       {upcoming.length === 0 ? (
-        <p className="mt-4 text-sm text-[var(--dim)]">{data.subjects.length === 0 ? "Abhi koi subject nahi hai — subject add karte hi uska countdown yahan chalega." : "Saare exams ho chuke hain — naye exam dates add karte hi countdown phir chalega."}</p>
+        <p className="mt-4 text-sm text-[var(--dim)]">{data.subjects.length === 0 ? "No subjects yet — add one and its countdown will run here." : "All exams are over — add new exam dates and the countdown will start again."}</p>
       ) : (
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {upcoming.map((s) => {
@@ -1792,7 +1792,7 @@ function ExamCountdownPyq({ data, today, onGoTests }: { data: State; today: stri
 
           {subjectPyqs.length === 0 ? (
             <p className="mt-4 rounded-[18px] bg-[var(--bg)] px-4 py-4 text-sm leading-relaxed text-[var(--dim)]">
-              Is subject ka koi PYQ save nahi hai abhi. Neeche paper ka link ya questions paste karke save kar lo — exam se pehle yahin se milega.
+              No PYQ saved for this subject yet. Paste the paper's link or questions below and save — you'll find it right here before the exam.
             </p>
           ) : (
             <ul className="mt-4 space-y-2">
@@ -1803,11 +1803,11 @@ function ExamCountdownPyq({ data, today, onGoTests }: { data: State; today: stri
                       <p className="text-[15px] font-medium leading-snug">{p.title}{p.year ? <span className="text-[var(--dim)]"> · {p.year}</span> : null}</p>
                       {p.kind === "link" ? (
                         <a href={p.link} target="_blank" rel="noreferrer" className="mt-1.5 inline-flex min-h-8 items-center gap-1.5 break-all text-sm font-medium text-[var(--accent)]">
-                          <Link2 size={14} aria-hidden className="shrink-0" /> Paper kholo
+                          <Link2 size={14} aria-hidden className="shrink-0" /> Open paper
                         </a>
                       ) : (
                         <button type="button" aria-expanded={expandedPyqId === p.id} onClick={() => setExpandedPyqId(expandedPyqId === p.id ? null : p.id)} className="mt-1.5 inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-[var(--accent)]">
-                          <FileText size={14} aria-hidden /> {expandedPyqId === p.id ? "Questions chhupao" : "Questions dekho"}
+                          <FileText size={14} aria-hidden /> {expandedPyqId === p.id ? "Hide questions" : "View questions"}
                         </button>
                       )}
                     </div>
@@ -1837,7 +1837,7 @@ function ExamCountdownPyq({ data, today, onGoTests }: { data: State; today: stri
           >
             <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-[var(--dim)]">Paper ka naam</span>
+                <span className="mb-1 block text-xs font-semibold text-[var(--dim)]">Paper name</span>
                 <input {...FIELDS.addPyq.title} type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="End Term Paper" aria-label="PYQ paper title" className="min-h-11 w-full rounded-[14px] bg-[var(--bg)] px-4 text-[15px] ring-1 ring-transparent focus:ring-[var(--accent)]" />
               </label>
               <label className="block">
@@ -1846,19 +1846,19 @@ function ExamCountdownPyq({ data, today, onGoTests }: { data: State; today: stri
               </label>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="PYQ type">
-              <button type="button" aria-pressed={kind === "link"} onClick={() => setKind("link")} className={`rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors duration-200 ${kind === "link" ? "bg-[var(--text)] text-[var(--surface)]" : "bg-[var(--bg)] text-[var(--dim)] hover:text-[var(--text)]"}`}>Paper ka link</button>
-              <button type="button" aria-pressed={kind === "note"} onClick={() => setKind("note")} className={`rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors duration-200 ${kind === "note" ? "bg-[var(--text)] text-[var(--surface)]" : "bg-[var(--bg)] text-[var(--dim)] hover:text-[var(--text)]"}`}>Questions paste karo</button>
+              <button type="button" aria-pressed={kind === "link"} onClick={() => setKind("link")} className={`rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors duration-200 ${kind === "link" ? "bg-[var(--text)] text-[var(--surface)]" : "bg-[var(--bg)] text-[var(--dim)] hover:text-[var(--text)]"}`}>Paper link</button>
+              <button type="button" aria-pressed={kind === "note"} onClick={() => setKind("note")} className={`rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors duration-200 ${kind === "note" ? "bg-[var(--text)] text-[var(--surface)]" : "bg-[var(--bg)] text-[var(--dim)] hover:text-[var(--text)]"}`}>Paste questions</button>
             </div>
             {kind === "link" ? (
-              <input {...FIELDS.addPyq.link} type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://… (Drive / college portal ka paper link)" aria-label="PYQ paper link" className="mt-3 min-h-11 w-full rounded-[14px] bg-[var(--bg)] px-4 text-[15px] ring-1 ring-transparent focus:ring-[var(--accent)]" />
+              <input {...FIELDS.addPyq.link} type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://… (paper link from Drive / college portal)" aria-label="PYQ paper link" className="mt-3 min-h-11 w-full rounded-[14px] bg-[var(--bg)] px-4 text-[15px] ring-1 ring-transparent focus:ring-[var(--accent)]" />
             ) : (
-              <textarea {...FIELDS.addPyq.note} rows={5} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Paper ke questions yahan paste karo…" aria-label="PYQ questions text" className="mt-3 w-full rounded-[14px] bg-[var(--bg)] px-4 py-3 text-[15px] ring-1 ring-transparent focus:ring-[var(--accent)]" />
+              <textarea {...FIELDS.addPyq.note} rows={5} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Paste the paper's questions here…" aria-label="PYQ questions text" className="mt-3 w-full rounded-[14px] bg-[var(--bg)] px-4 py-3 text-[15px] ring-1 ring-transparent focus:ring-[var(--accent)]" />
             )}
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <button type="submit" disabled={addPyq.isPending} className="btn-glow inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60">
-                <Plus size={15} aria-hidden /> {addPyq.isPending ? "Saving…" : "PYQ save karo"}
+                <Plus size={15} aria-hidden /> {addPyq.isPending ? "Saving…" : "Save PYQ"}
               </button>
-              {onGoTests && <span className="text-[13px] text-[var(--dim)]">Paper solve karke test dena ho to Tests tab mein mock test hai.</span>}
+              {onGoTests && <span className="text-[13px] text-[var(--dim)]">Want to take a test after solving the paper? There's a mock test in the Tests tab.</span>}
             </div>
             {formError && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{formError}</p>}
             {savedNote && !formError && <p className="mt-3 text-sm text-[var(--go)]">{savedNote}</p>}
@@ -3111,7 +3111,7 @@ function AddQuestionForm({ subjectId }: { subjectId: number }) {
 // ---------- Weekly report ----------
 // The last 7 days vs the 7 before, computed only from the person's own
 // logged data: sessions (incl. auto-logged Pomodoros), plan tasks, daily
-// quizzes and mock attempts — plus "kya reh gaya": overdue blocks and
+// quizzes and mock attempts — plus "what's left": overdue blocks and
 // the subjects with the most topics still left before their exam.
 function WeeklyReport({ data, today }: { data: State; today: string }) {
   const weekStart = addDaysISO(today, -6);
@@ -3158,14 +3158,14 @@ function WeeklyReport({ data, today }: { data: State; today: string }) {
       </h2>
       {!hasAnyData ? (
         <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">
-          Is hafte ka report banne ke liye pehle kuch logged hona chahiye — session log karo, Pomodoro chalao ya daily quiz do. Jaise-jaise data aayega, hafte bhar ka hisaab yahin dikhega.
+          This week's report needs something logged first — log a session, run a Pomodoro or take the daily quiz. As data comes in, the whole week's picture will show up here.
         </p>
       ) : (
         <>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
-              { label: "PADHAI IS HAFTE", value: `${Math.floor(weekMinutes / 60)}h ${weekMinutes % 60}m` },
-              { label: "PICHLE HAFTE SE", value: prevMinutes === 0 && weekMinutes === 0 ? "—" : delta === 0 ? "Same" : delta > 0 ? `+${delta}m ↑` : `${delta}m ↓` },
+              { label: "STUDY THIS WEEK", value: `${Math.floor(weekMinutes / 60)}h ${weekMinutes % 60}m` },
+              { label: "VS LAST WEEK", value: prevMinutes === 0 && weekMinutes === 0 ? "—" : delta === 0 ? "Same" : delta > 0 ? `+${delta}m ↑` : `${delta}m ↓` },
               { label: "SESSIONS", value: `${weekSessions.length}${pomodoros ? ` · ${pomodoros} 🍅` : ""}` },
               { label: "TASKS DONE", value: weekTasks.length ? `${weekTasksDone}/${weekTasks.length}` : "—" },
             ].map((stat) => (
@@ -3192,27 +3192,27 @@ function WeeklyReport({ data, today }: { data: State; today: string }) {
               ))}
             </div>
             <p className="mt-2 text-[13px] text-[var(--dim)]">
-              Daily goal: {data.dailyMinutes}m · Best day: {bestDay.minutes > 0 ? `${fmtDate(bestDay.date)} (${bestDay.minutes}m)` : "abhi koi din nahi"}
+              Daily goal: {data.dailyMinutes}m · Best day: {bestDay.minutes > 0 ? `${fmtDate(bestDay.date)} (${bestDay.minutes}m)` : "no day yet"}
               {quizAvg !== null && <> · Daily quiz average: {quizAvg}% ({weekQuizzes.length} quiz{weekQuizzes.length === 1 ? "" : "zes"})</>}
-              {weekMocks.length > 0 && <> · Mock tests: {weekMocks.length} ({weekMocks.reduce((s, a) => s + a.correct, 0)}/{weekMocks.reduce((s, a) => s + a.total, 0)} sahi)</>}
+              {weekMocks.length > 0 && <> · Mock tests: {weekMocks.length} ({weekMocks.reduce((s, a) => s + a.correct, 0)}/{weekMocks.reduce((s, a) => s + a.total, 0)} correct)</>}
             </p>
           </div>
 
           <div className="mt-5 border-t border-[var(--border)] pt-4">
-            <h3 className="text-sm font-bold">Kya reh gaya</h3>
+            <h3 className="text-sm font-bold">What's left</h3>
             {overdue.length === 0 && pendingBySubject.length === 0 ? (
-              <p className="mt-2 text-sm text-[var(--go)]">Kuch pending nahi — saare blocks aur topics up to date hain. 🎉</p>
+              <p className="mt-2 text-sm text-[var(--go)]">Nothing pending — all blocks and topics are up to date. 🎉</p>
             ) : (
               <ul className="mt-2 space-y-1.5 text-sm leading-relaxed">
                 {overdue.length > 0 && (
-                  <li><span className="font-semibold text-red-600 dark:text-red-400">{overdue.length} overdue block{overdue.length === 1 ? "" : "s"}</span> <span className="text-[var(--dim)]">— pichle dino ke blocks abhi tick nahi hue. Dashboard par “Overdue — catch up” mein milenge.</span></li>
+                  <li><span className="font-semibold text-red-600 dark:text-red-400">{overdue.length} overdue block{overdue.length === 1 ? "" : "s"}</span> <span className="text-[var(--dim)]">— blocks from past days that still aren't ticked. You'll find them in “Overdue — catch up” on the dashboard.</span></li>
                 )}
                 {pendingBySubject.slice(0, 4).map((r) => {
                   const daysLeft = daysBetween(today, r.subject.examDate);
                   return (
                     <li key={r.subject.id}>
                       <span className="font-semibold">{r.subject.code}</span>{" "}
-                      <span className="text-[var(--dim)]">— {r.pending}/{r.total} topics bache hain{daysLeft >= 0 ? `, exam ${daysLeft === 0 ? "aaj hai" : `${daysLeft} din mein`}` : ""}.</span>
+                      <span className="text-[var(--dim)]">— {r.pending}/{r.total} topics left{daysLeft >= 0 ? `, exam ${daysLeft === 0 ? "is today" : `in ${daysLeft} day${daysLeft === 1 ? "" : "s"}`}` : ""}.</span>
                     </li>
                   );
                 })}
@@ -4426,19 +4426,19 @@ function knownSourceFor(subject: Subject, topicTitle?: string): KnownSource | nu
   const name = subject.name.toLowerCase();
   const topic = (topicTitle ?? "").toLowerCase();
   if (code.includes("CSE101") || name.includes("python")) {
-    return { channel: "CodeWithHarry", why: "Tumhara Python ka tried-and-tested source — isi channel se tumhari revision plan thi." };
+    return { channel: "CodeWithHarry", why: "Your tried-and-tested source for Python — this is the channel your revision plan was built on." };
   }
   if (code.includes("CSE102") || name.includes("web")) {
-    return { channel: "Apna College", why: "Web Dev ke liye tumhara apna playlist source — HTML, CSS, Flexbox/Grid aur JavaScript yahi se planned tha." };
+    return { channel: "Apna College", why: "Your own playlist source for Web Dev — HTML, CSS, Flexbox/Grid and JavaScript were all planned from here." };
   }
   if (code.includes("ECE") || name.includes("electronic") || name.includes("digital logic")) {
-    return { channel: "Neso Academy", why: "Electronics ke liye tumhara apna source — Boolean algebra, number systems, K-map aur flip-flops yahi se planned the." };
+    return { channel: "Neso Academy", why: "Your own source for Electronics — Boolean algebra, number systems, K-map and flip-flops were all planned from here." };
   }
   if (code.includes("MAT") || name.includes("math") || name.includes("probability") || name.includes("statistics") || name.includes("algebra")) {
     if (LINEAR_ALGEBRA_WORDS.some((w) => topic.includes(w))) {
-      return { channel: "3Blue1Brown", why: "Linear Algebra ko visually samajhne ke liye tumhara apna source — Essence of Linear Algebra series." };
+      return { channel: "3Blue1Brown", why: "Your own source for understanding Linear Algebra visually — the Essence of Linear Algebra series." };
     }
-    return { channel: "NPTEL", why: "Probability aur Statistics ke liye tumhara apna lecture source." };
+    return { channel: "NPTEL", why: "Your own lecture source for Probability and Statistics." };
   }
   return null;
 }
@@ -4464,7 +4464,7 @@ function LearnHubView({ data, today, onGoSubjects }: { data: State; today: strin
     <div>
       <section className="px-2 pb-2 pt-8 text-center sm:pt-14">
         <h1 className="mx-auto max-w-2xl text-[40px] font-bold leading-[1.08] tracking-tight sm:text-[56px]">All your study material. One place.</h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-[var(--dim)]">Har topic ke liye recommended video source, tumhari handwritten notes ki photos, PYQ ke sabse repeated questions, koi bhi doubt ke liye Ask Preppo, aur exam se pehle ke liye last-minute prep — sab kuch yahi, tumhare apne subjects ke hisaab se.</p>
+        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-[var(--dim)]">A recommended video source for every topic, photos of your handwritten notes, the most repeated PYQ questions, Ask Preppo for any doubt, and last-minute prep before the exam — everything right here, organised around your own subjects.</p>
       </section>
       <AskPreppoCard data={data} />
       <VideoLessonsSection data={data} />
@@ -4489,7 +4489,7 @@ function AskPreppoCard({ data }: { data: State }) {
   return (
     <section aria-label="Ask Preppo" className="card mt-8 p-6 sm:p-7">
       <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><Sparkles size={20} aria-hidden className="text-[var(--accent)]" /> Ask Preppo</h2>
-      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Koi bhi doubt ho — concept, formula, program, ya "ye exam mein kaise aayega" — Preppo se poochho. Step-by-step samjhaya jayega, ek worked example aur ek exam tip ke saath. Subject chuno to jawab tumhare syllabus aur saved notes ke context mein milega.</p>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Any doubt at all — a concept, a formula, a program, or "how will this come in the exam" — ask Preppo. You'll get a step-by-step explanation, with a worked example and an exam tip. Pick a subject and the answer comes in the context of your syllabus and saved notes.</p>
       {chat.length > 0 && (
         <ul className="mt-5 space-y-4" aria-live="polite">
           {chat.map((m, i) => m.role === "user" ? (
@@ -4517,13 +4517,13 @@ function AskPreppoCard({ data }: { data: State }) {
           ))}
         </ul>
       )}
-      {ask.isPending && <p className="mt-4 text-sm text-[var(--dim)]">Preppo soch raha hai…</p>}
+      {ask.isPending && <p className="mt-4 text-sm text-[var(--dim)]">Preppo is thinking…</p>}
       <form
         className="mt-5 flex flex-wrap items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           const q = text.trim();
-          if (!q) { setError("Pehle apna doubt likho."); return; }
+          if (!q) { setError("Write your doubt first."); return; }
           setError("");
           setChat((c) => [...c, { role: "user", question: q }]);
           setText("");
@@ -4539,7 +4539,7 @@ function AskPreppoCard({ data }: { data: State }) {
         </label>
         <label className="block min-w-52 flex-1">
           <span className="sr-only">Your doubt</span>
-          <input {...FIELDS.askPreppo.question} type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Recursion samjha do, base case kya hota hai?" aria-label="Your doubt" className="min-h-12 w-full rounded-full bg-[var(--bg)] px-5 text-[15px]" />
+          <input {...FIELDS.askPreppo.question} type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Explain recursion — what is a base case?" aria-label="Your doubt" className="min-h-12 w-full rounded-full bg-[var(--bg)] px-5 text-[15px]" />
         </label>
         <button type="submit" disabled={ask.isPending} className="btn-glow min-h-12 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-white disabled:opacity-60">Ask Preppo</button>
       </form>
@@ -4567,7 +4567,7 @@ function VideoLessonsSection({ data }: { data: State }) {
   const [listError, setListError] = useState("");
   const add = useMutation({
     mutationFn: () => api.addVideoLesson({ subjectId: effSubject ?? 0, topicId: topicSel === "" ? null : Number(topicSel), title, url, note }),
-    onSuccess: () => { setTitle(""); setUrl(""); setNote(""); setTopicSel(""); setSavedNote("Video saved — ab ye is topic ke saath hamesha yahi milega."); invalidate(); },
+    onSuccess: () => { setTitle(""); setUrl(""); setNote(""); setTopicSel(""); setSavedNote("Video saved — it will always be here with this topic."); invalidate(); },
     onError: (e) => setFormError(e.message),
   });
   const remove = useMutation({
@@ -4617,7 +4617,7 @@ function VideoLessonsSection({ data }: { data: State }) {
   return (
     <section aria-label="Video lessons" className="card mt-4 p-6 sm:p-7">
       <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><MonitorPlay size={20} aria-hidden className="text-[var(--accent)]" /> Video lessons</h2>
-      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Har topic ke liye tumhara recommended source — wahi channels jinse tumhari revision plan thi. Kai topics ke liye PrepPilot ek specific verified video pick bhi deta hai, jo yahi play ho jati hai. Jahan pick nahi hai, wahan search button sirf YouTube search kholta hai — channel PrepPilot recommend karta hai, lekin best video tum khud chunte ho; jo sahi lage uska link yahi save kar lo, phir dobara dhundna nahi padega. {data.videoLessons.length > 0 && <>{watchedCount} of {data.videoLessons.length} saved videos watched.</>}</p>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Your recommended source for every topic — the same channels your revision plan was built on. For many topics PrepPilot also gives one specific verified video pick, which plays right here. Where there's no pick, the search button simply opens a YouTube search — PrepPilot recommends the channel, but you choose the best video yourself; save the link of the one that feels right and you won't have to hunt for it again. {data.videoLessons.length > 0 && <>{watchedCount} of {data.videoLessons.length} saved videos watched.</>}</p>
       <label className="mt-4 block max-w-xs">
         <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Subject</span>
         <select aria-label="Subject for video lessons" value={effSubject ?? ""} onChange={(e) => { setSubjectSel(e.target.value); setTopicSel(""); }} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm">
@@ -4627,7 +4627,7 @@ function VideoLessonsSection({ data }: { data: State }) {
       {subject && (
         <div className="mt-4">
           {subjectTopics.length === 0 ? (
-            <p className="rounded-[14px] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--dim)]">Is subject ke topics abhi nahi hain — Subjects tab mein syllabus se topics add karo, phir har topic ke liye yaha recommended video source milega.</p>
+            <p className="rounded-[14px] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--dim)]">This subject has no topics yet — add topics from the syllabus in the Subjects tab, and every topic will get a recommended video source here.</p>
           ) : (
             <ul className="space-y-2">
               {subjectTopics.map((t) => {
@@ -4642,7 +4642,7 @@ function VideoLessonsSection({ data }: { data: State }) {
                         {src ? (
                           <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]"><span className="font-semibold text-[var(--text)]">Recommended: {src.channel}</span> — {src.why}</p>
                         ) : (
-                          <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Is subject ke liye koi fixed source set nahi hai — topic ke naam se search karke best video chuno aur neeche save kar lo.</p>
+                          <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">No fixed source is set for this subject — search by the topic name, pick the best video and save it below.</p>
                         )}
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -4650,9 +4650,9 @@ function VideoLessonsSection({ data }: { data: State }) {
                         <a href={youtubeSearchUrl(src ? `${t.title} ${src.channel}` : `${t.title} ${subject.name}`)} target="_blank" rel="noreferrer" aria-label={`Search YouTube for "${t.title}"${src ? ` on ${src.channel}` : ""}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-semibold"><Search size={14} aria-hidden /> Search YouTube for this topic</a>
                       </div>
                     </div>
-                    {pick === "error" && <p className="mt-3 text-sm text-red-600 dark:text-red-400">Pick load nahi ho payi — dobara try karo, ya search se video dhundo.</p>}
+                    {pick === "error" && <p className="mt-3 text-sm text-red-600 dark:text-red-400">The pick couldn't load — try again, or find a video via search.</p>}
                     {pick && typeof pick === "object" && !pick.found && (
-                      <p className="mt-3 rounded-[12px] bg-[var(--surface)] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--dim)]">Is topic ke liye abhi koi verified PrepPilot pick nahi hai. Upar wale search button se YouTube par is topic ki videos dekho — jo best lage, use neeche save kar lo.</p>
+                      <p className="mt-3 rounded-[12px] bg-[var(--surface)] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--dim)]">There's no verified PrepPilot pick for this topic yet. Use the search button above to browse this topic's videos on YouTube — save the best one below.</p>
                     )}
                     {pick && typeof pick === "object" && pick.found && (
                       <div className="mt-3">
@@ -4691,14 +4691,14 @@ function VideoLessonsSection({ data }: { data: State }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (effSubject === null) { setFormError("Add a subject first."); return; }
-          if (!title.trim()) { setFormError("Video ka title likho — jaise “Python OOP in one shot”."); return; }
-          if (!/^https?:\/\/\S+$/i.test(url.trim())) { setFormError("Sahi video link paste karo (http:// ya https:// se shuru)."); return; }
+          if (!title.trim()) { setFormError("Write the video's title — like “Python OOP in one shot”."); return; }
+          if (!/^https?:\/\/\S+$/i.test(url.trim())) { setFormError("Paste a valid video link (starting with http:// or https://)."); return; }
           setFormError(""); setSavedNote("");
           add.mutate();
         }}
       >
         <h3 className="text-[15px] font-semibold tracking-tight">Save a video you found</h3>
-        <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Search se jo video sabse best lage, uska link yaha save kar do — topic ke saath jud jayega.</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Save the link of the video that looks best from your search — it will be attached to the topic.</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Topic (optional)</span>
             <select aria-label="Topic for this video (optional)" value={topicSel} onChange={(e) => setTopicSel(e.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm">
@@ -4714,7 +4714,7 @@ function VideoLessonsSection({ data }: { data: State }) {
           <input {...FIELDS.addVideoLesson.url} type="url" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Video link" placeholder="https://www.youtube.com/watch?v=…" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
         </label>
         <label className="mt-3 block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Note (optional)</span>
-          <input {...FIELDS.addVideoLesson.note} type="text" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Video note (optional)" placeholder="e.g. Sirf pehle 40 minute kaafi hain" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
+          <input {...FIELDS.addVideoLesson.note} type="text" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Video note (optional)" placeholder="e.g. Only the first 40 minutes are enough" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
         </label>
         <button type="submit" disabled={add.isPending} className="btn-glow mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Plus size={15} aria-hidden />{add.isPending ? "Saving…" : "Save video"}</button>
         {savedNote && <p className="mt-3 text-sm text-[var(--go)]">{savedNote}</p>}
@@ -4741,12 +4741,12 @@ function HandwrittenNotesSection({ data }: { data: State }) {
   const visible = data.handwrittenNotes.filter((n) => filterSubject === "" || n.subjectId === Number(filterSubject));
   const upload = useMutation({
     mutationFn: async () => {
-      if (!file) throw new Error("Pehle photo choose karo.");
-      if (file.size > 10 * 1024 * 1024) throw new Error("Photo 10 MB se badi hai — chhoti photo lo.");
+      if (!file) throw new Error("Choose a photo first.");
+      if (file.size > 10 * 1024 * 1024) throw new Error("The photo is bigger than 10 MB — use a smaller one.");
       const { dataBase64, mimeType } = await fileToBase64(file);
       return api.addHandwrittenNote({ subjectId: effSubject ?? 0, topicId: topicSel === "" ? null : Number(topicSel), title, dataBase64, mimeType });
     },
-    onSuccess: () => { setTitle(""); setFile(null); setTopicSel(""); setSavedNote("Handwritten notes saved — ab ye yahi milenge, phone gallery mein dhundna nahi padega."); invalidate(); },
+    onSuccess: () => { setTitle(""); setFile(null); setTopicSel(""); setSavedNote("Handwritten notes saved — they'll be right here now, no more hunting through your phone gallery."); invalidate(); },
     onError: (e) => setError(e.message),
   });
   const remove = useMutation({
@@ -4757,15 +4757,15 @@ function HandwrittenNotesSection({ data }: { data: State }) {
   return (
     <section aria-label="Handwritten notes" className="card mt-4 p-6 sm:p-7">
       <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><NotebookPen size={20} aria-hidden className="text-[var(--accent)]" /> Handwritten notes</h2>
-      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Apne haath ke likhe notes ki photo yaha save karo — subject aur topic ke saath. Exam se pehle gallery scroll nahi karni padegi; saari handwritten material ek jagah milegi.</p>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Save a photo of your handwritten notes here — filed under a subject and topic. Before the exam you won't have to scroll your gallery; all your handwritten material will be in one place.</p>
       <form
         aria-label="Upload handwritten notes"
         className="mt-5 rounded-[16px] bg-[var(--bg)] p-4 sm:p-5"
         onSubmit={(e) => {
           e.preventDefault();
           if (effSubject === null) { setError("Add a subject first."); return; }
-          if (!title.trim()) { setError("Notes ko title do — jaise “Unit 2 — Functions, page 1-2”."); return; }
-          if (!file) { setError("Pehle notes ki photo choose karo."); return; }
+          if (!title.trim()) { setError("Give the notes a title — like “Unit 2 — Functions, page 1-2”."); return; }
+          if (!file) { setError("Choose a photo of your notes first."); return; }
           setError(""); setSavedNote("");
           upload.mutate();
         }}
@@ -4784,7 +4784,7 @@ function HandwrittenNotesSection({ data }: { data: State }) {
           </label>
         </div>
         <label className="mt-3 block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Title</span>
-          <input {...FIELDS.addHandwrittenNote.title} type="text" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Handwritten notes title" placeholder="e.g. K-Map tricks — apne notes" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
+          <input {...FIELDS.addHandwrittenNote.title} type="text" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Handwritten notes title" placeholder="e.g. K-Map tricks — my notes" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm" />
         </label>
         <label className="mt-3 block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Photo of your notes</span>
           <span className="flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-3.5 text-sm text-[var(--dim)]">
@@ -4867,7 +4867,7 @@ function RepeatedQuestionsSection({ data }: { data: State }) {
   return (
     <section aria-label="Most repeated questions" className="card mt-4 p-6 sm:p-7">
       <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><Repeat size={20} aria-hidden className="text-[var(--accent)]" /> PYQ &amp; most repeated questions</h2>
-      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Jo question baar-baar PYQs mein aata hai, wahi sabse zyada marks dilata hai. Yaha tum apne saved papers se repeated questions track kar sakte ho — count tum khud set karte ho jab paper mein question dikhe, aur PrepPilot tumhare paste kiye gaye PYQs ko padhkar repeats nikaal bhi sakta hai.</p>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">The question that keeps coming back in PYQs is the one that earns the most marks. Here you can track repeated questions from your saved papers — you set the count yourself when a question shows up in a paper, and PrepPilot can also read your pasted PYQs and pull the repeats out for you.</p>
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="block">
           <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Subject</span>
@@ -4875,15 +4875,15 @@ function RepeatedQuestionsSection({ data }: { data: State }) {
             {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
           </select>
         </label>
-        <button type="button" disabled={analyze.isPending || effSubject === null} onClick={() => analyze.mutate()} className="btn-glow inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Sparkles size={15} aria-hidden />{analyze.isPending ? "Papers padh raha hoon…" : "Find repeats in my PYQs"}</button>
+        <button type="button" disabled={analyze.isPending || effSubject === null} onClick={() => analyze.mutate()} className="btn-glow inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Sparkles size={15} aria-hidden />{analyze.isPending ? "Reading your papers…" : "Find repeats in my PYQs"}</button>
       </div>
-      <p className="mt-2 text-[13px] text-[var(--dim)]">{subjectPyqs.length} PYQ paper{subjectPyqs.length === 1 ? "" : "s"} saved for this subject ({subjectPyqs.filter((p) => p.kind === "note").length} with pasted questions). Papers Dashboard ke “Exam countdown &amp; PYQ” section mein save hote hain.</p>
+      <p className="mt-2 text-[13px] text-[var(--dim)]">{subjectPyqs.length} PYQ paper{subjectPyqs.length === 1 ? "" : "s"} saved for this subject ({subjectPyqs.filter((p) => p.kind === "note").length} with pasted questions). Papers are saved in the Dashboard's “Exam countdown & PYQ” section.</p>
       {analysisError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{analysisError}</p>}
       {analysis && (
         <div className="mt-4 rounded-[16px] bg-[var(--bg)] px-4 py-4">
           <h3 className="text-[15px] font-semibold tracking-tight">Repeated across your {analysis.papersUsed} pasted paper{analysis.papersUsed === 1 ? "" : "s"}</h3>
           {analysis.repeated.length === 0 ? (
-            <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">In papers mein koi question repeat nahi mila. Aur saal ke papers paste karoge to pattern aur clear hoga.</p>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">No question repeats across these papers. Paste papers from more years and the pattern will get clearer.</p>
           ) : (
             <ul className="mt-2 space-y-2">
               {analysis.repeated.map((r, i) => (
@@ -4899,9 +4899,9 @@ function RepeatedQuestionsSection({ data }: { data: State }) {
       <div className="mt-5">
         <h3 className="text-[15px] font-semibold tracking-tight">Most repeated — your count {repeated.length > 0 && `(${repeated.length})`}</h3>
         {subjectQuestions.length === 0 ? (
-          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">Is subject ke practice questions abhi nahi hain — Practice tab mein apne topics se questions banao, phir jo PYQ mein dikhe uska count yaha badhao.</p>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">This subject has no practice questions yet — create questions from your topics in the Practice tab, then raise the count here for any that show up in a PYQ.</p>
         ) : repeated.length === 0 ? (
-          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">Abhi kisi question par repeat count nahi hai. Neeche apne questions par + dabakar count set karo jab wo kisi PYQ mein dikhe.</p>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">No question has a repeat count yet. Use + on your questions below to set the count when one shows up in a PYQ.</p>
         ) : (
           <ul className="mt-2 space-y-2">
             {repeated.map((q) => (
@@ -4952,7 +4952,7 @@ function LastMinutePrepSection({ data }: { data: State }) {
   return (
     <section aria-label="Last minute prep" className="card mt-4 p-6 sm:p-7">
       <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><Zap size={20} aria-hidden className="text-[var(--accent)]" /> Last minute prep</h2>
-      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Exam paas hai aur time kam? Subject chuno — PrepPilot tumhare apne material se ek crash sheet banayega: sabse pehle kya revise karna hai (unfinished + weak + sabse repeated pehle), tumhari saved formulas, rapid-fire questions aur ek timed plan. Bahar se kuch invent nahi hota.</p>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Exam close and time short? Pick a subject — PrepPilot builds a crash sheet from your own material: what to revise first (unfinished + weak + most repeated first), your saved formulas, rapid-fire questions and a timed plan. Nothing is invented from outside.</p>
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="block">
           <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Subject</span>
@@ -4960,7 +4960,7 @@ function LastMinutePrepSection({ data }: { data: State }) {
             {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
           </select>
         </label>
-        <button type="button" disabled={gen.isPending || effSubject === null} onClick={() => gen.mutate()} className="btn-glow inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Zap size={15} aria-hidden />{gen.isPending ? "Crash sheet ban rahi hai…" : `Make my ${subject?.code ?? ""} crash sheet`}</button>
+        <button type="button" disabled={gen.isPending || effSubject === null} onClick={() => gen.mutate()} className="btn-glow inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-white disabled:opacity-60"><Zap size={15} aria-hidden />{gen.isPending ? "Building crash sheet…" : `Make my ${subject?.code ?? ""} crash sheet`}</button>
       </div>
       {gen.error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{gen.error.message}</p>}
       {sheet && (
@@ -4982,7 +4982,7 @@ function LastMinutePrepSection({ data }: { data: State }) {
           </div>
           {sheet.keyFormulas.length > 0 && (
             <div>
-              <h3 className="text-[15px] font-semibold tracking-tight">Key formulas — tumhari sheet se</h3>
+              <h3 className="text-[15px] font-semibold tracking-tight">Key formulas — from your sheet</h3>
               <ul className="mt-2 space-y-1.5">
                 {sheet.keyFormulas.map((f, i) => <li key={i} className="rounded-[12px] bg-[var(--bg)] px-4 py-2.5 font-mono text-[13px] leading-relaxed">{f}</li>)}
               </ul>
@@ -4990,7 +4990,7 @@ function LastMinutePrepSection({ data }: { data: State }) {
           )}
           {sheet.rapidFire.length > 0 && (
             <div>
-              <h3 className="text-[15px] font-semibold tracking-tight">Rapid fire — khud ko test karo</h3>
+              <h3 className="text-[15px] font-semibold tracking-tight">Rapid fire — test yourself</h3>
               <ul className="mt-2 space-y-2">
                 {sheet.rapidFire.map((r, i) => {
                   const open = openRapid === i;

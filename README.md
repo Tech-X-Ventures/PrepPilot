@@ -1,139 +1,137 @@
-# PrepPilot — Localhost par chalao
+# PrepPilot — Run it on localhost
 
-Tech-X-Ventures ka pehla product, **PrepPilot** — AI study copilot jo syllabus/notes
-se daily revision plan aur practice questions banata hai. Ye folder tumhare apne
-computer par chalane ke liye hai.
+Tech-X-Ventures' first product, **PrepPilot** — an AI study copilot that builds
+a daily revision plan and practice questions from your syllabus and notes.
+This folder is for running it on your own computer.
 
-## Kya-kya kar sakta hai (current version)
+## What it can do (current version, v1.3.1)
 
-- **Subjects + exam dates** — 5 Semester 1 subjects pehle se seed hote hain
-- **Syllabus se topics** — paste karo ya file upload karo (PDF, Word .docx, .txt, .md)
-- **Daily revision plan + customised learning timetable** — apna start time,
-  roz ke minutes, focus block (25/45/60/90 min), break aur style
-  (Balanced / Exam first / Weak topics first / Rotation) set karo; har topic
-  ko date ke saath start–end time milta hai
-- **Practice questions** — apne topics se, khud bhi add kar sakte ho
-- **Mock test mode** — timer ke saath test, end mein score + history
-- **Flashcards** — flip cards, Know it / Still learning tracking
-- **Weak topics** — jahan galat hua, wo topics alag se dikhte hain
-- **UT tracker** — unit tests ki dates aur marks
-- **Formula sheet** — har subject ki formulas ek jagah
-- **Sources (NotebookLM-style)** — apne notes save karo, summary + key points +
-  FAQs banao, aur **Ask your notes** se sawal poochho — jawab sirf tumhare
-  notes se aata hai
-- **Notes upload** — notes paste ya file upload karo, usi se topics, questions
-  aur formulas banenge
-- **Pomodoro timer** — 25 min focus + 5 min break, auto study log mein jata hai
-- **Daily quiz** — roz 5 questions, weak topics pehle
-- **Weekly report** — pichle 7 din ka hisaab: minutes chart, comparison, kya reh gaya
-- **Syllabus tracker** — har subject ka completion %
-- **Exam countdown + PYQ** — har exam ka live countdown, apne PYQ save karne ki jagah
-- **Learn Hub** — naya tab: har topic ke liye **PrepPilot pick** (ek verified
-  YouTube video, app ke andar player + ek tap mein save), **handwritten notes**
-  ki photo upload, **PYQ & most repeated questions** (repeat counts + apne PYQ
-  papers se repeat analysis), **Ask Preppo** (doubt ka step-by-step jawab),
-  aur **last-minute prep** crash sheet — sab tumhare apne material se
-- **Install as app** — manifest + icons, phone par app ki tarah install hota hai
-- **Promotional mails** — dashboard par email signup (Product updates, New features,
-  Study tips & offers); mail bhejne wala box alag **'Send promotional mail'**
-  card mein hai jo sirf tumhe (owner ko) dikhta hai, mail tumhare apne mail app
-  se BCC mein jati hai (koi mail server connected nahi hai)
-- **Study log + progress/streaks** — sab kuch tumhare private workspace mein
+- **Subjects + exam dates** — your 5 Semester 1 subjects are seeded automatically
+- **Topics from your syllabus** — paste text or upload a file (PDF, Word .docx, .txt, .md)
+- **Daily revision plan + customised learning timetable** — set your start time,
+  daily minutes, focus block (25/45/60/90 min), break and style
+  (Balanced / Exam first / Weak topics first / Rotation); every topic gets
+  a start–end time with a date
+- **Practice questions** — generated from your topics; you can also add your own
+- **Mock test mode** — timed tests with a score and history at the end
+- **Flashcards** — flip cards with Know it / Still learning tracking
+- **Weak topics** — topics you got wrong are shown separately
+- **UT tracker** — unit test dates and marks
+- **Formula sheet** — all formulas for each subject in one place
+- **Sources (NotebookLM-style)** — save your notes, generate a summary + key points +
+  FAQs, and ask questions with **Ask your notes** — answers come only from your notes
+- **Notes upload** — paste notes or upload a file; topics, questions and
+  formulas are built from them
+- **Pomodoro timer** — 25 min focus + 5 min break, logged automatically to your study log
+- **Daily quiz** — 5 questions a day, weak topics first
+- **Weekly report** — the last 7 days at a glance: minutes chart, comparison, what is left
+- **Syllabus tracker** — completion % for each subject
+- **Exam countdown + PYQ** — a live countdown for every exam, plus a place to save your PYQs
+- **Learn Hub** — a new tab: a **PrepPilot pick** for every topic (one verified
+  YouTube video, with an in-app player + one-tap save), photo upload for
+  **handwritten notes**, **PYQ & most repeated questions** (repeat counts +
+  repeat analysis across your saved PYQ papers), **Ask Preppo** (step-by-step
+  answers to your doubts), and a **last-minute prep** crash sheet — all built
+  from your own material
+- **Install as app** — manifest + icons, so it installs on your phone like an app
+- **Promotional mails** — an email signup on the dashboard (Product updates, New features,
+  Study tips & offers); the box for sending mail is a separate
+  **'Send promotional mail'** card that only you (the owner) can see — mail goes
+  from your own mail app via BCC (no mail server is connected)
+- **Study log + progress/streaks** — everything in your private workspace
 
-## Kya-kya hai is folder mein
+## What's in this folder
 
-- `server.mjs` — Local server (Bun), frontend serve karta hai + `./actions` API chalata hai
-- `server-node.mjs` — Wahi server, **Node.js ke liye — Bun bilkul nahi chahiye**
-- `public/` — Bana hua (built) PrepPilot frontend, wahi jo Muse mein dikhta hai
-- `server/actions.js` — Asli server actions (bundled): subjects, plan, questions, log,
+- `server.mjs` — local server (Bun): serves the frontend and runs the `./actions` API
+- `server-node.mjs` — the same server, **for Node.js — no Bun needed at all**
+- `public/` — the built PrepPilot frontend, the same one you see in Muse
+- `server/actions.js` — the real server actions (bundled): subjects, plan, questions, log,
   timetable, mock tests, flashcards, sources, PYQ, promo mails, Learn Hub
-  (video picks, handwritten notes, Ask Preppo, last-minute prep) — sab kuch
-- `source/` — Poora original source code (React client + TypeScript server)
-- `drizzle/` — Database migrations (SQLite tables)
-- `data/` — Local database yahan banta hai (`data/preppilot.db`, first run par);
-  handwritten notes ki photos `data/blobs/` mein save hoti hain
-- `package.json` — Sirf `drizzle-orm` dependency
+  (video picks, handwritten notes, Ask Preppo, last-minute prep) — everything
+- `source/` — the full original source code (React client + TypeScript server)
+- `drizzle/` — database migrations (SQLite tables)
+- `data/` — the local database is created here (`data/preppilot.db`, on first run);
+  handwritten-notes photos are saved in `data/blobs/`
+- `package.json` — only the `drizzle-orm` dependency
 
-## Chalane ke steps (Windows / Mac / Linux — same)
+## How to run it (Windows / Mac / Linux — same)
 
-**Option A — Node se (Bun nahi chahiye, recommended):**
-Node 22.5+ chahiye, Node 24 LTS best hai. `node --version` se check karo.
+**Option A — with Node (no Bun needed, recommended):**
+You need Node 22.5+, Node 24 LTS is best. Check with `node --version`.
 ```
 cd preppilot-localhost
 npm install
 npm run start:node
 ```
-Node 22 par `node:sqlite` ka error aaye to ye chalao:
+If you get a `node:sqlite` error on Node 22, run this instead:
 `node --experimental-sqlite server-node.mjs`
 
-**Option B — Bun se:**
-Bun ek fast JavaScript runtime hai, Node ki tarah. Agar pehle se hai to skip karo.
-Bun ki official site se apne OS ke liye install command lo, phir terminal band
-karke dobara kholo, aur check karo: `bun --version`
+**Option B — with Bun:**
+Bun is a fast JavaScript runtime, like Node. Skip this if you already have it.
+Get the install command for your OS from Bun's official site, then close and
+reopen your terminal, and check with: `bun --version`
 ```
 cd preppilot-localhost
 bun install
 bun run start
 ```
 
-Dono mein browser mein ye kholo:
+In both cases, open this in your browser:
 ```
 http://localhost:3000
 ```
-Band karne ke liye terminal mein `Ctrl + C` dabao.
+To stop it, press `Ctrl + C` in the terminal.
 
-Port badalna ho to: `PORT=4000 npm run start:node` ya `PORT=4000 bun server.mjs` — phir localhost:4000 kholo.
+To change the port: `PORT=4000 npm run start:node` or `PORT=4000 bun server.mjs` — then open localhost:4000.
 
-## Tumhara data
+## Your data
 
-- Pehli baar server chalate hi tumhare 5 Semester 1 subjects seed honge:
+- The first time you start the server, your 5 Semester 1 subjects are seeded:
   CSE101 (14 Dec 2026), CSE102 (16 Dec), CSE103 (18 Dec), MAT001 (22 Dec),
-  ECE001 (24 Dec) — sab 10:00 AM – 12:30 PM.
-- Uske baad jo bhi add karoge — subjects, topics, plan, questions, study log —
-  wo sab `data/preppilot.db` mein save hota hai, tumhare computer par hi.
-- **Ye sirf tumhari personal copy hai.** Is folder ya `data/preppilot.db` ko
-  public mat karo / share mat karo, warna tumhare exam dates aur data dikh jayenge.
+  ECE001 (24 Dec) — all 10:00 AM – 12:30 PM.
+- Everything you add after that — subjects, topics, plan, questions, study log —
+  is saved in `data/preppilot.db`, on your computer only.
+- **This is your personal copy only.** Do not make this folder or `data/preppilot.db`
+  public or share it, or your exam dates and data will be visible to others.
 
-## Kya localhost par alag hoga (sach bata raha hoon)
+## What will be different on localhost (being honest)
 
-- **AI extract / generate:** Muse wale version mein asli AI syllabus se topics
-  nikalta hai aur questions banata hai. Localhost par AI nahi hai — server mein
-  ek local template fallback hai jo lines/units se topics nikalta hai, template
-  questions aur flashcards banata hai, aur study guide / Ask your notes ke liye
-  tumhare saved sources ko quote karta hai (jawab sources mein na mile to saaf
-  bol deta hai). Learn Hub mein bhi wahi fallback hai: Ask Preppo ka jawab ek
-  structured template hota hai (tumhare notes se milta-julta hissa quote karke),
-  last-minute sheet tumhare apne topics/formulas/questions ko rank karke banti
-  hai, aur repeat analysis sirf unhi questions ko gin-ta hai jo tumhare saved
-  PYQ papers mein same wording mein do ya zyada baar aaye hon. File se text
-  nikalna (PDF / .docx / .txt / .md) asli hai — wo local hi chalta hai.
-  Handwritten notes ki photos `data/blobs/` mein save hoti hain aur app mein
-  dikhti hain (koi OCR nahi hai — photo sirf photo hai). Baaki sab — subjects,
-  plan builder, timetable, questions add karna, study log, progress — bilkul
-  same kaam karta hai.
-- **Login:** PrepPilot mein koi login nahi hai — seedha dashboard khulta hai,
-  koi sign-in ya account nahi.
-- **Install as app / offline:** Install prompt aur home-screen app kaam karta hai,
-  par is localhost setup mein bhi service worker nahi hai, isliye guaranteed
-  offline khulna nahi hai — fresh data ke liye server chalu aur internet chahiye.
-- **Doosre users:** Localhost par sirf tum ho — owner workspace. Muse wale
-  version ki tarah har visitor ko alag khali workspace yahan nahi milega.
+- **AI extract / generate:** in the Muse version, real AI extracts topics from your
+  syllabus and writes questions. There is no AI on localhost — the server has a
+  local template fallback that extracts topics from lines/units, builds template
+  questions and flashcards, and quotes your saved sources for the study guide and
+  Ask your notes (and says so plainly when an answer isn't in your sources).
+  Learn Hub uses the same fallback: Ask Preppo answers are structured templates
+  (quoting the matching part of your notes), the last-minute sheet ranks your own
+  topics/formulas/questions, and repeat analysis only counts questions that appear
+  with the same wording twice or more across your saved PYQ papers. Extracting text
+  from files (PDF / .docx / .txt / .md) is real — it runs locally. Handwritten-notes
+  photos are saved in `data/blobs/` and shown in the app (there is no OCR — a photo
+  is just a photo). Everything else — subjects, plan builder, timetable, adding
+  questions, study log, progress — works exactly the same.
+- **Login:** PrepPilot has no login — the dashboard opens directly, with no
+  sign-in or account.
+- **Install as app / offline:** the install prompt and home-screen app work, but
+  there is no service worker in this localhost setup either, so opening offline is
+  not guaranteed — you need the server running and internet for fresh data.
+- **Other users:** on localhost there is only you — the owner workspace. Unlike the
+  Muse version, every visitor does not get a separate empty workspace here.
 
-## Agar kuch na chale
+## If something doesn't work
 
-- `bun: command not found` — terminal dobara kholo, ya Bun dobara install karo.
-  Node use kar rahe ho to Bun ki zaroorat hi nahi hai, `npm run start:node` chalao.
-- `node:sqlite` ka error aaye — Node 24 install karo, ya
-  `node --experimental-sqlite server-node.mjs` se chalao.
-- `Port 3000 already in use` — `PORT=4000 npm run start:node` se chalao.
-- Page khule par data na dikhe — terminal mein server ka error dekho aur
-  `http://localhost:3000/health` khol ke check karo, `{"ok":true}` aana chahiye.
-- Database reset karni ho — server band karo, `data/preppilot.db` delete karo,
-  dobara chalao (subjects phir se seed honge, baaki data delete ho jayega).
+- `bun: command not found` — reopen your terminal, or install Bun again.
+  If you use Node, you don't need Bun at all — run `npm run start:node`.
+- `node:sqlite` error — install Node 24, or run
+  `node --experimental-sqlite server-node.mjs`.
+- `Port 3000 already in use` — run `PORT=4000 npm run start:node`.
+- Page opens but no data shows — check the server error in the terminal and open
+  `http://localhost:3000/health` to check; it should return `{"ok":true}`.
+- To reset the database — stop the server, delete `data/preppilot.db`, and start
+  again (subjects will be seeded again; your other data will be deleted).
 
-## GitHub par daalna ho to
+## If you want to put it on GitHub
 
-`source/` wala code hi asli project hai. Usme `server.mjs`, `server-node.mjs` aur
-`public/` mat daalo — wo sirf localhost ke liye hai. `data/` ko bhi GitHub par
-mat daalo (apna personal data hai). `server/actions.js` bhi mat daalo — wo
-`source/server/src/actions.ts` se build hota hai.
+The code in `source/` is the real project. Don't add `server.mjs`, `server-node.mjs` or
+`public/` to it — those are only for localhost. Don't add `data/` to GitHub either
+(it's your personal data). Don't add `server/actions.js` either — it is built from
+`source/server/src/actions.ts`.
