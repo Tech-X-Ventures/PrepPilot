@@ -33,6 +33,7 @@
   --dim: #6e6e73;
   --border: #d2d2d7;
   --accent: #0071e3;
+  --on-accent: #ffffff;
   --accent-ink: #ffffff;
   --go: #1f7a38;
   --radius: 18px;
@@ -52,6 +53,7 @@
     --dim: #a1a1a6;
     --border: #424245;
     --accent: #2997ff;
+    --on-accent: #ffffff;
     --accent-ink: #ffffff;
     --go: #30d158;
   }

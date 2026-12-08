@@ -21,9 +21,12 @@
 //     sources for matching sentences, answers Ask Preppo doubts with a
 //     structured template built from your own notes, builds the
 //     last-minute prep sheet by ranking your own topics/formulas/
-//     questions, and finds repeated questions by matching exact lines
-//     across your saved PYQ papers. File text extraction (PDF / .docx /
-//     .txt / .md) is real — it runs locally inside the bundled actions.
+//     questions, builds a Topic Guide (summary + key points quoted from
+//     your own material for that topic; the worked example is left empty
+//     locally rather than invented), and finds repeated questions by
+//     matching exact lines across your saved PYQ papers. File text
+//     extraction (PDF / .docx / .txt / .md) is real — it runs locally
+//     inside the bundled actions.
 //   - ctx.blobs is local files under ./data/blobs, served at /blobs/…,
 //     so handwritten-notes photos you upload are stored on your computer
 //     and shown back in the app.
@@ -674,6 +677,39 @@ function generateLastMinutePrepLocal(material) {
   };
 }
 
+function generateTopicGuideLocal(prompt) {
+  // Topic Guide: short notes for ONE topic, drawn ONLY from the student's
+  // own saved material after the "\n---\n" separator (their sources,
+  // practice questions and formulas for that topic). Nothing is invented:
+  // the topic counts as covered only if its own words actually appear in
+  // that material, and the worked example is always empty locally — the
+  // local fallback cannot write a real example from the notes, so it
+  // leaves it out rather than inventing one.
+  const topicMatch = prompt.match(/for ONE topic: "([^"]+)"/);
+  const topic = (topicMatch?.[1] || "").trim();
+  const material = textAfterSep(prompt);
+  const words = topic
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 4);
+  const low = material.toLowerCase();
+  const covered = words.length > 0 && words.some((w) => low.includes(w));
+  if (!covered) return { covered: false, summary: "", keyPoints: [], example: "" };
+  const sentences = splitSentences(material.replace(/### [^\n]*/g, " "));
+  const summary = sentences.slice(0, 3).join(" ").slice(0, 2000);
+  const keyPoints = [];
+  for (const line of splitLines(material)) {
+    if (keyPoints.length >= 12) break;
+    if (line.startsWith("###")) continue;
+    const clean = line.replace(/^[\s•\-–—*#]+/, "").trim();
+    if (clean.length < 4 || clean.length > 500) continue;
+    if (keyPoints.includes(clean)) continue;
+    keyPoints.push(clean);
+  }
+  if (keyPoints.length === 0 && sentences[0]) keyPoints.push(sentences[0]);
+  return { covered: true, summary, keyPoints, example: "" };
+}
+
 const localInference = {
   async complete(prompt, opts) {
     let out;
@@ -697,6 +733,8 @@ const localInference = {
       out = askPreppoLocal(prompt);
     } else if (prompt.startsWith("Build a LAST-MINUTE prep sheet")) {
       out = generateLastMinutePrepLocal(textAfterSep(prompt));
+    } else if (prompt.startsWith("You are writing short study notes for ONE topic:")) {
+      out = generateTopicGuideLocal(prompt);
     } else {
       out = generateQuestionsLocal(prompt);
     }

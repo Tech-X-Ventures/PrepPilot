@@ -73024,6 +73024,21 @@ var bestVideoPickResponse = object({
   embedUrl: string2(),
   startSeconds: number2().int().nonnegative()
 });
+var topicGuideResponse = object({
+  topicId: number2(),
+  topicTitle: string2(),
+  subjectId: number2(),
+  pick: bestVideoPickResponse,
+  hasMaterial: boolean2(),
+  covered: boolean2(),
+  summary: string2(),
+  keyPoints: array(string2()),
+  example: string2(),
+  formulas: array(object({ title: string2(), formula: string2(), note: string2() })),
+  sourceTitles: array(string2()),
+  questionCount: number2(),
+  formulaCount: number2()
+});
 function parseDate(value) {
   const [y = 1970, m = 1, d = 1] = value.split("-").map(Number);
   return new Date(y, m - 1, d);
@@ -74831,6 +74846,114 @@ ${combined}`, {
       const url = `https://www.youtube.com/watch?v=${pick.videoId}${pick.startSeconds > 0 ? `&t=${pick.startSeconds}s` : ""}`;
       const embedUrl = `https://www.youtube-nocookie.com/embed/${pick.videoId}${pick.startSeconds > 0 ? `?start=${pick.startSeconds}` : ""}`;
       return { found: true, videoId: pick.videoId, title: pick.title, channel: pick.channel, url, embedUrl, startSeconds: pick.startSeconds };
+    }
+  }),
+  getTopicGuide: defineAction({
+    description: "Builds one Topic Guide for one of the caller's own topics: the curated PrepPilot video pick for that topic (same verified catalog as getBestVideoPick, found:false when none exists) plus study notes — summary, key points and a worked example — generated ONLY from the caller's own saved material for that topic (sources and practice questions saved for the topic or the whole subject, and formulas from their formula sheet). Formulas are copied verbatim from the sheet, never written by the model. When the material doesn't cover the topic, covered is false and the note sections come back empty so the UI can label them honestly as not in the user's material.",
+    request: object({
+      subjectId: number2().int().positive(),
+      topicId: number2().int().positive()
+    }),
+    response: topicGuideResponse,
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      const owned = await db.select({ id: subjects.id, code: subjects.code, name: subjects.name }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
+      const subject = owned[0];
+      if (!subject)
+        throw new Error("Subject not found");
+      const t = await db.select({ id: topics.id, subjectId: topics.subjectId, title: topics.title }).from(topics).where(eq(topics.id, args.topicId)).limit(1);
+      if (!t[0] || t[0].subjectId !== args.subjectId)
+        throw new Error("That topic doesn't belong to this subject.");
+      const topic = t[0];
+      const noPick = { found: false, videoId: "", title: "", channel: "", url: "", embedUrl: "", startSeconds: 0 };
+      const curated = curatedPickFor(subject.code, subject.name, topic.title);
+      const pick = curated ? {
+        found: true,
+        videoId: curated.videoId,
+        title: curated.title,
+        channel: curated.channel,
+        url: `https://www.youtube.com/watch?v=${curated.videoId}${curated.startSeconds > 0 ? `&t=${curated.startSeconds}s` : ""}`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${curated.videoId}${curated.startSeconds > 0 ? `?start=${curated.startSeconds}` : ""}`,
+        startSeconds: curated.startSeconds
+      } : noPick;
+      const [sourceRows, questionRowsAll, formulaRows] = await Promise.all([
+        db.select().from(sources).where(and(eq(sources.workspaceKey, key), eq(sources.subjectId, args.subjectId))).orderBy(asc(sources.id)),
+        db.select().from(questions).where(and(eq(questions.workspaceKey, key), eq(questions.subjectId, args.subjectId))).orderBy(asc(questions.id)),
+        db.select().from(formulas).where(and(eq(formulas.workspaceKey, key), eq(formulas.subjectId, args.subjectId))).orderBy(asc(formulas.id))
+      ]);
+      const topicSources = sourceRows.filter((s) => s.topicId === topic.id || s.topicId === null);
+      const questionRows = [
+        ...questionRowsAll.filter((q) => q.topicId === topic.id),
+        ...questionRowsAll.filter((q) => q.topicId === null)
+      ].slice(0, 25);
+      const topicWords = topic.title.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+      const linkedFormulas = formulaRows.filter((f) => f.topicId === topic.id);
+      const matchedFormulas = formulaRows.filter((f) => f.topicId === null && topicWords.some((w) => f.title.toLowerCase().includes(w)));
+      const selectedFormulas = [...linkedFormulas, ...matchedFormulas].slice(0, 10);
+      const formulaOut = (rows) => rows.map((f) => ({ title: f.title, formula: f.formula, note: f.note }));
+      const base = {
+        topicId: topic.id,
+        topicTitle: topic.title,
+        subjectId: subject.id,
+        pick,
+        sourceTitles: topicSources.map((s) => s.title),
+        questionCount: questionRows.length,
+        formulaCount: selectedFormulas.length
+      };
+      const hasMaterial = topicSources.length > 0 || questionRows.length > 0 || selectedFormulas.length > 0;
+      if (!hasMaterial) {
+        return { ...base, hasMaterial: false, covered: false, summary: "", keyPoints: [], example: "", formulas: [] };
+      }
+      const materialParts = [];
+      if (topicSources.length > 0) {
+        materialParts.push(topicSources.map((s) => `### Source: ${s.title}
+${s.content}`).join(`
+
+`).slice(0, 30000));
+      }
+      if (questionRows.length > 0) {
+        materialParts.push(`### Practice questions saved for this topic
+${questionRows.map((q) => `Q: ${q.question}
+A: ${q.answer}`).join(`
+
+`)}`);
+      }
+      if (selectedFormulas.length > 0) {
+        materialParts.push(`### Formulas from the student's formula sheet
+${selectedFormulas.map((f) => `${f.title}: ${f.formula}${f.note ? ` (${f.note})` : ""}`).join(`
+`)}`);
+      }
+      const result = await ctx.inference.complete(`You are writing short study notes for ONE topic: "${topic.title}" (subject: ${subject.name}). Use ONLY the student's own saved material below — do not add outside knowledge, facts, formulas, or examples.
+
+Rules:
+- First decide honestly: does this material actually cover the topic "${topic.title}"? If it does not — or only mentions it in passing — set covered to false and leave summary, keyPoints and example empty.
+- If covered is true: write a short summary paragraph of what the material says about this topic, the key points the student must remember, and ONE worked example — only if a worked example actually appears in the material; otherwise leave example empty. Never invent an example.
+
+---
+${materialParts.join(`
+
+`)}`, {
+        schema: object({
+          covered: boolean2(),
+          summary: string2().max(2000),
+          keyPoints: array(string2().min(1).max(500)).max(12),
+          example: string2().max(1500)
+        }),
+        timeout_secs: 120
+      });
+      if (!result.covered) {
+        return { ...base, hasMaterial: true, covered: false, summary: "", keyPoints: [], example: "", formulas: formulaOut(linkedFormulas) };
+      }
+      return {
+        ...base,
+        hasMaterial: true,
+        covered: true,
+        summary: result.summary,
+        keyPoints: result.keyPoints,
+        example: result.example,
+        formulas: formulaOut(selectedFormulas)
+      };
     }
   }),
   addHandwrittenNote: defineAction({

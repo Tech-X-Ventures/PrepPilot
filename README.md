@@ -4,7 +4,7 @@ Tech-X-Ventures' first product, **PrepPilot** — an AI study copilot that build
 a daily revision plan and practice questions from your syllabus and notes.
 This folder is for running it on your own computer.
 
-## What it can do (current version, v1.3.1)
+## What it can do (current version, v1.3.2)
 
 - **Subjects + exam dates** — your 5 Semester 1 subjects are seeded automatically
 - **Topics from your syllabus** — paste text or upload a file (PDF, Word .docx, .txt, .md)
@@ -32,7 +32,9 @@ This folder is for running it on your own computer.
   **handwritten notes**, **PYQ & most repeated questions** (repeat counts +
   repeat analysis across your saved PYQ papers), **Ask Preppo** (step-by-step
   answers to your doubts), and a **last-minute prep** crash sheet — all built
-  from your own material
+  from your own material. New: a **Topic Guide** for any topic — the video pick
+  plus study notes (summary, key points, formulas, worked example) drawn only
+  from your own saved sources, questions and formula sheet
 - **Install as app** — manifest + icons, so it installs on your phone like an app
 - **Promotional mails** — an email signup on the dashboard (Product updates, New features,
   Study tips & offers); the box for sending mail is a separate
@@ -47,7 +49,7 @@ This folder is for running it on your own computer.
 - `public/` — the built PrepPilot frontend, the same one you see in Muse
 - `server/actions.js` — the real server actions (bundled): subjects, plan, questions, log,
   timetable, mock tests, flashcards, sources, PYQ, promo mails, Learn Hub
-  (video picks, handwritten notes, Ask Preppo, last-minute prep) — everything
+  (video picks, Topic Guide, handwritten notes, Ask Preppo, last-minute prep) — everything
 - `source/` — the full original source code (React client + TypeScript server)
 - `drizzle/` — database migrations (SQLite tables)
 - `data/` — the local database is created here (`data/preppilot.db`, on first run);

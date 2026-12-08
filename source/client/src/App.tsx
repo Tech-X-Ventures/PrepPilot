@@ -225,7 +225,7 @@ export function App() {
     { id: "practice", label: "Practice", desc: "Questions, weak topics & answers", icon: Target },
     { id: "revise", label: "Revise", desc: "Flashcards & formula sheet", icon: Layers },
     { id: "sources", label: "Sources", desc: "Your notes, study guide & ask", icon: FileText },
-    { id: "learn", label: "Learn Hub", desc: "Videos, handwritten notes, Preppo & last-minute prep", icon: MonitorPlay },
+    { id: "learn", label: "Learn Hub", desc: "Topic guides, videos, handwritten notes, Preppo & last-minute prep", icon: MonitorPlay },
     { id: "tests", label: "Tests", desc: "Mock tests & unit tests", icon: ClipboardList },
     { id: "log", label: "Progress", desc: "Study log & streak", icon: TrendingUp },
   ];
@@ -4464,9 +4464,10 @@ function LearnHubView({ data, today, onGoSubjects }: { data: State; today: strin
     <div>
       <section className="px-2 pb-2 pt-8 text-center sm:pt-14">
         <h1 className="mx-auto max-w-2xl text-[40px] font-bold leading-[1.08] tracking-tight sm:text-[56px]">All your study material. One place.</h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-[var(--dim)]">A recommended video source for every topic, photos of your handwritten notes, the most repeated PYQ questions, Ask Preppo for any doubt, and last-minute prep before the exam — everything right here, organised around your own subjects.</p>
+        <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-[var(--dim)]">Pick a topic and get its video pick plus notes from your own material in the Topic Guide — alongside a recommended video source for every topic, photos of your handwritten notes, the most repeated PYQ questions, Ask Preppo for any doubt, and last-minute prep before the exam.</p>
       </section>
       <AskPreppoCard data={data} />
+      <TopicGuideSection data={data} />
       <VideoLessonsSection data={data} />
       <HandwrittenNotesSection data={data} />
       <RepeatedQuestionsSection data={data} />
@@ -4544,6 +4545,160 @@ function AskPreppoCard({ data }: { data: State }) {
         <button type="submit" disabled={ask.isPending} className="btn-glow min-h-12 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-white disabled:opacity-60">Ask Preppo</button>
       </form>
       {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+    </section>
+  );
+}
+
+type TopicGuide = ApiResponse<typeof api, "getTopicGuide">;
+
+function TopicGuideSection({ data }: { data: State }) {
+  const queryClient = useQueryClient();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ["state"] });
+  const [subjectSel, setSubjectSel] = useState<string>("");
+  const effSubject = subjectSel === "" ? (data.subjects[0]?.id ?? null) : Number(subjectSel);
+  const subject = data.subjects.find((s) => s.id === effSubject) ?? null;
+  const subjectTopics = data.topics.filter((t) => t.subjectId === effSubject);
+  const [topicSel, setTopicSel] = useState<string>("");
+  const effTopic = topicSel === "" ? (subjectTopics[0]?.id ?? null) : Number(topicSel);
+  const topic = subjectTopics.find((t) => t.id === effTopic) ?? null;
+  const [guide, setGuide] = useState<TopicGuide | null>(null);
+  const [error, setError] = useState("");
+  const build = useMutation({
+    mutationFn: () => api.getTopicGuide({ subjectId: effSubject ?? 0, topicId: effTopic ?? 0 }),
+    onSuccess: (r) => { setGuide(r); setError(""); },
+    onError: (e) => setError(e.message),
+  });
+  const savePick = useMutation({
+    mutationFn: (v: { topicId: number; title: string; url: string }) => api.addVideoLesson({ subjectId: effSubject ?? 0, topicId: v.topicId, title: v.title, url: v.url, note: "PrepPilot pick" }),
+    onSuccess: () => invalidate(),
+    onError: (e) => setError(e.message),
+  });
+  const src = subject && topic ? knownSourceFor(subject, topic.title) : null;
+  const savedForGuideTopic = guide ? data.videoLessons.filter((v) => v.topicId === guide.topicId) : [];
+  const pickSaved = guide?.pick.found ? savedForGuideTopic.some((v) => v.url === guide.pick.url) : false;
+  return (
+    <section aria-label="Topic Guide" className="card mt-4 p-6 sm:p-7">
+      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight"><BookOpen size={20} aria-hidden className="text-[var(--accent)]" /> Topic Guide</h2>
+      <p className="mt-1 max-w-lg text-sm leading-relaxed text-[var(--dim)]">Pick one topic and get everything for it in one place: the PrepPilot video pick and YouTube search for that topic, plus study notes — a summary, key points, formulas and a worked example — built only from your own saved sources, questions and formula sheet. Anything your material doesn't cover is labelled "Not in your material" instead of being made up.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Subject</span>
+          <select aria-label="Subject for topic guide" value={effSubject ?? ""} onChange={(e) => { setSubjectSel(e.target.value); setTopicSel(""); setGuide(null); setError(""); }} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm">
+            {data.subjects.map((s) => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Topic</span>
+          <select aria-label="Topic for topic guide" value={effTopic ?? ""} onChange={(e) => { setTopicSel(e.target.value); setGuide(null); setError(""); }} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm">
+            {subjectTopics.map((t) => <option key={t.id} value={t.id}>{t.unit ? `${t.unit} — ` : ""}{t.title}</option>)}
+          </select>
+        </label>
+      </div>
+      {subjectTopics.length === 0 ? (
+        <p className="mt-4 rounded-[14px] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--dim)]">This subject has no topics yet — add topics from the syllabus in the Subjects tab, then pick one here.</p>
+      ) : (
+        <button type="button" disabled={build.isPending || effTopic === null} onClick={() => { setError(""); build.mutate(); }} className="btn-glow mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-sm font-bold text-[var(--on-accent)] disabled:opacity-60"><BookOpen size={15} aria-hidden />{build.isPending ? "Building your guide…" : "Build topic guide"}</button>
+      )}
+      {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {guide && topic && subject && (
+        <div className="mt-6 space-y-6">
+          <div>
+            <h3 className="text-[15px] font-semibold tracking-tight">Watch — {guide.topicTitle}</h3>
+            {guide.pick.found ? (
+              <div className="mt-2.5">
+                <div className="aspect-video w-full overflow-hidden rounded-[14px] bg-black">
+                  <iframe src={guide.pick.embedUrl} title={guide.pick.title} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen loading="lazy" />
+                </div>
+                <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+                  <p className="min-w-0 flex-1 text-[13px] leading-relaxed"><span className="font-semibold">PrepPilot pick · {guide.pick.channel}: </span>{guide.pick.title}</p>
+                  <a href={guide.pick.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--accent)]">Watch on YouTube <ExternalLink size={13} aria-hidden className="shrink-0" /></a>
+                  {pickSaved ? (
+                    <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--go)]"><Check size={14} aria-hidden /> Saved</span>
+                  ) : (
+                    <button type="button" disabled={savePick.isPending} onClick={() => savePick.mutate({ topicId: guide.topicId, title: guide.pick.title, url: guide.pick.url })} aria-label={`Save PrepPilot's pick for "${guide.topicTitle}" to my videos`} className="btn-glow inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 text-[13px] font-bold text-[var(--on-accent)] disabled:opacity-60"><Plus size={14} aria-hidden /> Save this video</button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="mt-2.5 rounded-[12px] bg-[var(--bg)] px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--dim)]">There's no verified PrepPilot pick for this topic yet — use the search below to browse this topic's videos on YouTube{src ? ` on ${src.channel}` : ""} and save the best one in Video lessons.</p>
+            )}
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <a href={youtubeSearchUrl(src ? `${guide.topicTitle} ${src.channel}` : `${guide.topicTitle} ${subject.name}`)} target="_blank" rel="noreferrer" aria-label={`Search YouTube for "${guide.topicTitle}"${src ? ` on ${src.channel}` : ""}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--border)] px-4 text-[13px] font-semibold"><Search size={14} aria-hidden /> Search YouTube for this topic</a>
+              {src && <span className="text-[13px] text-[var(--dim)]">Recommended source: <span className="font-semibold text-[var(--text)]">{src.channel}</span></span>}
+            </div>
+            {savedForGuideTopic.length > 0 && (
+              <ul className="mt-3 space-y-2">
+                {savedForGuideTopic.map((v) => (
+                  <li key={v.id} className="rounded-[14px] bg-[var(--bg)] px-4 py-3">
+                    <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold leading-snug text-[var(--accent)]">{v.title}<ExternalLink size={13} aria-hidden className="shrink-0" /></a>
+                    {v.note && <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--dim)]">{v.note}</p>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <h3 className="text-[15px] font-semibold tracking-tight">Notes — from your own material</h3>
+            {!guide.hasMaterial ? (
+              <div className="glass border-dashed mt-2.5 rounded-[14px] px-4 py-4">
+                <p className="text-sm font-semibold">Not in your material yet</p>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">You haven't saved any sources, practice questions or formulas for this topic, so there are no notes to build. Add your notes for this topic in the Sources tab, or save questions and formulas for it — then build the guide again.</p>
+              </div>
+            ) : !guide.covered ? (
+              <div className="glass border-dashed mt-2.5 rounded-[14px] px-4 py-4">
+                <p className="text-sm font-semibold">Not in your material</p>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">Your saved material for {subject.code} — {guide.sourceTitles.length} source{guide.sourceTitles.length === 1 ? "" : "s"}, {guide.questionCount} question{guide.questionCount === 1 ? "" : "s"} and {guide.formulaCount} formula{guide.formulaCount === 1 ? "" : "s"} checked — doesn't cover "{guide.topicTitle}", so no notes are shown rather than invented ones. Add notes on this topic in the Sources tab and build again.</p>
+                {guide.formulas.length > 0 && (
+                  <div className="mt-3">
+                    <h4 className="text-[13px] font-semibold tracking-tight">Formulas you filed under this topic</h4>
+                    <ul className="mt-1.5 space-y-1.5">
+                      {guide.formulas.map((f, i) => (
+                        <li key={i} className="rounded-[10px] bg-[var(--bg)] px-3 py-2 text-sm leading-relaxed"><span className="font-semibold">{f.title}: </span><span className="font-mono text-[13px]">{f.formula}</span>{f.note && <span className="text-[var(--dim)]"> — {f.note}</span>}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="mt-2.5 space-y-4">
+                <div>
+                  <h4 className="text-[13px] font-semibold tracking-tight">Summary</h4>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{guide.summary}</p>
+                </div>
+                {guide.keyPoints.length > 0 && (
+                  <div>
+                    <h4 className="text-[13px] font-semibold tracking-tight">Key points</h4>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed">
+                      {guide.keyPoints.map((k, i) => <li key={i}>{k}</li>)}
+                    </ul>
+                  </div>
+                )}
+                <div>
+                  <h4 className="text-[13px] font-semibold tracking-tight">Formulas</h4>
+                  {guide.formulas.length > 0 ? (
+                    <ul className="mt-1.5 space-y-1.5">
+                      {guide.formulas.map((f, i) => (
+                        <li key={i} className="rounded-[10px] bg-[var(--bg)] px-3 py-2 text-sm leading-relaxed"><span className="font-semibold">{f.title}: </span><span className="font-mono text-[13px]">{f.formula}</span>{f.note && <span className="text-[var(--dim)]"> — {f.note}</span>}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">Not in your material — no formulas for this topic on your formula sheet yet.</p>
+                  )}
+                </div>
+                <div>
+                  <h4 className="text-[13px] font-semibold tracking-tight">Worked example</h4>
+                  {guide.example.trim() ? (
+                    <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{guide.example}</p>
+                  ) : (
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">Not in your material — your saved notes for this topic don't include a worked example.</p>
+                  )}
+                </div>
+                <p className="text-[13px] leading-relaxed text-[var(--dim)]">Built only from your saved material: {guide.sourceTitles.length > 0 ? <>sources — {guide.sourceTitles.join(", ")}; </> : null}{guide.questionCount} practice question{guide.questionCount === 1 ? "" : "s"} and {guide.formulaCount} formula{guide.formulaCount === 1 ? "" : "s"} for this topic.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

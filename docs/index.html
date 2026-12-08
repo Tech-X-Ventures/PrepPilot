@@ -477,7 +477,7 @@ function streakCount(){
 <script>
 "use strict";
 /* ============ UI state (not saved) ============ */
-var ui={view:"today",learnSubject:null,learnPlay:null,learnPlaySaved:null,pendingNoteImage:null,crash:null,expandedSubject:null,practiceSubject:null,practiceFilter:"all",reviseSubject:null,flashIdx:0,flashFlipped:false,flashTopic:"all",srcSelected:{},chat:[],guide:null,guideSelKey:"",quiz:null,pomo:{mode:"focus",running:false,left:25*60,focusMin:25,breakMin:5,subjectId:""},mock:null,pyqSubject:null,notesDraft:null,formulaDraft:null,syllabusDraft:null};
+var ui={view:"today",learnSubject:null,learnPlay:null,learnPlaySaved:null,topicGuideTopicId:null,topicGuidePlay:false,pendingNoteImage:null,crash:null,expandedSubject:null,practiceSubject:null,practiceFilter:"all",reviseSubject:null,flashIdx:0,flashFlipped:false,flashTopic:"all",srcSelected:{},chat:[],guide:null,guideSelKey:"",quiz:null,pomo:{mode:"focus",running:false,left:25*60,focusMin:25,breakMin:5,subjectId:""},mock:null,pyqSubject:null,notesDraft:null,formulaDraft:null,syllabusDraft:null};
 function nextExam(){var t=todayStr();var fut=state.subjects.filter(function(s){return s.examDate>=t});fut.sort(function(a,b){return a.examDate<b.examDate?-1:1});return fut[0]||null}
 function renderNav(){
   var links=TABS.map(function(t){return '<button type="button" class="'+(ui.view===t.id?"active":"")+'" data-action="goto" data-view="'+t.id+'">'+t.label+"</button>"}).join("");
@@ -1379,7 +1379,7 @@ function handleAction3(action,el){
   case "promo-copy":{var recips2=promoRecipients();if(!recips2.length){toast("There are no recipients in this audience.");break}if(navigator.clipboard)navigator.clipboard.writeText(recips2.join(", ")).then(function(){toast("Recipient list copied ("+recips2.length+").")});break}
   case "export-backup":{
     var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="preppilot-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Backup downloaded.");break}
-  case "wipe-all":askConfirm("Delete everything?","Subjects, topics, plan, questions, sources — everything will be removed from this browser. Export a backup first.","Delete everything",function(){state=emptyState();ui.chat=[];ui.guide=null;ui.srcSelected={};ui.learnPlay=null;ui.learnPlaySaved=null;ui.pendingNoteImage=null;ui.crash=null;save();renderAll();toast("Workspace cleared — fresh start.")});break;
+  case "wipe-all":askConfirm("Delete everything?","Subjects, topics, plan, questions, sources — everything will be removed from this browser. Export a backup first.","Delete everything",function(){state=emptyState();ui.chat=[];ui.guide=null;ui.srcSelected={};ui.learnPlay=null;ui.learnPlaySaved=null;ui.topicGuideTopicId=null;ui.topicGuidePlay=false;ui.pendingNoteImage=null;ui.crash=null;save();renderAll();toast("Workspace cleared — fresh start.")});break;
   }
 }
 var _h2=handleAction;
@@ -1508,13 +1508,116 @@ function savedForTopic(topicId,videoId,playlistId){
   return state.videoLessons.some(function(v){return v.topicId===topicId&&((videoId&&v.videoId===videoId)||(playlistId&&v.playlistId===playlistId))});
 }
 /* ============ LEARN HUB VIEW ============ */
+function topicWordsForGuide(topic){
+  if(!topic)return[];
+  return (topic.title||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(function(w){return w.length>2&&["the","and","for","with","introduction","basics"].indexOf(w)<0});
+}
+function textMatchesTopicWords(text,words){
+  if(!words.length||!text)return 0;
+  var low=(text||"").toLowerCase(),score=0;
+  words.forEach(function(w){if(low.indexOf(w)>=0)score++});
+  return score;
+}
+function buildTopicGuideNotes(sid,topic){
+  var words=topicWordsForGuide(topic);
+  var need=Math.max(1,Math.ceil(words.length*0.34));
+  var exactSources=state.sources.filter(function(s){return s.subjectId===sid&&s.topicId===topic.id});
+  var otherSources=state.sources.filter(function(s){return s.subjectId===sid&&s.topicId!==topic.id});
+  var relevantSentences=[],relevantLines=[],seenSent={};
+  function addSentencesFrom(text){
+    splitSentences(text).forEach(function(sent){
+      var k=sent.toLowerCase();if(seenSent[k])return;seenSent[k]=1;relevantSentences.push(sent);
+    });
+    (text||"").split(/\n+/).forEach(function(l){var t=cleanLine(l);if(t.length>=18&&t.length<=220)relevantLines.push(t)});
+  }
+  exactSources.forEach(function(s){addSentencesFrom(s.content)});
+  var scored=[];
+  otherSources.forEach(function(src){
+    splitSentences(src.content).forEach(function(sent){
+      var sc=textMatchesTopicWords(sent,words);
+      if(sc>=need)scored.push({sent:sent,score:sc});
+    });
+    (src.content||"").split(/\n+/).forEach(function(l){
+      var t=cleanLine(l);if(t.length>=18&&t.length<=220&&textMatchesTopicWords(t,words)>=need)relevantLines.push(t);
+    });
+    if(textMatchesTopicWords(src.title,words)>=1)addSentencesFrom(src.content);
+  });
+  scored.sort(function(a,b){return b.score-a.score});
+  scored.slice(0,8).forEach(function(x){var k=x.sent.toLowerCase();if(!seenSent[k]){seenSent[k]=1;relevantSentences.push(x.sent)}});
+  var dedupLines=[],seenLine={};
+  relevantLines.forEach(function(l){var k=l.toLowerCase();if(!seenLine[k]){seenLine[k]=1;dedupLines.push(l)}});
+  var summary=relevantSentences.length?relevantSentences.slice(0,4).join(" "):null;
+  var points=[];
+  if(dedupLines.length)points=dedupLines.slice(0,8);
+  else if(relevantSentences.length)points=relevantSentences.slice(0,8);
+  var topicFormulas=state.formulas.filter(function(f){
+    if(f.subjectId!==sid)return false;
+    if(f.topicId===topic.id)return true;
+    return textMatchesTopicWords((f.title||"")+" "+(f.formula||"")+" "+(f.note||""),words)>=1;
+  });
+  var topicQuestions=state.questions.filter(function(q){return q.subjectId===sid&&q.topicId===topic.id});
+  var exampleQ=topicQuestions.length?topicQuestions.slice().sort(function(a,b){return (b.answer||"").length-(a.answer||"").length})[0]:null;
+  if(!exampleQ){
+    var bestQ=null,bestSc=0;
+    state.questions.filter(function(q){return q.subjectId===sid}).forEach(function(q){
+      var sc=textMatchesTopicWords((q.question||"")+" "+(q.answer||""),words);
+      if(sc>bestSc){bestSc=sc;bestQ=q}
+    });
+    if(bestQ&&bestSc>=need)exampleQ=bestQ;
+  }
+  var hasAny=!!(summary||points.length||topicFormulas.length||exampleQ);
+  return{summary:summary,points:points,formulas:topicFormulas,example:exampleQ,hasAny:hasAny,sourceCount:exactSources.length+(scored.length?otherSources.length:0)};
+}
+function topicGuideHTML(sid,subj){
+  var tops=subjTopics(sid);
+  var h='<section class="card mt6" style="padding:24px 28px" aria-label="Topic Guide"><h2 class="sec">🧭 Topic Guide</h2><p class="dim small" style="margin:6px 0 0;max-width:640px;line-height:1.6">Pick one topic and get everything in one place — the verified video for it, plus study notes built <b style="color:var(--text)">only from your own material</b>: your saved sources, practice questions and formula sheet. Nothing is invented. Where your material does not cover the topic, it will say <b style="color:var(--text)">Not in your material</b> clearly.</p>';
+  if(!tops.length){h+='<div class="mt4">'+emptyHTML("Topics needed first","Add this subject\u2019s topics in the Subjects tab — then pick a topic here for its video and notes guide.")+"</div></section>";return h}
+  if(!ui.topicGuideTopicId||!topicById(ui.topicGuideTopicId)||topicById(ui.topicGuideTopicId).subjectId!==sid)ui.topicGuideTopicId=tops[0].id;
+  var selTopic=topicById(ui.topicGuideTopicId);
+  h+='<div class="form-row" style="margin-top:16px"><label class="field" style="margin-bottom:0"><span>Subject</span><input type="text" value="'+esc(subj.code+" — "+subj.name)+'" disabled /></label><label class="field" style="margin-bottom:0"><span>Topic</span><select id="topicGuideTopicSelect">'+tops.map(function(t){return '<option value="'+t.id+'"'+(t.id===selTopic.id?" selected":"")+'>'+esc(t.title)+(t.unit?" ("+esc(t.unit)+")":"")+"</option>"}).join("")+'</select></label></div><button class="btn primary" type="button" data-action="topic-guide-show" style="margin-top:14px">Show Topic Guide</button>';
+  if(selTopic){
+    var pick=getVideoPick(selTopic,subj),ch=recommendedChannel(selTopic,subj),isSaved=pick?savedForTopic(selTopic.id,pick.videoId,pick.playlistId):false;
+    var guide=buildTopicGuideNotes(sid,selTopic);
+    h+='<div style="margin-top:20px;border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent);padding-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">'+esc(selTopic.title)+'</b>'+(selTopic.unit?'<span class="badge grey">'+esc(selTopic.unit)+"</span>":"")+'</div>';
+    /* Video part */
+    h+='<h3 class="sub" style="margin-top:18px">🎬 Video for this topic</h3>';
+    if(pick){
+      h+='<p class="small" style="margin:8px 0 0"><span class="badge blue">PrepPilot pick</span> <b>'+esc(pick.title)+'</b> <span class="dim">· '+esc(pick.channel)+'</span>'+(isSaved?' <span class="badge green">Saved ✓</span>':"")+"</p>";
+      if(ui.topicGuidePlay)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(pick)+'" title="'+esc(pick.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="topic-guide-play">'+(ui.topicGuidePlay?"Close player":"▶ Play PrepPilot pick")+'</button>'+(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="topic-guide-save-pick" data-id="'+selTopic.id+'">＋ Save video</button>')+'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener">Open on YouTube →</a><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener">🔍 Search YouTube for this topic</a></div><p class="dim" style="font-size:12.5px;margin:8px 0 0">Search is separate from the pick — PrepPilot '+(ch?"recommends "+esc(ch):"does not recommend a channel")+", you choose the video there.</p>";
+    } else {
+      h+='<p class="small" style="margin:8px 0 0"><span class="badge amber">Not in your material</span> <span class="dim">— for video, read: no verified pick yet.</span></p><p class="small dim" style="margin:8px 0 0;line-height:1.6">There is no verified PrepPilot pick for this topic yet — no fake link will be created. Use search to '+(ch?esc(ch)+" channel\u2019s ":"")+'choose a video yourself, then save it from “Add your own video” in Video lessons below.</p><div style="margin-top:10px"><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener">🔍 Search YouTube for this topic</a> <span class="dim" style="font-size:12.5px">PrepPilot '+(ch?esc(ch)+" is recommended":"does not recommend a channel")+" — you choose the video.</span></div>";
+    }
+    /* Notes part */
+    h+='<h3 class="sub" style="margin-top:22px">📝 Study notes — from your material only</h3>';
+    if(!guide.hasAny){
+      h+='<div style="margin-top:10px;background:var(--bg);border-radius:14px;padding:14px 16px"><span class="badge amber">Not in your material</span><p class="small" style="margin:8px 0 0;line-height:1.6">Your saved sources, practice questions and formula sheet do not cover “'+esc(selTopic.title)+'” yet — so no notes have been made up for it. Add notes for this topic in <b>Sources</b>, generate questions in <b>Practice</b>, or add a formula in <b>Revise</b>, then open this guide again.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" type="button" data-action="goto" data-view="sources">Add notes in Sources →</button><button class="btn small ghost" type="button" data-action="goto" data-view="practice">Go to Practice →</button></div></div>';
+    } else {
+      h+='<div style="margin-top:10px"><span class="badge green">From your material</span> <span class="dim small">Built only from your sources, questions and formulas for this subject — nothing added from outside.</span></div>';
+      h+='<h4 style="font-size:14px;margin:16px 0 0">Summary</h4>';
+      if(guide.summary)h+='<p style="font-size:14.5px;line-height:1.65;margin:6px 0 0">'+esc(guide.summary)+"</p>";
+      else h+='<p class="small" style="margin:6px 0 0"><span class="badge amber">Not in your material</span> <span class="dim">No summary could be built — your sources do not have enough connected text for this topic.</span></p>';
+      h+='<h4 style="font-size:14px;margin:16px 0 0">Key points</h4>';
+      if(guide.points.length)h+='<ul style="margin:6px 0 0;padding-left:20px;line-height:1.65;font-size:14.5px">'+guide.points.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+"</ul>";
+      else h+='<p class="small" style="margin:6px 0 0"><span class="badge amber">Not in your material</span> <span class="dim">No key points found for this topic in your sources.</span></p>';
+      h+='<h4 style="font-size:14px;margin:16px 0 0">Formulas</h4>';
+      if(guide.formulas.length)h+=guide.formulas.map(function(f){return '<div class="topic-row" style="background:var(--bg);margin-top:7px"><span class="tt"><b>'+esc(f.title)+'</b> — <span style="font-family:ui-monospace,monospace">'+esc(f.formula)+"</span>"+(f.note?' <span class="dim">· '+esc(f.note)+"</span>":"")+"</span></div>"}).join("");
+      else h+='<p class="small" style="margin:6px 0 0"><span class="badge amber">Not in your material</span> <span class="dim">No formula for this topic is on your formula sheet yet — add one in the Revise tab.</span></p>';
+      h+='<h4 style="font-size:14px;margin:16px 0 0">Worked example</h4>';
+      if(guide.example)h+='<div class="qcard" style="margin-top:8px"><div class="q-text" style="font-size:14.5px">'+esc(guide.example.question)+'</div><div style="font-size:14px;margin-top:8px;line-height:1.6;white-space:pre-wrap">'+esc(guide.example.answer)+"</div><div class=\"q-meta\">From your practice questions for this topic</div></div>";
+      else h+='<p class="small" style="margin:6px 0 0"><span class="badge amber">Not in your material</span> <span class="dim">No worked example found — you have no practice question with a model answer for this topic yet. Generate questions in Practice.</span></p>';
+    }
+    h+="</div>";
+  }
+  return h+"</section>";
+}
 function viewLearn(){
-  var h='<section class="hero"><h1>Learn Hub.</h1><p class="lede">The most useful video for every topic, your handwritten notes, the most repeated questions, doubts with Preppo, and a crash sheet before the exam — all in one place.</p></section>';
+  var h='<section class="hero"><h1>Learn Hub.</h1><p class="lede">Start with the Topic Guide — video and notes for one topic in one place — plus the most useful video for every topic, your handwritten notes, the most repeated questions, doubts with Preppo, and a crash sheet before the exam.</p></section>';
   if(!state.subjects.length){h+='<div class="card mt6" style="padding:28px;text-align:center"><h2 class="sec" style="font-size:18px">Learn Hub</h2><p class="dim small" style="margin:8px auto 0;max-width:420px">Add a subject first — video picks and everything else is built from your subjects and topics.</p><div style="margin-top:16px"><button class="btn primary" type="button" data-action="goto" data-view="subjects">Add a subject</button></div></div>';return h}
   ui.learnSubject=effSubject(ui.learnSubject,state.subjects);
   var sid=ui.learnSubject,subj=subjById(sid);
   h+='<div class="mt6"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 class="sub" style="color:var(--dim);text-transform:uppercase;font-size:13px;letter-spacing:.05em">Choose subject</h3><span class="small dim">'+esc(subj.code)+" — "+esc(subj.name)+'</span></div><div style="margin-top:10px">'+subjectChips(sid,"learn-subject")+"</div></div>";
-  h+=learnVideosHTML(sid,subj)+learnNotesHTML(sid)+learnRepeatedHTML(sid,subj)+learnPreppoHTML(sid,subj)+learnCrashHTML(sid,subj);
+  h+=topicGuideHTML(sid,subj)+learnVideosHTML(sid,subj)+learnNotesHTML(sid)+learnRepeatedHTML(sid,subj)+learnPreppoHTML(sid,subj)+learnCrashHTML(sid,subj);
   return h;
 }
 function learnVideosHTML(sid,subj){
@@ -1679,7 +1782,16 @@ function handleNoteImageFile(input){
 function handleAction4(action,el){
   var id=el.getAttribute("data-id");
   switch(action){
-  case "learn-subject":ui.learnSubject=id;ui.learnPlay=null;ui.learnPlaySaved=null;ui.crash=null;renderAll();break;
+  case "learn-subject":ui.learnSubject=id;ui.learnPlay=null;ui.learnPlaySaved=null;ui.topicGuideTopicId=null;ui.topicGuidePlay=false;ui.crash=null;renderAll();break;
+  case "topic-guide-show":{var sel=document.getElementById("topicGuideTopicSelect");if(sel&&sel.value)ui.topicGuideTopicId=sel.value;ui.topicGuidePlay=false;renderAll();toast("Topic Guide updated — video and notes for this topic are below.");break}
+  case "topic-guide-play":ui.topicGuidePlay=!ui.topicGuidePlay;renderAll();break;
+  case "topic-guide-save-pick":{
+    var tgTopic=topicById(id);if(!tgTopic)break;
+    var tgSubj=subjById(tgTopic.subjectId);var tgPick=getVideoPick(tgTopic,tgSubj);
+    if(!tgPick){toast("There is no verified pick for this topic.");break}
+    if(savedForTopic(tgTopic.id,tgPick.videoId,tgPick.playlistId)){toast("This video is already saved.");break}
+    state.videoLessons.unshift({id:uid(),subjectId:tgTopic.subjectId,topicId:tgTopic.id,title:tgPick.title,url:tgPick.watch,videoId:tgPick.videoId,playlistId:tgPick.playlistId,start:tgPick.start||0,channel:tgPick.channel});
+    save();renderAll();toast("Video saved ✓ — find it in Saved videos below.");break}
   case "learn-play":ui.learnPlay=ui.learnPlay===id?null:id;renderAll();break;
   case "learn-play-saved":ui.learnPlaySaved=ui.learnPlaySaved===id?null:id;renderAll();break;
   case "learn-save-pick":{
@@ -1736,6 +1848,7 @@ var _hPrev=handleAction;
 handleAction=function(action,el){_hPrev(action,el);handleAction4(action,el)};
 document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="learnNoteFile")handleNoteImageFile(e.target);
+  if(e.target&&e.target.id==="topicGuideTopicSelect"){ui.topicGuideTopicId=e.target.value;ui.topicGuidePlay=false;renderAll()}
 });
 document.addEventListener("keydown",function(e){
   if(e.key==="Enter"&&e.target&&e.target.id==="preppoInput"){e.preventDefault();var sid=ui.learnSubject;if(sid)handleAction4("preppo-ask",{getAttribute:function(){return sid}})}
