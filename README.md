@@ -138,5 +138,5 @@ out `node_modules/` and `data/` (your personal database), plus any `.env` file.
 `public/`, `server.mjs`, `server-node.mjs` and `server/actions.js` are part of
 the runnable package and belong in the repo; `server/actions.js` is built from
 `source/server/src/actions.ts`, so rebuild it whenever you change the server
-source. The live site at https://tech-x-ventures.github.io/PrepPilot/ is
+source. The live site at <a href="https://tech-x-ventures.github.io/PrepPilot/" target="_blank" rel="noopener noreferrer">https://tech-x-ventures.github.io/PrepPilot/</a> is
 served from `docs/index.html` (the standalone app file), not from this package.
