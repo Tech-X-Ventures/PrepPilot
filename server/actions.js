@@ -27,7 +27,7 @@ var __esm = (fn, res, err) => () => {
 };
 var __require = /* @__PURE__ */ createRequire(import.meta.url);
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/unpdf/dist/pdfjs.mjs
+// ../node_modules/unpdf/dist/pdfjs.mjs
 var exports_pdfjs = {};
 __export(exports_pdfjs, {
   AbortException: () => AbortException,
@@ -38299,7 +38299,7 @@ var init_pdfjs = __esm(() => {
   globalThis._pdfjsTestingUtils = { HighlightOutliner }, globalThis.pdfjsLib = { AbortException, AnnotationEditorLayer, AnnotationEditorParamsType: Xl, AnnotationEditorType: Hl, AnnotationEditorUIManager, AnnotationLayer, AnnotationMode: jl, AnnotationType: Zl, applyOpacity, build: hh, ColorPicker, createValidAbsoluteUrl, CSSConstants, DOMSVGFactory, DrawLayer, FeatureTest: util_FeatureTest, fetchData, findContrastColor, getDocument, getFilenameFromUrl, getPdfFilenameFromUrl, getRGB, getUuid, getXfaPageViewport, GlobalWorkerOptions, ImageKind: Jl, InvalidPDFException, isDataScheme, isPdfFile, isValidExplicitDest: Cc, MathClamp, noContextMenu, normalizeUnicode, OPS: sc, OutputScale, PasswordResponses: hc, PDFDataRangeTransport, PDFDateString, PDFWorker, PermissionFlag: ql, PixelsPerInch, RenderingCancelledException, renderRichText, ResponseException, setLayerDimensions, shadow, SignatureExtractor, stopEvent, SupportedImageMimeTypes: yc, TextLayer, TouchManager, updateUrlHash, Util, VerbosityLevel: ac, version: lh, XfaLayer };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/underscore/underscore-node-f.cjs
+// ../node_modules/underscore/underscore-node-f.cjs
 var require_underscore_node_f = __commonJS(function(exports2) {
   Object.defineProperty(exports2, "__esModule", { value: true });
   var VERSION = "1.13.8";
@@ -39993,13 +39993,13 @@ __p+='`;
   exports2.zip = zip;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/underscore/underscore-node.cjs
+// ../node_modules/underscore/underscore-node.cjs
 var require_underscore_node = __commonJS(function(exports2, module2) {
   var underscoreNodeF = require_underscore_node_f();
   module2.exports = underscoreNodeF._;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/es5.js
+// ../node_modules/bluebird/js/release/es5.js
 var require_es5 = __commonJS(function(exports2, module2) {
   var isES5 = function() {
     return this === undefined;
@@ -40081,7 +40081,7 @@ var require_es5 = __commonJS(function(exports2, module2) {
   var ArrayIsArray;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/util.js
+// ../node_modules/bluebird/js/release/util.js
 var require_util = __commonJS(function(exports, module) {
   var es5 = require_es5();
   var canEvaluate = typeof navigator == "undefined";
@@ -40414,7 +40414,7 @@ var require_util = __commonJS(function(exports, module) {
   module.exports = ret;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/schedule.js
+// ../node_modules/bluebird/js/release/schedule.js
 var require_schedule = __commonJS(function(exports2, module2) {
   var util = require_util();
   var schedule;
@@ -40481,7 +40481,7 @@ var require_schedule = __commonJS(function(exports2, module2) {
   module2.exports = schedule;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/queue.js
+// ../node_modules/bluebird/js/release/queue.js
 var require_queue = __commonJS(function(exports2, module2) {
   function arrayMove(src, srcIndex, dst, dstIndex, len) {
     for (var j = 0;j < len; ++j) {
@@ -40546,7 +40546,7 @@ var require_queue = __commonJS(function(exports2, module2) {
   module2.exports = Queue;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/async.js
+// ../node_modules/bluebird/js/release/async.js
 var require_async = __commonJS(function(exports2, module2) {
   var firstLineError;
   try {
@@ -40700,7 +40700,7 @@ var require_async = __commonJS(function(exports2, module2) {
   module2.exports.firstLineError = firstLineError;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/errors.js
+// ../node_modules/bluebird/js/release/errors.js
 var require_errors = __commonJS(function(exports2, module2) {
   var es52 = require_es5();
   var Objectfreeze = es52.freeze;
@@ -40815,7 +40815,7 @@ var require_errors = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/thenables.js
+// ../node_modules/bluebird/js/release/thenables.js
 var require_thenables = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL) {
     var util = require_util();
@@ -40896,7 +40896,7 @@ var require_thenables = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/promise_array.js
+// ../node_modules/bluebird/js/release/promise_array.js
 var require_promise_array = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, tryConvertToPromise, apiRejection, Proxyable) {
     var util = require_util();
@@ -41057,7 +41057,7 @@ var require_promise_array = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/context.js
+// ../node_modules/bluebird/js/release/context.js
 var require_context = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     var longStackTraces = false;
@@ -41128,7 +41128,7 @@ var require_context = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/debuggability.js
+// ../node_modules/bluebird/js/release/debuggability.js
 var require_debuggability = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, Context) {
     var getDomain = Promise2._getDomain;
@@ -41951,7 +41951,7 @@ var require_debuggability = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/finally.js
+// ../node_modules/bluebird/js/release/finally.js
 var require_finally = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, tryConvertToPromise) {
     var util = require_util();
@@ -42042,7 +42042,7 @@ var require_finally = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/catch_filter.js
+// ../node_modules/bluebird/js/release/catch_filter.js
 var require_catch_filter = __commonJS(function(exports2, module2) {
   module2.exports = function(NEXT_FILTER) {
     var util = require_util();
@@ -42084,7 +42084,7 @@ var require_catch_filter = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/nodeback.js
+// ../node_modules/bluebird/js/release/nodeback.js
 var require_nodeback = __commonJS(function(exports2, module2) {
   var util = require_util();
   var maybeWrapAsError2 = util.maybeWrapAsError;
@@ -42138,7 +42138,7 @@ var require_nodeback = __commonJS(function(exports2, module2) {
   module2.exports = nodebackForPromise;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/method.js
+// ../node_modules/bluebird/js/release/method.js
 var require_method = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, tryConvertToPromise, apiRejection, debug) {
     var util = require_util();
@@ -42189,7 +42189,7 @@ var require_method = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/bind.js
+// ../node_modules/bluebird/js/release/bind.js
 var require_bind = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, tryConvertToPromise, debug) {
     var calledBind = false;
@@ -42252,7 +42252,7 @@ var require_bind = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/cancel.js
+// ../node_modules/bluebird/js/release/cancel.js
 var require_cancel = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, apiRejection, debug) {
     var util = require_util();
@@ -42370,7 +42370,7 @@ var require_cancel = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/direct_resolve.js
+// ../node_modules/bluebird/js/release/direct_resolve.js
 var require_direct_resolve = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     function returner() {
@@ -42416,7 +42416,7 @@ var require_direct_resolve = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/synchronous_inspection.js
+// ../node_modules/bluebird/js/release/synchronous_inspection.js
 var require_synchronous_inspection = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     function PromiseInspection(promise) {
@@ -42505,7 +42505,7 @@ var require_synchronous_inspection = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/join.js
+// ../node_modules/bluebird/js/release/join.js
 var require_join = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, tryConvertToPromise, INTERNAL, async, getDomain) {
     var util = require_util();
@@ -42660,7 +42660,7 @@ var require_join = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/map.js
+// ../node_modules/bluebird/js/release/map.js
 var require_map = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, apiRejection, tryConvertToPromise, INTERNAL, debug) {
     var getDomain = Promise2._getDomain;
@@ -42802,7 +42802,7 @@ var require_map = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/call_get.js
+// ../node_modules/bluebird/js/release/call_get.js
 var require_call_get = __commonJS(function(exports2, module2) {
   var cr = Object.create;
   if (cr) {
@@ -42926,7 +42926,7 @@ var require_call_get = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/using.js
+// ../node_modules/bluebird/js/release/using.js
 var require_using = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, apiRejection, tryConvertToPromise, createContext, INTERNAL, debug) {
     var util = require_util();
@@ -43121,7 +43121,7 @@ var require_using = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/timers.js
+// ../node_modules/bluebird/js/release/timers.js
 var require_timers = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, debug) {
     var util = require_util();
@@ -43205,7 +43205,7 @@ var require_timers = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/generators.js
+// ../node_modules/bluebird/js/release/generators.js
 var require_generators = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, apiRejection, INTERNAL, tryConvertToPromise, Proxyable, debug) {
     var errors = require_errors();
@@ -43403,7 +43403,7 @@ var require_generators = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/nodeify.js
+// ../node_modules/bluebird/js/release/nodeify.js
 var require_nodeify = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     var util = require_util();
@@ -43452,7 +43452,7 @@ var require_nodeify = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/promisify.js
+// ../node_modules/bluebird/js/release/promisify.js
 var require_promisify = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL) {
     var THIS = {};
@@ -43717,7 +43717,7 @@ var require_promisify = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/props.js
+// ../node_modules/bluebird/js/release/props.js
 var require_props = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, tryConvertToPromise, apiRejection) {
     var util = require_util();
@@ -43826,7 +43826,7 @@ var require_props = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/race.js
+// ../node_modules/bluebird/js/release/race.js
 var require_race = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL, tryConvertToPromise, apiRejection) {
     var util = require_util();
@@ -43868,7 +43868,7 @@ var require_race = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/reduce.js
+// ../node_modules/bluebird/js/release/reduce.js
 var require_reduce = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, apiRejection, tryConvertToPromise, INTERNAL, debug) {
     var getDomain = Promise2._getDomain;
@@ -44012,7 +44012,7 @@ var require_reduce = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/settle.js
+// ../node_modules/bluebird/js/release/settle.js
 var require_settle = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, debug) {
     var PromiseInspection = Promise2.PromiseInspection;
@@ -44052,7 +44052,7 @@ var require_settle = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/some.js
+// ../node_modules/bluebird/js/release/some.js
 var require_some = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, PromiseArray, apiRejection) {
     var util = require_util();
@@ -44180,7 +44180,7 @@ var require_some = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/filter.js
+// ../node_modules/bluebird/js/release/filter.js
 var require_filter = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL) {
     var PromiseMap = Promise2.map;
@@ -44193,7 +44193,7 @@ var require_filter = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/each.js
+// ../node_modules/bluebird/js/release/each.js
 var require_each = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2, INTERNAL) {
     var PromiseReduce = Promise2.reduce;
@@ -44217,7 +44217,7 @@ var require_each = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/any.js
+// ../node_modules/bluebird/js/release/any.js
 var require_any = __commonJS(function(exports2, module2) {
   module2.exports = function(Promise2) {
     var SomePromiseArray = Promise2._SomePromiseArray;
@@ -44238,7 +44238,7 @@ var require_any = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/bluebird/js/release/promise.js
+// ../node_modules/bluebird/js/release/promise.js
 var require_promise = __commonJS(function(exports2, module2) {
   module2.exports = function() {
     var makeSelfResolutionError = function() {
@@ -44907,7 +44907,7 @@ var require_promise = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/promises.js
+// ../node_modules/mammoth/lib/promises.js
 var require_promises = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var bluebird = require_promise()();
@@ -44947,7 +44947,7 @@ var require_promises = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/documents.js
+// ../node_modules/mammoth/lib/documents.js
 var require_documents = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var types = exports2.types = {
@@ -45178,7 +45178,7 @@ var require_documents = __commonJS(function(exports2) {
   exports2.verticalAlignment = verticalAlignment;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/results.js
+// ../node_modules/mammoth/lib/results.js
 var require_results = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.Result = Result;
@@ -45240,7 +45240,7 @@ var require_results = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/base64-js/index.js
+// ../node_modules/base64-js/index.js
 var require_base64_js = __commonJS(function(exports2) {
   exports2.byteLength = byteLength;
   exports2.toByteArray = toByteArray;
@@ -45335,7 +45335,7 @@ var require_base64_js = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/process-nextick-args/index.js
+// ../node_modules/process-nextick-args/index.js
 var require_process_nextick_args = __commonJS(function(exports2, module2) {
   if (typeof process === "undefined" || !process.version || process.version.indexOf("v0.") === 0 || process.version.indexOf("v1.") === 0 && process.version.indexOf("v1.8.") !== 0) {
     module2.exports = { nextTick };
@@ -45377,7 +45377,7 @@ var require_process_nextick_args = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/isarray/index.js
+// ../node_modules/isarray/index.js
 var require_isarray = __commonJS(function(exports2, module2) {
   var toString = {}.toString;
   module2.exports = Array.isArray || function(arr) {
@@ -45385,7 +45385,7 @@ var require_isarray = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/safe-buffer/index.js
+// ../node_modules/safe-buffer/index.js
 var require_safe_buffer = __commonJS(function(exports2, module2) {
   var buffer = __require("buffer");
   var Buffer2 = buffer.Buffer;
@@ -45440,7 +45440,7 @@ var require_safe_buffer = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/core-util-is/lib/util.js
+// ../node_modules/core-util-is/lib/util.js
 var require_util2 = __commonJS(function(exports2) {
   function isArray(arg) {
     if (Array.isArray) {
@@ -45507,7 +45507,7 @@ var require_util2 = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/inherits/inherits_browser.js
+// ../node_modules/inherits/inherits_browser.js
 var require_inherits_browser = __commonJS(function(exports2, module2) {
   if (typeof Object.create === "function") {
     module2.exports = function inherits2(ctor, superCtor) {
@@ -45536,7 +45536,7 @@ var require_inherits_browser = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/inherits/inherits.js
+// ../node_modules/inherits/inherits.js
 var require_inherits = __commonJS(function(exports2, module2) {
   try {
     util = __require("util");
@@ -45549,7 +45549,7 @@ var require_inherits = __commonJS(function(exports2, module2) {
   var util;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/internal/streams/BufferList.js
+// ../node_modules/readable-stream/lib/internal/streams/BufferList.js
 var require_BufferList = __commonJS(function(exports2, module2) {
   function _classCallCheck(instance, Constructor) {
     if (!(instance instanceof Constructor)) {
@@ -45632,7 +45632,7 @@ var require_BufferList = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/internal/streams/destroy.js
+// ../node_modules/readable-stream/lib/internal/streams/destroy.js
 var require_destroy = __commonJS(function(exports2, module2) {
   var pna = require_process_nextick_args();
   function destroy(err, cb) {
@@ -45698,12 +45698,12 @@ var require_destroy = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/util-deprecate/node.js
+// ../node_modules/util-deprecate/node.js
 var require_node = __commonJS(function(exports2, module2) {
   module2.exports = __require("util").deprecate;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_writable.js
+// ../node_modules/readable-stream/lib/_stream_writable.js
 var require__stream_writable = __commonJS(function(exports2, module2) {
   var pna = require_process_nextick_args();
   module2.exports = Writable;
@@ -46162,7 +46162,7 @@ var require__stream_writable = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_duplex.js
+// ../node_modules/readable-stream/lib/_stream_duplex.js
 var require__stream_duplex = __commonJS(function(exports2, module2) {
   var pna = require_process_nextick_args();
   var objectKeys = Object.keys || function(obj2) {
@@ -46239,7 +46239,7 @@ var require__stream_duplex = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/string_decoder/lib/string_decoder.js
+// ../node_modules/string_decoder/lib/string_decoder.js
 var require_string_decoder = __commonJS(function(exports2) {
   var Buffer2 = require_safe_buffer().Buffer;
   var isEncoding = Buffer2.isEncoding || function(encoding) {
@@ -46496,7 +46496,7 @@ var require_string_decoder = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_readable.js
+// ../node_modules/readable-stream/lib/_stream_readable.js
 var require__stream_readable = __commonJS(function(exports2, module2) {
   var pna = require_process_nextick_args();
   module2.exports = Readable;
@@ -47245,7 +47245,7 @@ var require__stream_readable = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_transform.js
+// ../node_modules/readable-stream/lib/_stream_transform.js
 var require__stream_transform = __commonJS(function(exports2, module2) {
   module2.exports = Transform;
   var Duplex = require__stream_duplex();
@@ -47349,7 +47349,7 @@ var require__stream_transform = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/lib/_stream_passthrough.js
+// ../node_modules/readable-stream/lib/_stream_passthrough.js
 var require__stream_passthrough = __commonJS(function(exports2, module2) {
   module2.exports = PassThrough;
   var Transform = require__stream_transform();
@@ -47366,7 +47366,7 @@ var require__stream_passthrough = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/readable-stream/readable.js
+// ../node_modules/readable-stream/readable.js
 var require_readable = __commonJS(function(exports2, module2) {
   var Stream = __require("stream");
   if (process.env.READABLE_STREAM === "disable" && Stream) {
@@ -47389,7 +47389,7 @@ var require_readable = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/support.js
+// ../node_modules/jszip/lib/support.js
 var require_support = __commonJS(function(exports2) {
   exports2.base64 = true;
   exports2.array = true;
@@ -47426,7 +47426,7 @@ var require_support = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/base64.js
+// ../node_modules/jszip/lib/base64.js
 var require_base64 = __commonJS(function(exports2) {
   var utils = require_utils();
   var support = require_support();
@@ -47500,7 +47500,7 @@ var require_base64 = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/nodejsUtils.js
+// ../node_modules/jszip/lib/nodejsUtils.js
 var require_nodejsUtils = __commonJS(function(exports2, module2) {
   module2.exports = {
     isNode: typeof Buffer !== "undefined",
@@ -47532,7 +47532,7 @@ var require_nodejsUtils = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/immediate/lib/index.js
+// ../node_modules/immediate/lib/index.js
 var require_lib = __commonJS(function(exports2, module2) {
   var Mutation = global.MutationObserver || global.WebKitMutationObserver;
   var scheduleDrain;
@@ -47570,7 +47570,7 @@ var require_lib = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lie/lib/index.js
+// ../node_modules/lie/lib/index.js
 var require_lib2 = __commonJS(function(exports2, module2) {
   var immediate = require_lib();
   function INTERNAL() {}
@@ -47836,7 +47836,7 @@ var require_lib2 = __commonJS(function(exports2, module2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/external.js
+// ../node_modules/jszip/lib/external.js
 var require_external = __commonJS(function(exports2, module2) {
   var ES6Promise = null;
   if (typeof Promise !== "undefined") {
@@ -47849,7 +47849,7 @@ var require_external = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/setimmediate/setImmediate.js
+// ../node_modules/setimmediate/setImmediate.js
 var require_setImmediate = __commonJS(function(exports2) {
   (function(global2, undefined2) {
     if (global2.setImmediate) {
@@ -47994,7 +47994,7 @@ var require_setImmediate = __commonJS(function(exports2) {
   })(typeof self === "undefined" ? typeof global === "undefined" ? exports2 : global : self);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/utils.js
+// ../node_modules/jszip/lib/utils.js
 var require_utils = __commonJS(function(exports2) {
   var support = require_support();
   var base64 = require_base64();
@@ -48297,7 +48297,7 @@ var require_utils = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/GenericWorker.js
+// ../node_modules/jszip/lib/stream/GenericWorker.js
 var require_GenericWorker = __commonJS(function(exports2, module2) {
   function GenericWorker(name) {
     this.name = name || "default";
@@ -48448,7 +48448,7 @@ var require_GenericWorker = __commonJS(function(exports2, module2) {
   module2.exports = GenericWorker;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/utf8.js
+// ../node_modules/jszip/lib/utf8.js
 var require_utf8 = __commonJS(function(exports2) {
   var utils = require_utils();
   var support = require_support();
@@ -48635,7 +48635,7 @@ var require_utf8 = __commonJS(function(exports2) {
   exports2.Utf8EncodeWorker = Utf8EncodeWorker;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/ConvertWorker.js
+// ../node_modules/jszip/lib/stream/ConvertWorker.js
 var require_ConvertWorker = __commonJS(function(exports2, module2) {
   var GenericWorker = require_GenericWorker();
   var utils = require_utils();
@@ -48653,7 +48653,7 @@ var require_ConvertWorker = __commonJS(function(exports2, module2) {
   module2.exports = ConvertWorker;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/nodejs/NodejsStreamOutputAdapter.js
+// ../node_modules/jszip/lib/nodejs/NodejsStreamOutputAdapter.js
 var require_NodejsStreamOutputAdapter = __commonJS(function(exports2, module2) {
   var Readable = require_readable().Readable;
   var utils = require_utils();
@@ -48681,7 +48681,7 @@ var require_NodejsStreamOutputAdapter = __commonJS(function(exports2, module2) {
   module2.exports = NodejsStreamOutputAdapter;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/StreamHelper.js
+// ../node_modules/jszip/lib/stream/StreamHelper.js
 var require_StreamHelper = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var ConvertWorker = require_ConvertWorker();
@@ -48812,7 +48812,7 @@ var require_StreamHelper = __commonJS(function(exports2, module2) {
   module2.exports = StreamHelper;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/defaults.js
+// ../node_modules/jszip/lib/defaults.js
 var require_defaults = __commonJS(function(exports2) {
   exports2.base64 = false;
   exports2.binary = false;
@@ -48826,7 +48826,7 @@ var require_defaults = __commonJS(function(exports2) {
   exports2.dosPermissions = null;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/DataWorker.js
+// ../node_modules/jszip/lib/stream/DataWorker.js
 var require_DataWorker = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var GenericWorker = require_GenericWorker();
@@ -48911,7 +48911,7 @@ var require_DataWorker = __commonJS(function(exports2, module2) {
   module2.exports = DataWorker;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/crc32.js
+// ../node_modules/jszip/lib/crc32.js
 var require_crc32 = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   function makeTable() {
@@ -48955,7 +48955,7 @@ var require_crc32 = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/Crc32Probe.js
+// ../node_modules/jszip/lib/stream/Crc32Probe.js
 var require_Crc32Probe = __commonJS(function(exports2, module2) {
   var GenericWorker = require_GenericWorker();
   var crc32 = require_crc32();
@@ -48972,7 +48972,7 @@ var require_Crc32Probe = __commonJS(function(exports2, module2) {
   module2.exports = Crc32Probe;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/stream/DataLengthProbe.js
+// ../node_modules/jszip/lib/stream/DataLengthProbe.js
 var require_DataLengthProbe = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var GenericWorker = require_GenericWorker();
@@ -48992,7 +48992,7 @@ var require_DataLengthProbe = __commonJS(function(exports2, module2) {
   module2.exports = DataLengthProbe;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/compressedObject.js
+// ../node_modules/jszip/lib/compressedObject.js
 var require_compressedObject = __commonJS(function(exports2, module2) {
   var external = require_external();
   var DataWorker = require_DataWorker();
@@ -49026,7 +49026,7 @@ var require_compressedObject = __commonJS(function(exports2, module2) {
   module2.exports = CompressedObject;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/zipObject.js
+// ../node_modules/jszip/lib/zipObject.js
 var require_zipObject = __commonJS(function(exports2, module2) {
   var StreamHelper = require_StreamHelper();
   var DataWorker = require_DataWorker();
@@ -49111,7 +49111,7 @@ var require_zipObject = __commonJS(function(exports2, module2) {
   module2.exports = ZipObject;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/utils/common.js
+// ../node_modules/pako/lib/utils/common.js
 var require_common = __commonJS(function(exports2) {
   var TYPED_OK = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Int32Array !== "undefined";
   function _has(obj2, key) {
@@ -49197,7 +49197,7 @@ var require_common = __commonJS(function(exports2) {
   exports2.setTyped(TYPED_OK);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/trees.js
+// ../node_modules/pako/lib/zlib/trees.js
 var require_trees = __commonJS(function(exports2) {
   var utils = require_common();
   var Z_FIXED = 4;
@@ -49797,7 +49797,7 @@ var require_trees = __commonJS(function(exports2) {
   exports2._tr_align = _tr_align;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/adler32.js
+// ../node_modules/pako/lib/zlib/adler32.js
 var require_adler32 = __commonJS(function(exports2, module2) {
   function adler32(adler, buf, len, pos) {
     var s1 = adler & 65535 | 0, s2 = adler >>> 16 & 65535 | 0, n = 0;
@@ -49816,7 +49816,7 @@ var require_adler32 = __commonJS(function(exports2, module2) {
   module2.exports = adler32;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/crc32.js
+// ../node_modules/pako/lib/zlib/crc32.js
 var require_crc322 = __commonJS(function(exports2, module2) {
   function makeTable() {
     var c, table = [];
@@ -49841,7 +49841,7 @@ var require_crc322 = __commonJS(function(exports2, module2) {
   module2.exports = crc32;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/messages.js
+// ../node_modules/pako/lib/zlib/messages.js
 var require_messages = __commonJS(function(exports2, module2) {
   module2.exports = {
     2: "need dictionary",
@@ -49856,7 +49856,7 @@ var require_messages = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/deflate.js
+// ../node_modules/pako/lib/zlib/deflate.js
 var require_deflate = __commonJS(function(exports2) {
   var utils = require_common();
   var trees = require_trees();
@@ -50886,7 +50886,7 @@ var require_deflate = __commonJS(function(exports2) {
   exports2.deflateInfo = "pako deflate (from Nodeca project)";
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/utils/strings.js
+// ../node_modules/pako/lib/utils/strings.js
 var require_strings = __commonJS(function(exports2) {
   var utils = require_common();
   var STR_APPLY_OK = true;
@@ -51025,7 +51025,7 @@ var require_strings = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/zstream.js
+// ../node_modules/pako/lib/zlib/zstream.js
 var require_zstream = __commonJS(function(exports2, module2) {
   function ZStream() {
     this.input = null;
@@ -51044,7 +51044,7 @@ var require_zstream = __commonJS(function(exports2, module2) {
   module2.exports = ZStream;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/deflate.js
+// ../node_modules/pako/lib/deflate.js
 var require_deflate2 = __commonJS(function(exports2) {
   var zlib_deflate = require_deflate();
   var utils = require_common();
@@ -51196,7 +51196,7 @@ var require_deflate2 = __commonJS(function(exports2) {
   exports2.gzip = gzip;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/inffast.js
+// ../node_modules/pako/lib/zlib/inffast.js
 var require_inffast = __commonJS(function(exports2, module2) {
   var BAD = 30;
   var TYPE = 12;
@@ -51422,7 +51422,7 @@ var require_inffast = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/inftrees.js
+// ../node_modules/pako/lib/zlib/inftrees.js
 var require_inftrees = __commonJS(function(exports2, module2) {
   var utils = require_common();
   var MAXBITS = 15;
@@ -51731,7 +51731,7 @@ var require_inftrees = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/inflate.js
+// ../node_modules/pako/lib/zlib/inflate.js
 var require_inflate = __commonJS(function(exports2) {
   var utils = require_common();
   var adler32 = require_adler32();
@@ -52929,7 +52929,7 @@ var require_inflate = __commonJS(function(exports2) {
   exports2.inflateInfo = "pako inflate (from Nodeca project)";
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/constants.js
+// ../node_modules/pako/lib/zlib/constants.js
 var require_constants = __commonJS(function(exports2, module2) {
   module2.exports = {
     Z_NO_FLUSH: 0,
@@ -52962,7 +52962,7 @@ var require_constants = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/zlib/gzheader.js
+// ../node_modules/pako/lib/zlib/gzheader.js
 var require_gzheader = __commonJS(function(exports2, module2) {
   function GZheader() {
     this.text = 0;
@@ -52979,7 +52979,7 @@ var require_gzheader = __commonJS(function(exports2, module2) {
   module2.exports = GZheader;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/lib/inflate.js
+// ../node_modules/pako/lib/inflate.js
 var require_inflate2 = __commonJS(function(exports2) {
   var zlib_inflate = require_inflate();
   var utils = require_common();
@@ -53148,7 +53148,7 @@ var require_inflate2 = __commonJS(function(exports2) {
   exports2.ungzip = inflate;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/pako/index.js
+// ../node_modules/pako/index.js
 var require_pako = __commonJS(function(exports2, module2) {
   var assign = require_common().assign;
   var deflate = require_deflate2();
@@ -53159,7 +53159,7 @@ var require_pako = __commonJS(function(exports2, module2) {
   module2.exports = pako;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/flate.js
+// ../node_modules/jszip/lib/flate.js
 var require_flate = __commonJS(function(exports2) {
   var USE_TYPEDARRAY = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Uint32Array !== "undefined";
   var pako = require_pako();
@@ -53214,7 +53214,7 @@ var require_flate = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/compressions.js
+// ../node_modules/jszip/lib/compressions.js
 var require_compressions = __commonJS(function(exports2) {
   var GenericWorker = require_GenericWorker();
   exports2.STORE = {
@@ -53229,7 +53229,7 @@ var require_compressions = __commonJS(function(exports2) {
   exports2.DEFLATE = require_flate();
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/signature.js
+// ../node_modules/jszip/lib/signature.js
 var require_signature = __commonJS(function(exports2) {
   exports2.LOCAL_FILE_HEADER = "PK\x03\x04";
   exports2.CENTRAL_FILE_HEADER = "PK\x01\x02";
@@ -53239,7 +53239,7 @@ var require_signature = __commonJS(function(exports2) {
   exports2.DATA_DESCRIPTOR = "PK\x07\b";
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/generate/ZipFileWorker.js
+// ../node_modules/jszip/lib/generate/ZipFileWorker.js
 var require_ZipFileWorker = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var GenericWorker = require_GenericWorker();
@@ -53489,7 +53489,7 @@ var require_ZipFileWorker = __commonJS(function(exports2, module2) {
   module2.exports = ZipFileWorker;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/generate/index.js
+// ../node_modules/jszip/lib/generate/index.js
 var require_generate = __commonJS(function(exports2) {
   var compressions = require_compressions();
   var ZipFileWorker = require_ZipFileWorker();
@@ -53527,7 +53527,7 @@ var require_generate = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/nodejs/NodejsStreamInputAdapter.js
+// ../node_modules/jszip/lib/nodejs/NodejsStreamInputAdapter.js
 var require_NodejsStreamInputAdapter = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var GenericWorker = require_GenericWorker();
@@ -53583,7 +53583,7 @@ var require_NodejsStreamInputAdapter = __commonJS(function(exports2, module2) {
   module2.exports = NodejsStreamInputAdapter;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/object.js
+// ../node_modules/jszip/lib/object.js
 var require_object = __commonJS(function(exports2, module2) {
   var utf8 = require_utf8();
   var utils = require_utils();
@@ -53800,7 +53800,7 @@ var require_object = __commonJS(function(exports2, module2) {
   module2.exports = out;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/DataReader.js
+// ../node_modules/jszip/lib/reader/DataReader.js
 var require_DataReader = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   function DataReader(data) {
@@ -53849,7 +53849,7 @@ var require_DataReader = __commonJS(function(exports2, module2) {
   module2.exports = DataReader;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/ArrayReader.js
+// ../node_modules/jszip/lib/reader/ArrayReader.js
 var require_ArrayReader = __commonJS(function(exports2, module2) {
   var DataReader = require_DataReader();
   var utils = require_utils();
@@ -53888,7 +53888,7 @@ var require_ArrayReader = __commonJS(function(exports2, module2) {
   module2.exports = ArrayReader;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/StringReader.js
+// ../node_modules/jszip/lib/reader/StringReader.js
 var require_StringReader = __commonJS(function(exports2, module2) {
   var DataReader = require_DataReader();
   var utils = require_utils();
@@ -53915,7 +53915,7 @@ var require_StringReader = __commonJS(function(exports2, module2) {
   module2.exports = StringReader;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/Uint8ArrayReader.js
+// ../node_modules/jszip/lib/reader/Uint8ArrayReader.js
 var require_Uint8ArrayReader = __commonJS(function(exports2, module2) {
   var ArrayReader = require_ArrayReader();
   var utils = require_utils();
@@ -53935,7 +53935,7 @@ var require_Uint8ArrayReader = __commonJS(function(exports2, module2) {
   module2.exports = Uint8ArrayReader;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/NodeBufferReader.js
+// ../node_modules/jszip/lib/reader/NodeBufferReader.js
 var require_NodeBufferReader = __commonJS(function(exports2, module2) {
   var Uint8ArrayReader = require_Uint8ArrayReader();
   var utils = require_utils();
@@ -53952,7 +53952,7 @@ var require_NodeBufferReader = __commonJS(function(exports2, module2) {
   module2.exports = NodeBufferReader;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/reader/readerFor.js
+// ../node_modules/jszip/lib/reader/readerFor.js
 var require_readerFor = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var support = require_support();
@@ -53976,7 +53976,7 @@ var require_readerFor = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/zipEntry.js
+// ../node_modules/jszip/lib/zipEntry.js
 var require_zipEntry = __commonJS(function(exports2, module2) {
   var readerFor = require_readerFor();
   var utils = require_utils();
@@ -54153,7 +54153,7 @@ var require_zipEntry = __commonJS(function(exports2, module2) {
   module2.exports = ZipEntry;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/zipEntries.js
+// ../node_modules/jszip/lib/zipEntries.js
 var require_zipEntries = __commonJS(function(exports2, module2) {
   var readerFor = require_readerFor();
   var utils = require_utils();
@@ -54310,7 +54310,7 @@ var require_zipEntries = __commonJS(function(exports2, module2) {
   module2.exports = ZipEntries;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/load.js
+// ../node_modules/jszip/lib/load.js
 var require_load = __commonJS(function(exports2, module2) {
   var utils = require_utils();
   var external = require_external();
@@ -54386,7 +54386,7 @@ var require_load = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/jszip/lib/index.js
+// ../node_modules/jszip/lib/index.js
 var require_lib3 = __commonJS(function(exports2, module2) {
   function JSZip() {
     if (!(this instanceof JSZip)) {
@@ -54420,7 +54420,7 @@ var require_lib3 = __commonJS(function(exports2, module2) {
   module2.exports = JSZip;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/zipfile.js
+// ../node_modules/mammoth/lib/zipfile.js
 var require_zipfile = __commonJS(function(exports2) {
   var base64js = require_base64_js();
   var JSZip = require_lib3();
@@ -54485,7 +54485,7 @@ var require_zipfile = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/nodes.js
+// ../node_modules/mammoth/lib/xml/nodes.js
 var require_nodes = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.Element = Element;
@@ -54548,7 +54548,7 @@ var require_nodes = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/conventions.js
+// ../node_modules/@xmldom/xmldom/lib/conventions.js
 var require_conventions = __commonJS(function(exports2) {
   function find(list, predicate, ac) {
     if (ac === undefined) {
@@ -54615,7 +54615,7 @@ var require_conventions = __commonJS(function(exports2) {
   exports2.tagNamePattern = tagNamePattern;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/dom.js
+// ../node_modules/@xmldom/xmldom/lib/dom.js
 var require_dom = __commonJS(function(exports2) {
   var conventions = require_conventions();
   var find = conventions.find;
@@ -55993,7 +55993,7 @@ var require_dom = __commonJS(function(exports2) {
   exports2.XMLSerializer = XMLSerializer;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/entities.js
+// ../node_modules/@xmldom/xmldom/lib/entities.js
 var require_entities = __commonJS(function(exports2) {
   var freeze = require_conventions().freeze;
   exports2.XML_ENTITIES = freeze({
@@ -58134,7 +58134,7 @@ var require_entities = __commonJS(function(exports2) {
   exports2.entityMap = exports2.HTML_ENTITIES;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/sax.js
+// ../node_modules/@xmldom/xmldom/lib/sax.js
 var require_sax = __commonJS(function(exports2) {
   var NAMESPACE = require_conventions().NAMESPACE;
   var tagNamePattern = require_conventions().tagNamePattern;
@@ -58693,7 +58693,7 @@ var require_sax = __commonJS(function(exports2) {
   exports2.ParseError = ParseError;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/dom-parser.js
+// ../node_modules/@xmldom/xmldom/lib/dom-parser.js
 var require_dom_parser = __commonJS(function(exports2) {
   var conventions = require_conventions();
   var dom = require_dom();
@@ -58896,7 +58896,7 @@ var require_dom_parser = __commonJS(function(exports2) {
   exports2.DOMParser = DOMParser;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@xmldom/xmldom/lib/index.js
+// ../node_modules/@xmldom/xmldom/lib/index.js
 var require_lib4 = __commonJS(function(exports2) {
   var dom = require_dom();
   exports2.DOMImplementation = dom.DOMImplementation;
@@ -58904,7 +58904,7 @@ var require_lib4 = __commonJS(function(exports2) {
   exports2.DOMParser = require_dom_parser().DOMParser;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/xmldom.js
+// ../node_modules/mammoth/lib/xml/xmldom.js
 var require_xmldom = __commonJS(function(exports2) {
   var xmldom = require_lib4();
   var dom = require_dom();
@@ -58926,7 +58926,7 @@ var require_xmldom = __commonJS(function(exports2) {
   exports2.Node = dom.Node;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/reader.js
+// ../node_modules/mammoth/lib/xml/reader.js
 var require_reader = __commonJS(function(exports2) {
   var promises = require_promises();
   var _ = require_underscore_node();
@@ -58986,7 +58986,7 @@ var require_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/Utility.js
+// ../node_modules/xmlbuilder/lib/Utility.js
 var require_Utility = __commonJS(function(exports2, module2) {
   (function() {
     var assign, getValue, isArray, isEmpty, isFunction, isObject2, isPlainObject, slice = [].slice, hasProp = {}.hasOwnProperty;
@@ -59057,7 +59057,7 @@ var require_Utility = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLAttribute.js
+// ../node_modules/xmlbuilder/lib/XMLAttribute.js
 var require_XMLAttribute = __commonJS(function(exports2, module2) {
   (function() {
     var XMLAttribute;
@@ -59094,7 +59094,7 @@ var require_XMLAttribute = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLElement.js
+// ../node_modules/xmlbuilder/lib/XMLElement.js
 var require_XMLElement = __commonJS(function(exports2, module2) {
   (function() {
     var XMLAttribute, XMLElement, XMLNode, getValue, isFunction, isObject2, ref, extend = function(child, parent) {
@@ -59206,7 +59206,7 @@ var require_XMLElement = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLCData.js
+// ../node_modules/xmlbuilder/lib/XMLCData.js
 var require_XMLCData = __commonJS(function(exports2, module2) {
   (function() {
     var XMLCData, XMLNode, extend = function(child, parent) {
@@ -59243,7 +59243,7 @@ var require_XMLCData = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLComment.js
+// ../node_modules/xmlbuilder/lib/XMLComment.js
 var require_XMLComment = __commonJS(function(exports2, module2) {
   (function() {
     var XMLComment, XMLNode, extend = function(child, parent) {
@@ -59280,7 +59280,7 @@ var require_XMLComment = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDeclaration.js
+// ../node_modules/xmlbuilder/lib/XMLDeclaration.js
 var require_XMLDeclaration = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDeclaration, XMLNode, isObject2, extend = function(child, parent) {
@@ -59325,7 +59325,7 @@ var require_XMLDeclaration = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDTDAttList.js
+// ../node_modules/xmlbuilder/lib/XMLDTDAttList.js
 var require_XMLDTDAttList = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDAttList, XMLNode, extend = function(child, parent) {
@@ -59381,7 +59381,7 @@ var require_XMLDTDAttList = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDTDEntity.js
+// ../node_modules/xmlbuilder/lib/XMLDTDEntity.js
 var require_XMLDTDEntity = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDEntity, XMLNode, isObject2, extend = function(child, parent) {
@@ -59442,7 +59442,7 @@ var require_XMLDTDEntity = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDTDElement.js
+// ../node_modules/xmlbuilder/lib/XMLDTDElement.js
 var require_XMLDTDElement = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDElement, XMLNode, extend = function(child, parent) {
@@ -59483,7 +59483,7 @@ var require_XMLDTDElement = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDTDNotation.js
+// ../node_modules/xmlbuilder/lib/XMLDTDNotation.js
 var require_XMLDTDNotation = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDNotation, XMLNode, extend = function(child, parent) {
@@ -59526,7 +59526,7 @@ var require_XMLDTDNotation = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDocType.js
+// ../node_modules/xmlbuilder/lib/XMLDocType.js
 var require_XMLDocType = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDocType, XMLNode, isObject2, extend = function(child, parent) {
@@ -59624,7 +59624,7 @@ var require_XMLDocType = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLRaw.js
+// ../node_modules/xmlbuilder/lib/XMLRaw.js
 var require_XMLRaw = __commonJS(function(exports2, module2) {
   (function() {
     var XMLNode, XMLRaw, extend = function(child, parent) {
@@ -59661,7 +59661,7 @@ var require_XMLRaw = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLText.js
+// ../node_modules/xmlbuilder/lib/XMLText.js
 var require_XMLText = __commonJS(function(exports2, module2) {
   (function() {
     var XMLNode, XMLText, extend = function(child, parent) {
@@ -59698,7 +59698,7 @@ var require_XMLText = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLProcessingInstruction.js
+// ../node_modules/xmlbuilder/lib/XMLProcessingInstruction.js
 var require_XMLProcessingInstruction = __commonJS(function(exports2, module2) {
   (function() {
     var XMLNode, XMLProcessingInstruction, extend = function(child, parent) {
@@ -59738,7 +59738,7 @@ var require_XMLProcessingInstruction = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDummy.js
+// ../node_modules/xmlbuilder/lib/XMLDummy.js
 var require_XMLDummy = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDummy, XMLNode, extend = function(child, parent) {
@@ -59772,7 +59772,7 @@ var require_XMLDummy = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLNode.js
+// ../node_modules/xmlbuilder/lib/XMLNode.js
 var require_XMLNode = __commonJS(function(exports2, module2) {
   (function() {
     var XMLCData, XMLComment, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLNode, XMLProcessingInstruction, XMLRaw, XMLText, getValue, isEmpty, isFunction, isObject2, ref, hasProp = {}.hasOwnProperty;
@@ -60186,7 +60186,7 @@ var require_XMLNode = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLStringifier.js
+// ../node_modules/xmlbuilder/lib/XMLStringifier.js
 var require_XMLStringifier = __commonJS(function(exports2, module2) {
   (function() {
     var XMLStringifier, bind = function(fn, me) {
@@ -60323,7 +60323,7 @@ var require_XMLStringifier = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLWriterBase.js
+// ../node_modules/xmlbuilder/lib/XMLWriterBase.js
 var require_XMLWriterBase = __commonJS(function(exports2, module2) {
   (function() {
     var XMLWriterBase, hasProp = {}.hasOwnProperty;
@@ -60413,7 +60413,7 @@ var require_XMLWriterBase = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLStringWriter.js
+// ../node_modules/xmlbuilder/lib/XMLStringWriter.js
 var require_XMLStringWriter = __commonJS(function(exports2, module2) {
   (function() {
     var XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLProcessingInstruction, XMLRaw, XMLStringWriter, XMLText, XMLWriterBase, extend = function(child, parent) {
@@ -60734,7 +60734,7 @@ var require_XMLStringWriter = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDocument.js
+// ../node_modules/xmlbuilder/lib/XMLDocument.js
 var require_XMLDocument = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDocument, XMLNode, XMLStringWriter, XMLStringifier, isPlainObject, extend = function(child, parent) {
@@ -60785,7 +60785,7 @@ var require_XMLDocument = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLDocumentCB.js
+// ../node_modules/xmlbuilder/lib/XMLDocumentCB.js
 var require_XMLDocumentCB = __commonJS(function(exports2, module2) {
   (function() {
     var XMLAttribute, XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDocumentCB, XMLElement, XMLProcessingInstruction, XMLRaw, XMLStringWriter, XMLStringifier, XMLText, getValue, isFunction, isObject2, isPlainObject, ref, hasProp = {}.hasOwnProperty;
@@ -61140,7 +61140,7 @@ var require_XMLDocumentCB = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/XMLStreamWriter.js
+// ../node_modules/xmlbuilder/lib/XMLStreamWriter.js
 var require_XMLStreamWriter = __commonJS(function(exports2, module2) {
   (function() {
     var XMLCData, XMLComment, XMLDTDAttList, XMLDTDElement, XMLDTDEntity, XMLDTDNotation, XMLDeclaration, XMLDocType, XMLDummy, XMLElement, XMLProcessingInstruction, XMLRaw, XMLStreamWriter, XMLText, XMLWriterBase, extend = function(child, parent) {
@@ -61406,7 +61406,7 @@ var require_XMLStreamWriter = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/xmlbuilder/lib/index.js
+// ../node_modules/xmlbuilder/lib/index.js
 var require_lib5 = __commonJS(function(exports2, module2) {
   (function() {
     var XMLDocument, XMLDocumentCB, XMLStreamWriter, XMLStringWriter, assign, isFunction, ref;
@@ -61452,7 +61452,7 @@ var require_lib5 = __commonJS(function(exports2, module2) {
   }).call(exports2);
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/writer.js
+// ../node_modules/mammoth/lib/xml/writer.js
 var require_writer = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var xmlbuilder = require_lib5();
@@ -61503,7 +61503,7 @@ var require_writer = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/xml/index.js
+// ../node_modules/mammoth/lib/xml/index.js
 var require_xml = __commonJS(function(exports2) {
   var nodes = require_nodes();
   exports2.Element = nodes.Element;
@@ -61514,7 +61514,7 @@ var require_xml = __commonJS(function(exports2) {
   exports2.writeString = require_writer().writeString;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/office-xml-reader.js
+// ../node_modules/mammoth/lib/docx/office-xml-reader.js
 var require_office_xml_reader = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var promises = require_promises();
@@ -61568,7 +61568,7 @@ var require_office_xml_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/dingbat-to-unicode/dist/dingbats.js
+// ../node_modules/dingbat-to-unicode/dist/dingbats.js
 var require_dingbats = __commonJS(function(exports2) {
   Object.defineProperty(exports2, "__esModule", { value: true });
   var dingbats = {
@@ -62647,7 +62647,7 @@ var require_dingbats = __commonJS(function(exports2) {
   exports2.default = dingbats;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/dingbat-to-unicode/dist/index.js
+// ../node_modules/dingbat-to-unicode/dist/index.js
 var require_dist = __commonJS(function(exports2) {
   var __importDefault = exports2 && exports2.__importDefault || function(mod) {
     return mod && mod.__esModule ? mod : { default: mod };
@@ -62690,7 +62690,7 @@ var require_dist = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/transforms.js
+// ../node_modules/mammoth/lib/transforms.js
 var require_transforms = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.paragraph = paragraph;
@@ -62745,7 +62745,7 @@ var require_transforms = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/uris.js
+// ../node_modules/mammoth/lib/docx/uris.js
 var require_uris = __commonJS(function(exports2) {
   exports2.uriToZipEntryName = uriToZipEntryName;
   exports2.replaceFragment = replaceFragment;
@@ -62765,7 +62765,7 @@ var require_uris = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/body-reader.js
+// ../node_modules/mammoth/lib/docx/body-reader.js
 var require_body_reader = __commonJS(function(exports2) {
   exports2.createBodyReader = createBodyReader;
   exports2._readNumberingProperties = readNumberingProperties;
@@ -63393,7 +63393,7 @@ var require_body_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/document-xml-reader.js
+// ../node_modules/mammoth/lib/docx/document-xml-reader.js
 var require_document_xml_reader = __commonJS(function(exports2) {
   exports2.DocumentXmlReader = DocumentXmlReader;
   var documents = require_documents();
@@ -63419,7 +63419,7 @@ var require_document_xml_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/relationships-reader.js
+// ../node_modules/mammoth/lib/docx/relationships-reader.js
 var require_relationships_reader = __commonJS(function(exports2) {
   exports2.readRelationships = readRelationships;
   exports2.defaultValue = new Relationships([]);
@@ -63461,7 +63461,7 @@ var require_relationships_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/content-types-reader.js
+// ../node_modules/mammoth/lib/docx/content-types-reader.js
 var require_content_types_reader = __commonJS(function(exports2) {
   exports2.readContentTypesFromXml = readContentTypesFromXml;
   var fallbackContentTypes = {
@@ -63516,7 +63516,7 @@ var require_content_types_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/numbering-xml.js
+// ../node_modules/mammoth/lib/docx/numbering-xml.js
 var require_numbering_xml = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.readNumberingXml = readNumberingXml;
@@ -63608,7 +63608,7 @@ var require_numbering_xml = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/styles-reader.js
+// ../node_modules/mammoth/lib/docx/styles-reader.js
 var require_styles_reader = __commonJS(function(exports2) {
   exports2.readStylesXml = readStylesXml;
   exports2.Styles = Styles;
@@ -63674,7 +63674,7 @@ var require_styles_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/notes-reader.js
+// ../node_modules/mammoth/lib/docx/notes-reader.js
 var require_notes_reader = __commonJS(function(exports2) {
   var documents = require_documents();
   var Result = require_results().Result;
@@ -63698,7 +63698,7 @@ var require_notes_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/comments-reader.js
+// ../node_modules/mammoth/lib/docx/comments-reader.js
 var require_comments_reader = __commonJS(function(exports2) {
   var documents = require_documents();
   var Result = require_results().Result;
@@ -63725,7 +63725,7 @@ var require_comments_reader = __commonJS(function(exports2) {
   exports2.createCommentsReader = createCommentsReader;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/path-is-absolute/index.js
+// ../node_modules/path-is-absolute/index.js
 var require_path_is_absolute = __commonJS(function(exports2, module2) {
   function posix(path) {
     return path.charAt(0) === "/";
@@ -63742,7 +63742,7 @@ var require_path_is_absolute = __commonJS(function(exports2, module2) {
   module2.exports.win32 = win32;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/files.js
+// ../node_modules/mammoth/lib/docx/files.js
 var require_files = __commonJS(function(exports2) {
   var fs = __require("fs");
   var url = __require("url");
@@ -63811,7 +63811,7 @@ var require_files = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/docx-reader.js
+// ../node_modules/mammoth/lib/docx/docx-reader.js
 var require_docx_reader = __commonJS(function(exports2) {
   exports2.read = read;
   exports2._findPartPaths = findPartPaths;
@@ -64018,7 +64018,7 @@ var require_docx_reader = __commonJS(function(exports2) {
   });
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/docx/style-map.js
+// ../node_modules/mammoth/lib/docx/style-map.js
 var require_style_map = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var promises = require_promises();
@@ -64082,7 +64082,7 @@ var require_style_map = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/html/ast.js
+// ../node_modules/mammoth/lib/html/ast.js
 var require_ast = __commonJS(function(exports2) {
   var htmlPaths = require_html_paths();
   function nonFreshElement(tagName, attributes, children) {
@@ -64125,7 +64125,7 @@ var require_ast = __commonJS(function(exports2) {
   exports2.isVoidElement = isVoidElement;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/html/simplify.js
+// ../node_modules/mammoth/lib/html/simplify.js
 var require_simplify = __commonJS(function(exports2, module2) {
   var _ = require_underscore_node();
   var ast = require_ast();
@@ -64200,7 +64200,7 @@ var require_simplify = __commonJS(function(exports2, module2) {
   module2.exports = simplify;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/html/index.js
+// ../node_modules/mammoth/lib/html/index.js
 var require_html = __commonJS(function(exports2) {
   var ast = require_ast();
   exports2.freshElement = ast.freshElement;
@@ -64237,7 +64237,7 @@ var require_html = __commonJS(function(exports2) {
   exports2.write = write;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/styles/html-paths.js
+// ../node_modules/mammoth/lib/styles/html-paths.js
 var require_html_paths = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var html = require_html();
@@ -64303,7 +64303,7 @@ var require_html_paths = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/images.js
+// ../node_modules/mammoth/lib/images.js
 var require_images = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var promises = require_promises();
@@ -64331,7 +64331,7 @@ var require_images = __commonJS(function(exports2) {
   });
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/writers/html-writer.js
+// ../node_modules/mammoth/lib/writers/html-writer.js
 var require_html_writer = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   exports2.writer = writer;
@@ -64462,7 +64462,7 @@ var require_html_writer = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/writers/markdown-writer.js
+// ../node_modules/mammoth/lib/writers/markdown-writer.js
 var require_markdown_writer = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   function symmetricMarkdownElement(end) {
@@ -64609,7 +64609,7 @@ var require_markdown_writer = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/writers/index.js
+// ../node_modules/mammoth/lib/writers/index.js
 var require_writers = __commonJS(function(exports2) {
   var htmlWriter = require_html_writer();
   var markdownWriter = require_markdown_writer();
@@ -64624,7 +64624,7 @@ var require_writers = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/document-to-html.js
+// ../node_modules/mammoth/lib/document-to-html.js
 var require_document_to_html = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var promises = require_promises();
@@ -65021,7 +65021,7 @@ var require_document_to_html = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/raw-text.js
+// ../node_modules/mammoth/lib/raw-text.js
 var require_raw_text = __commonJS(function(exports2) {
   var documents = require_documents();
   function convertElementToRawText(element) {
@@ -65039,7 +65039,7 @@ var require_raw_text = __commonJS(function(exports2) {
   exports2.convertElementToRawText = convertElementToRawText;
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/TokenIterator.js
+// ../node_modules/lop/lib/TokenIterator.js
 var require_TokenIterator = __commonJS(function(exports2, module2) {
   var TokenIterator = module2.exports = function(tokens, startIndex) {
     this._tokens = tokens;
@@ -65064,7 +65064,7 @@ var require_TokenIterator = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/parser.js
+// ../node_modules/lop/lib/parser.js
 var require_parser = __commonJS(function(exports2) {
   var TokenIterator = require_TokenIterator();
   exports2.Parser = function(options) {
@@ -65077,7 +65077,7 @@ var require_parser = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/option/index.js
+// ../node_modules/option/index.js
 var require_option = __commonJS(function(exports2) {
   exports2.none = Object.create({
     value: function() {
@@ -65155,7 +65155,7 @@ var require_option = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/parsing-results.js
+// ../node_modules/lop/lib/parsing-results.js
 var require_parsing_results = __commonJS(function(exports2, module2) {
   module2.exports = {
     failure: function(errors, remaining) {
@@ -65251,7 +65251,7 @@ var require_parsing_results = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/errors.js
+// ../node_modules/lop/lib/errors.js
 var require_errors2 = __commonJS(function(exports2) {
   exports2.error = function(options) {
     return new Error2(options);
@@ -65275,7 +65275,7 @@ but got ` + this.actual;
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/lazy-iterators.js
+// ../node_modules/lop/lib/lazy-iterators.js
 var require_lazy_iterators = __commonJS(function(exports2) {
   var fromArray = exports2.fromArray = function(array) {
     var index = 0;
@@ -65353,7 +65353,7 @@ var require_lazy_iterators = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/rules.js
+// ../node_modules/lop/lib/rules.js
 var require_rules = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var options = require_option();
@@ -65623,7 +65623,7 @@ var require_rules = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/StringSource.js
+// ../node_modules/lop/lib/StringSource.js
 var require_StringSource = __commonJS(function(exports2, module2) {
   var StringSource = module2.exports = function(string, description) {
     var self2 = {
@@ -65675,7 +65675,7 @@ Character number: ` + position.characterNumber;
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/Token.js
+// ../node_modules/lop/lib/Token.js
 var require_Token = __commonJS(function(exports2, module2) {
   module2.exports = function(name, value, source) {
     this.name = name;
@@ -65686,7 +65686,7 @@ var require_Token = __commonJS(function(exports2, module2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/bottom-up.js
+// ../node_modules/lop/lib/bottom-up.js
 var require_bottom_up = __commonJS(function(exports2) {
   var rules = require_rules();
   var results = require_parsing_results();
@@ -65795,7 +65795,7 @@ var require_bottom_up = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/lib/regex-tokeniser.js
+// ../node_modules/lop/lib/regex-tokeniser.js
 var require_regex_tokeniser = __commonJS(function(exports2) {
   var Token = require_Token();
   var StringSource = require_StringSource();
@@ -65846,7 +65846,7 @@ var require_regex_tokeniser = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/lop/index.js
+// ../node_modules/lop/index.js
 var require_lop = __commonJS(function(exports2) {
   exports2.Parser = require_parser().Parser;
   exports2.rules = require_rules();
@@ -65867,7 +65867,7 @@ var require_lop = __commonJS(function(exports2) {
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/styles/document-matchers.js
+// ../node_modules/mammoth/lib/styles/document-matchers.js
 var require_document_matchers = __commonJS(function(exports2) {
   exports2.paragraph = paragraph;
   exports2.run = run;
@@ -65947,7 +65947,7 @@ var require_document_matchers = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/styles/parser/tokeniser.js
+// ../node_modules/mammoth/lib/styles/parser/tokeniser.js
 var require_tokeniser = __commonJS(function(exports2) {
   var lop = require_lop();
   var RegexTokeniser = lop.RegexTokeniser;
@@ -65978,7 +65978,7 @@ var require_tokeniser = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/style-reader.js
+// ../node_modules/mammoth/lib/style-reader.js
 var require_style_reader = __commonJS(function(exports2) {
   var _ = require_underscore_node();
   var lop = require_lop();
@@ -66159,7 +66159,7 @@ var require_style_reader = __commonJS(function(exports2) {
   var styleRule = createStyleRule();
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/options-reader.js
+// ../node_modules/mammoth/lib/options-reader.js
 var require_options_reader = __commonJS(function(exports2) {
   exports2.readOptions = readOptions;
   var _ = require_underscore_node();
@@ -66251,7 +66251,7 @@ var require_options_reader = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/unzip.js
+// ../node_modules/mammoth/lib/unzip.js
 var require_unzip = __commonJS(function(exports2) {
   var fs = __require("fs");
   var promises = require_promises();
@@ -66271,7 +66271,7 @@ var require_unzip = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/underline.js
+// ../node_modules/mammoth/lib/underline.js
 var require_underline = __commonJS(function(exports2) {
   var htmlPaths = require_html_paths();
   var Html = require_html();
@@ -66283,7 +66283,7 @@ var require_underline = __commonJS(function(exports2) {
   }
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/core.js
+// ../node_modules/zod/v4/core/core.js
 var _a;
 function $constructor(name, initializer, params) {
   function init(inst, def) {
@@ -66358,7 +66358,7 @@ function config(newConfig) {
     Object.assign(globalConfig, newConfig);
   return globalConfig;
 }
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/util.js
+// ../node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
   const numericValues = Object.values(entries).filter((v) => typeof v === "number");
   const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -66759,7 +66759,7 @@ function issue(...args) {
   return { ...iss };
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/errors.js
+// ../node_modules/zod/v4/core/errors.js
 var initializer = (inst, def) => {
   inst.name = "$ZodError";
   Object.defineProperty(inst, "_zod", {
@@ -66828,7 +66828,7 @@ function formatError(error, mapper = (issue) => issue.message) {
   return fieldErrors;
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/parse.js
+// ../node_modules/zod/v4/core/parse.js
 var _parse = (_Err) => (schema, value, _ctx, _params) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
@@ -66905,7 +66905,7 @@ var _safeEncodeAsync = (_Err) => async (schema, value, _ctx) => {
 var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
   return _safeParseAsync(_Err)(schema, value, _ctx);
 };
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/regexes.js
+// ../node_modules/zod/v4/core/regexes.js
 var cuid = /^[cC][0-9a-z]{6,}$/;
 var cuid2 = /^[0-9a-z]+$/;
 var ulid = /^[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}$/;
@@ -66963,7 +66963,7 @@ var _null = /^null$/i;
 var lowercase = /^[^A-Z]*$/;
 var uppercase = /^[^a-z]*$/;
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/checks.js
+// ../node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a;
   inst._zod ?? (inst._zod = {});
@@ -67352,7 +67352,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/doc.js
+// ../node_modules/zod/v4/core/doc.js
 class Doc {
   constructor(args = []) {
     this.content = [];
@@ -67390,14 +67390,14 @@ class Doc {
   }
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/versions.js
+// ../node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 4,
   patch: 3
 };
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/schemas.js
+// ../node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a;
   inst ?? (inst = {});
@@ -68817,7 +68817,7 @@ function handleRefineResult(result, payload, input, inst) {
     payload.issues.push(issue(_iss));
   }
 }
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/registries.js
+// ../node_modules/zod/v4/core/registries.js
 var _a2;
 var $output = Symbol("ZodOutput");
 var $input = Symbol("ZodInput");
@@ -68867,7 +68867,7 @@ function registry() {
 }
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/api.js
+// ../node_modules/zod/v4/core/api.js
 function _string(Class, params) {
   return new Class({
     type: "string",
@@ -69322,7 +69322,7 @@ function _check(fn, params) {
   ch._zod.check = fn;
   return ch;
 }
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/to-json-schema.js
+// ../node_modules/zod/v4/core/to-json-schema.js
 function initializeContext(params) {
   let target = params?.target ?? "draft-2020-12";
   if (target === "draft-4")
@@ -69674,7 +69674,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   extractDefs(ctx, schema);
   return finalize(ctx, schema);
 };
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/core/json-schema-processors.js
+// ../node_modules/zod/v4/core/json-schema-processors.js
 var formatMap = {
   guid: "uuid",
   url: "uri",
@@ -70008,7 +70008,7 @@ var lazyProcessor = (schema, ctx, _json, params) => {
   const seen = ctx.seen.get(schema);
   seen.ref = innerType;
 };
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/classic/iso.js
+// ../node_modules/zod/v4/classic/iso.js
 var ZodISODateTime = /* @__PURE__ */ $constructor("ZodISODateTime", (inst, def) => {
   $ZodISODateTime.init(inst, def);
   ZodStringFormat.init(inst, def);
@@ -70038,7 +70038,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/classic/errors.js
+// ../node_modules/zod/v4/classic/errors.js
 var initializer2 = (inst, issues) => {
   $ZodError.init(inst, issues);
   inst.name = "ZodError";
@@ -70072,7 +70072,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, {
   Parent: Error
 });
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/classic/parse.js
+// ../node_modules/zod/v4/classic/parse.js
 var parse3 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -70086,7 +70086,7 @@ var safeDecode = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/zod/v4/classic/schemas.js
+// ../node_modules/zod/v4/classic/schemas.js
 var _installedGroups = /* @__PURE__ */ new WeakMap;
 function _installLazyMethods(inst, group, methods) {
   const proto = Object.getPrototypeOf(inst);
@@ -70910,7 +70910,7 @@ function json(params) {
   });
   return jsonSchema;
 }
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@hatch/space-sdk/dist/server-contract.js
+// ../node_modules/@hatch/space-sdk/dist/server-contract.js
 var ACTION_BRAND = "@hatch/space-sdk/action/v1";
 var LEGACY_ACTION_BRAND = Symbol.for("@hatch/space-sdk/action");
 function createDefineAction() {
@@ -70925,7 +70925,7 @@ function createDefineAction() {
     };
   };
 }
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/entity.js
+// ../node_modules/drizzle-orm/entity.js
 var entityKind = Symbol.for("drizzle:entityKind");
 var hasOwnEntityKind = Symbol.for("drizzle:hasOwnEntityKind");
 function is(value, type) {
@@ -70950,7 +70950,7 @@ function is(value, type) {
   return false;
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/column.js
+// ../node_modules/drizzle-orm/column.js
 class Column {
   constructor(table, config) {
     this.table = table;
@@ -71000,7 +71000,7 @@ class Column {
   }
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/column-builder.js
+// ../node_modules/drizzle-orm/column-builder.js
 class ColumnBuilder {
   static [entityKind] = "ColumnBuilder";
   config;
@@ -71056,21 +71056,21 @@ class ColumnBuilder {
   }
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/table.utils.js
+// ../node_modules/drizzle-orm/table.utils.js
 var TableName = Symbol.for("drizzle:Name");
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/tracing-utils.js
+// ../node_modules/drizzle-orm/tracing-utils.js
 function iife(fn, ...args) {
   return fn(...args);
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/pg-core/columns/enum.js
+// ../node_modules/drizzle-orm/pg-core/columns/enum.js
 var isPgEnumSym = Symbol.for("drizzle:isPgEnum");
 function isPgEnum(obj2) {
   return !!obj2 && typeof obj2 === "function" && isPgEnumSym in obj2 && obj2[isPgEnumSym] === true;
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/subquery.js
+// ../node_modules/drizzle-orm/subquery.js
 class Subquery {
   static [entityKind] = "Subquery";
   constructor(sql, fields, alias, isWith = false, usedTables = []) {
@@ -71085,10 +71085,10 @@ class Subquery {
   }
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/version.js
+// ../node_modules/drizzle-orm/version.js
 var version2 = "0.45.2";
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/tracing.js
+// ../node_modules/drizzle-orm/tracing.js
 var otel;
 var rawTracer;
 var tracer = {
@@ -71115,10 +71115,10 @@ var tracer = {
   }
 };
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/view-common.js
+// ../node_modules/drizzle-orm/view-common.js
 var ViewBaseConfig = Symbol.for("drizzle:ViewBaseConfig");
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/table.js
+// ../node_modules/drizzle-orm/table.js
 var Schema = Symbol.for("drizzle:Schema");
 var Columns = Symbol.for("drizzle:Columns");
 var ExtraConfigColumns = Symbol.for("drizzle:ExtraConfigColumns");
@@ -71156,7 +71156,7 @@ class Table {
   }
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sql/sql.js
+// ../node_modules/drizzle-orm/sql/sql.js
 function isSQLWrapper(value) {
   return value !== null && value !== undefined && typeof value.getSQL === "function";
 }
@@ -71519,7 +71519,7 @@ Subquery.prototype.getSQL = function() {
   return new SQL([this]);
 };
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/utils.js
+// ../node_modules/drizzle-orm/utils.js
 function getColumnNameAndConfig(a, b) {
   return {
     name: typeof a === "string" && a.length > 0 ? a : "",
@@ -71528,7 +71528,7 @@ function getColumnNameAndConfig(a, b) {
 }
 var textDecoder = typeof TextDecoder === "undefined" ? null : new TextDecoder;
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sql/expressions/conditions.js
+// ../node_modules/drizzle-orm/sql/expressions/conditions.js
 function bindIfParam(value, column) {
   if (isDriverValueEncoder(column) && !isSQLWrapper(value) && !is(value, Param) && !is(value, Placeholder) && !is(value, Column) && !is(value, Table) && !is(value, View)) {
     return new Param(value, column);
@@ -71568,15 +71568,14 @@ function inArray(column, values) {
   return sql`${column} in ${bindIfParam(values, column)}`;
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sql/expressions/select.js
+// ../node_modules/drizzle-orm/sql/expressions/select.js
 function asc(column) {
   return sql`${column} asc`;
 }
 function desc(column) {
   return sql`${column} desc`;
 }
-
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@hatch/space-sdk/dist/saved_product_lists.js
+// ../node_modules/@hatch/space-sdk/dist/saved_product_lists.js
 var SAVED_PRODUCT_LISTS_OWNER_ONLY_CODE = "saved_product_lists_owner_only";
 var SAVED_PRODUCT_LISTS_UNAVAILABLE_BRAND = "@hatch/space-sdk/SavedProductListsUnavailableError/v1";
 
@@ -71628,7 +71627,7 @@ function mergeSavedProductListsCache(previous, next) {
   };
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@hatch/space-sdk/dist/saved_products_action.js
+// ../node_modules/@hatch/space-sdk/dist/saved_products_action.js
 var MAX_LISTS = 20;
 var MAX_LIST_NAME_BYTES = 256;
 var CACHE_TABLE = "hatch_saved_products";
@@ -71926,11 +71925,11 @@ function priceLabel(item, live, messages) {
   }
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/@hatch/space-sdk/dist/index.js
+// ../node_modules/@hatch/space-sdk/dist/index.js
 var defineAction = createDefineAction();
 var savedProductsAction = savedProductsActionFor();
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/unpdf/dist/index.mjs
+// ../node_modules/unpdf/dist/index.mjs
 var resolvedModule;
 var isNode2 = globalThis.process?.release?.name === "node";
 async function getDocumentProxy(data, options = {}) {
@@ -71995,7 +71994,7 @@ var extractText = async (...args) => {
   return await extractText$1(...args);
 };
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/mammoth/lib/index.js
+// ../node_modules/mammoth/lib/index.js
 var _2 = require_underscore_node();
 var docxReader = require_docx_reader();
 var docxStyleMap = require_style_map();
@@ -72015,7 +72014,7 @@ function extractRawText(input) {
   });
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/foreign-keys.js
+// ../node_modules/drizzle-orm/sqlite-core/foreign-keys.js
 class ForeignKeyBuilder {
   static [entityKind] = "SQLiteForeignKeyBuilder";
   reference;
@@ -72069,12 +72068,12 @@ class ForeignKey {
   }
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/unique-constraint.js
+// ../node_modules/drizzle-orm/sqlite-core/unique-constraint.js
 function uniqueKeyName(table, columns) {
   return `${table[TableName]}_${columns.join("_")}_unique`;
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/common.js
+// ../node_modules/drizzle-orm/sqlite-core/columns/common.js
 class SQLiteColumnBuilder extends ColumnBuilder {
   static [entityKind] = "SQLiteColumnBuilder";
   foreignKeyConfigs = [];
@@ -72125,7 +72124,7 @@ class SQLiteColumn extends Column {
   static [entityKind] = "SQLiteColumn";
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/blob.js
+// ../node_modules/drizzle-orm/sqlite-core/columns/blob.js
 class SQLiteBigIntBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteBigIntBuilder";
   constructor(name) {
@@ -72213,7 +72212,7 @@ function blob(a, b) {
   return new SQLiteBlobBufferBuilder(name);
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/custom.js
+// ../node_modules/drizzle-orm/sqlite-core/columns/custom.js
 class SQLiteCustomColumnBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteCustomColumnBuilder";
   constructor(name, fieldConfig, customTypeParams) {
@@ -72254,7 +72253,7 @@ function customType(customTypeParams) {
   };
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/integer.js
+// ../node_modules/drizzle-orm/sqlite-core/columns/integer.js
 class SQLiteBaseIntegerBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteBaseIntegerBuilder";
   constructor(name, dataType, columnType) {
@@ -72356,7 +72355,7 @@ function integer2(a, b) {
   return new SQLiteIntegerBuilder(name);
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/numeric.js
+// ../node_modules/drizzle-orm/sqlite-core/columns/numeric.js
 class SQLiteNumericBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteNumericBuilder";
   constructor(name) {
@@ -72426,7 +72425,7 @@ function numeric(a, b) {
   return mode === "number" ? new SQLiteNumericNumberBuilder(name) : mode === "bigint" ? new SQLiteNumericBigIntBuilder(name) : new SQLiteNumericBuilder(name);
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/real.js
+// ../node_modules/drizzle-orm/sqlite-core/columns/real.js
 class SQLiteRealBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteRealBuilder";
   constructor(name) {
@@ -72447,7 +72446,7 @@ function real(name) {
   return new SQLiteRealBuilder(name ?? "");
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/text.js
+// ../node_modules/drizzle-orm/sqlite-core/columns/text.js
 class SQLiteTextBuilder extends SQLiteColumnBuilder {
   static [entityKind] = "SQLiteTextBuilder";
   constructor(name, config) {
@@ -72502,7 +72501,7 @@ function text(a, b = {}) {
   return new SQLiteTextBuilder(name, config);
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/columns/all.js
+// ../node_modules/drizzle-orm/sqlite-core/columns/all.js
 function getSQLiteColumnBuilders() {
   return {
     blob,
@@ -72514,7 +72513,7 @@ function getSQLiteColumnBuilders() {
   };
 }
 
-// ../../home/hatch/workspace/ts-spaces/preppilot/node_modules/drizzle-orm/sqlite-core/table.js
+// ../node_modules/drizzle-orm/sqlite-core/table.js
 var InlineForeignKeys = Symbol.for("drizzle:SQLiteInlineForeignKeys");
 
 class SQLiteTable extends Table {
@@ -72548,7 +72547,7 @@ var sqliteTable = (name, columns, extraConfig) => {
   return sqliteTableBase(name, columns, extraConfig);
 };
 
-// server/src/schema.ts
+// src/schema.ts
 var subjects = sqliteTable("subjects", {
   id: integer2("id").primaryKey({ autoIncrement: true }),
   workspaceKey: text("workspace_key").notNull().default("owner"),
@@ -72706,7 +72705,7 @@ var settings = sqliteTable("settings", {
   value: text("value").notNull()
 });
 
-// server/src/actions.ts
+// src/actions.ts
 function workspaceKey(ctx) {
   const v = ctx.viewer;
   if (!v)
@@ -73083,6 +73082,33 @@ function assertFutureExamDate(value) {
     throw new Error("Exam date can't be in the past — pick a future date.");
   }
 }
+var RATE_LIMITS = {
+  ai: { limit: 12, windowMs: 60000 },
+  upload: { limit: 8, windowMs: 60000 },
+  build: { limit: 20, windowMs: 60000 }
+};
+var rateHits = new Map;
+function checkRateLimit(key, bucket) {
+  const { limit, windowMs } = RATE_LIMITS[bucket];
+  const now = Date.now();
+  const mapKey = `${bucket}:${key}`;
+  const hits = (rateHits.get(mapKey) ?? []).filter((t) => now - t < windowMs);
+  if (hits.length >= limit) {
+    rateHits.set(mapKey, hits);
+    throw new Error("Too many requests in a short burst — wait a few seconds and try again. This limit keeps PrepPilot fast for everyone.");
+  }
+  hits.push(now);
+  rateHits.set(mapKey, hits);
+  if (rateHits.size > 500) {
+    for (const [k, v] of rateHits) {
+      if (v.every((t) => now - t >= windowMs))
+        rateHits.delete(k);
+    }
+  }
+}
+var MAX_SUBJECTS_PER_WORKSPACE = 50;
+var MAX_TOPICS_PER_SUBJECT = 1000;
+var MAX_SOURCES_PER_WORKSPACE = 300;
 var Actions = {
   getState: defineAction({
     description: "Returns the calling person's own PrepPilot state only: subjects with exam dates, topics, plan tasks in a date range, practice questions, recent study sessions, and daily study-minutes target. A new workspace returns empty lists.",
@@ -73105,28 +73131,29 @@ var Actions = {
       dailyMinutes: number2(),
       timetable: timetablePrefsOut,
       isOwner: boolean2(),
+      onboardingDismissed: boolean2(),
       promo: promoOut.nullable()
     }),
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
       const db = ctx.db();
       const [subjectRows, topicRows, taskRows, questionRows, sessionRows, settingRows, unitTestRows, formulaRows, flashcardRows, mockAttemptRows, sourceRows, promoRows, dailyQuizRows, pyqRows, videoRows, handwrittenRows] = await Promise.all([
-        db.select().from(subjects).where(eq(subjects.workspaceKey, key)).orderBy(asc(subjects.examDate)),
-        db.select().from(topics).where(eq(topics.workspaceKey, key)).orderBy(asc(topics.id)),
+        db.select().from(subjects).where(eq(subjects.workspaceKey, key)).orderBy(asc(subjects.examDate)).limit(200),
+        db.select().from(topics).where(eq(topics.workspaceKey, key)).orderBy(asc(topics.id)).limit(2000),
         db.select().from(tasks).where(and(eq(tasks.workspaceKey, key), gte(tasks.date, args.fromDate), lte(tasks.date, args.toDate))).orderBy(asc(tasks.date), asc(tasks.id)),
         db.select().from(questions).where(eq(questions.workspaceKey, key)).orderBy(desc(questions.id)).limit(300),
         db.select().from(sessions).where(eq(sessions.workspaceKey, key)).orderBy(desc(sessions.id)).limit(60),
         db.select().from(settings),
-        db.select().from(unitTests).where(eq(unitTests.workspaceKey, key)).orderBy(asc(unitTests.date)),
-        db.select().from(formulas).where(eq(formulas.workspaceKey, key)).orderBy(asc(formulas.id)),
-        db.select().from(flashcards).where(eq(flashcards.workspaceKey, key)).orderBy(asc(flashcards.id)),
+        db.select().from(unitTests).where(eq(unitTests.workspaceKey, key)).orderBy(asc(unitTests.date)).limit(500),
+        db.select().from(formulas).where(eq(formulas.workspaceKey, key)).orderBy(asc(formulas.id)).limit(1000),
+        db.select().from(flashcards).where(eq(flashcards.workspaceKey, key)).orderBy(asc(flashcards.id)).limit(2000),
         db.select().from(mockAttempts).where(eq(mockAttempts.workspaceKey, key)).orderBy(desc(mockAttempts.id)).limit(30),
-        db.select().from(sources).where(eq(sources.workspaceKey, key)).orderBy(asc(sources.id)),
+        db.select().from(sources).where(eq(sources.workspaceKey, key)).orderBy(asc(sources.id)).limit(300),
         db.select().from(promoSubscribers).where(eq(promoSubscribers.workspaceKey, key)).limit(1),
         db.select().from(dailyQuizAttempts).where(eq(dailyQuizAttempts.workspaceKey, key)).orderBy(desc(dailyQuizAttempts.id)).limit(30),
-        db.select().from(pyqPapers).where(eq(pyqPapers.workspaceKey, key)).orderBy(asc(pyqPapers.id)),
-        db.select().from(videoLessons).where(eq(videoLessons.workspaceKey, key)).orderBy(asc(videoLessons.id)),
-        db.select().from(handwrittenNotes).where(eq(handwrittenNotes.workspaceKey, key)).orderBy(desc(handwrittenNotes.id))
+        db.select().from(pyqPapers).where(eq(pyqPapers.workspaceKey, key)).orderBy(asc(pyqPapers.id)).limit(500),
+        db.select().from(videoLessons).where(eq(videoLessons.workspaceKey, key)).orderBy(asc(videoLessons.id)).limit(500),
+        db.select().from(handwrittenNotes).where(eq(handwrittenNotes.workspaceKey, key)).orderBy(desc(handwrittenNotes.id)).limit(300)
       ]);
       const handwrittenNotes2 = await Promise.all(handwrittenRows.map(async (n) => ({
         id: n.id,
@@ -73261,6 +73288,7 @@ var Actions = {
           content: s.content
         })),
         isOwner: key === "owner",
+        onboardingDismissed: getSetting("onboarding_dismissed") === "1",
         promo: promoRows[0] ? {
           email: promoRows[0].email,
           updates: promoRows[0].updates === 1,
@@ -73298,11 +73326,30 @@ var Actions = {
         db.delete(settings).where(eq(settings.key, scopedSettingKey(key, "tt_start_time"))),
         db.delete(settings).where(eq(settings.key, scopedSettingKey(key, "tt_focus_minutes"))),
         db.delete(settings).where(eq(settings.key, scopedSettingKey(key, "tt_break_minutes"))),
-        db.delete(settings).where(eq(settings.key, scopedSettingKey(key, "tt_strategy")))
+        db.delete(settings).where(eq(settings.key, scopedSettingKey(key, "tt_strategy"))),
+        db.delete(settings).where(eq(settings.key, scopedSettingKey(key, "onboarding_dismissed")))
       ];
       const [first, ...rest] = statements;
       if (first)
         await db.batch([first, ...rest]);
+      ctx.invalidateQueries();
+      return { ok: true };
+    }
+  }),
+  setOnboardingDismissed: defineAction({
+    description: "Marks the calling person's first-run onboarding checklist as dismissed (or brings it back), stored per workspace so it stays dismissed on every device.",
+    request: object({ dismissed: boolean2() }),
+    response: okResponse,
+    async handler(ctx, args) {
+      const key = workspaceKey(ctx);
+      const db = ctx.db();
+      await db.insert(settings).values({
+        key: scopedSettingKey(key, "onboarding_dismissed"),
+        value: args.dismissed ? "1" : "0"
+      }).onConflictDoUpdate({
+        target: settings.key,
+        set: { value: args.dismissed ? "1" : "0" }
+      });
       ctx.invalidateQueries();
       return { ok: true };
     }
@@ -73322,6 +73369,9 @@ var Actions = {
       const key = workspaceKey(ctx);
       const db = ctx.db();
       const existingCodes = await db.select({ code: subjects.code }).from(subjects).where(eq(subjects.workspaceKey, key));
+      if (existingCodes.length >= MAX_SUBJECTS_PER_WORKSPACE) {
+        throw new Error(`You already have ${MAX_SUBJECTS_PER_WORKSPACE} subjects — delete one before adding another.`);
+      }
       if (existingCodes.some((s) => s.code.trim().toLowerCase() === args.code.trim().toLowerCase())) {
         throw new Error(`A subject with code ${args.code.trim()} already exists.`);
       }
@@ -73405,6 +73455,7 @@ var Actions = {
       topics: array(object({ unit: string2(), title: string2() }))
     }),
     async handler(ctx, args) {
+      checkRateLimit(workspaceKey(ctx), "ai");
       const result = await ctx.inference.complete(`Extract every distinct study topic from the syllabus or notes text below. Group each topic under the unit or section it appears in; if the text has no units, use an empty unit. Keep topic titles short and specific, the way they would appear in a revision checklist.
 
 ---
@@ -73443,6 +73494,9 @@ ${args.text}`, {
         const topicKey = topic.title.trim().toLowerCase();
         if (seen.has(topicKey))
           continue;
+        if (seen.size >= MAX_TOPICS_PER_SUBJECT) {
+          throw new Error(`This subject already has ${MAX_TOPICS_PER_SUBJECT} topics — that's the limit.`);
+        }
         seen.add(topicKey);
         await db.insert(topics).values({
           workspaceKey: key,
@@ -73472,6 +73526,9 @@ ${args.text}`, {
       if (!owned[0])
         throw new Error("Subject not found");
       const existing = await db.select({ title: topics.title }).from(topics).where(eq(topics.subjectId, args.subjectId));
+      if (existing.length >= MAX_TOPICS_PER_SUBJECT) {
+        throw new Error(`This subject already has ${MAX_TOPICS_PER_SUBJECT} topics — that's the limit.`);
+      }
       if (existing.some((t) => t.title.trim().toLowerCase() === args.title.trim().toLowerCase())) {
         throw new Error("That topic is already in this subject's list.");
       }
@@ -73537,6 +73594,7 @@ ${args.text}`, {
     response: object({ taskCount: number2() }),
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
+      checkRateLimit(key, "build");
       const db = ctx.db();
       const subjectRows = await db.select().from(subjects).where(eq(subjects.workspaceKey, key)).orderBy(asc(subjects.examDate));
       const topicRows = await db.select().from(topics).where(eq(topics.workspaceKey, key)).orderBy(asc(topics.id));
@@ -73628,6 +73686,7 @@ ${args.text}`, {
     response: object({ taskCount: number2(), daysCount: number2() }),
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
+      checkRateLimit(key, "build");
       const db = ctx.db();
       const [subjectRows, topicRows, questionRows, flashcardRows] = await Promise.all([
         db.select().from(subjects).where(eq(subjects.workspaceKey, key)).orderBy(asc(subjects.examDate)),
@@ -73837,6 +73896,7 @@ ${args.text}`, {
     response: object({ added: number2() }),
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
+      checkRateLimit(key, "ai");
       const db = ctx.db();
       const subjectRows = await db.select().from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       const subject = subjectRows[0];
@@ -73865,10 +73925,11 @@ ${args.text}`, {
         }),
         timeout_secs: 120
       });
-      const seenQuestions = new Set(existingForFocus.map((q) => q.question.trim().toLowerCase()));
+      const questionKey = (q) => `${q.question.trim().toLowerCase()}\x00${q.answer.trim().toLowerCase()}`;
+      const seenQuestions = new Set(existingForFocus.map(questionKey));
       let addedCount = 0;
       for (const q of result.questions) {
-        const qKey = q.question.trim().toLowerCase();
+        const qKey = questionKey(q);
         if (seenQuestions.has(qKey))
           continue;
         seenQuestions.add(qKey);
@@ -73900,6 +73961,14 @@ ${args.text}`, {
       const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       if (!owned[0])
         throw new Error("Subject not found");
+      const existingQuestions = await db.select({
+        id: questions.id,
+        question: questions.question,
+        answer: questions.answer
+      }).from(questions).where(eq(questions.subjectId, args.subjectId));
+      const dupeQuestion = existingQuestions.find((q) => q.question.trim().toLowerCase() === args.question.trim().toLowerCase() && q.answer.trim().toLowerCase() === args.answer.trim().toLowerCase());
+      if (dupeQuestion)
+        return { id: dupeQuestion.id };
       const result = await db.insert(questions).values({
         workspaceKey: key,
         subjectId: args.subjectId,
@@ -73957,6 +74026,10 @@ ${args.text}`, {
         if (!owned[0])
           throw new Error("Subject not found");
       }
+      const recentSessions = await db.select().from(sessions).where(eq(sessions.workspaceKey, key)).orderBy(desc(sessions.id)).limit(5);
+      const replayedSession = recentSessions.find((s) => s.date === args.date && s.subjectId === args.subjectId && s.minutes === args.minutes && s.note === args.note && Date.now() - s.createdAt.getTime() < 60000);
+      if (replayedSession)
+        return { id: replayedSession.id };
       const result = await db.insert(sessions).values({
         workspaceKey: key,
         date: args.date,
@@ -74024,6 +74097,16 @@ ${args.text}`, {
       const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       if (!owned[0])
         throw new Error("Subject not found");
+      const existingTests = await db.select({
+        id: unitTests.id,
+        title: unitTests.title,
+        date: unitTests.date,
+        maxMarks: unitTests.maxMarks,
+        marks: unitTests.marks
+      }).from(unitTests).where(eq(unitTests.subjectId, args.subjectId));
+      const dupeTest = existingTests.find((u) => u.date === args.date && u.title.trim().toLowerCase() === args.title.trim().toLowerCase() && u.maxMarks === args.maxMarks && u.marks === args.marks);
+      if (dupeTest)
+        return { id: dupeTest.id };
       const result = await db.insert(unitTests).values({
         workspaceKey: key,
         subjectId: args.subjectId,
@@ -74097,6 +74180,7 @@ ${args.text}`, {
       }))
     }),
     async handler(ctx, args) {
+      checkRateLimit(workspaceKey(ctx), "ai");
       const result = await ctx.inference.complete(`Extract every formula, equation, identity, or key quantitative result from the study notes below. For each one give: a short name for it, the formula itself written plainly in text (use ^ for powers, sqrt() for roots, and Greek names like pi, theta where needed), and a one-line note on what it is used for or what the symbols mean. If the text contains no formulas, return an empty list.
 
 ---
@@ -74114,7 +74198,7 @@ ${args.text}`, {
     }
   }),
   saveFormulas: defineAction({
-    description: "Saves reviewed formulas to a subject's formula sheet in the calling person's own workspace, skipping identical formula text the sheet already has.",
+    description: "Saves reviewed formulas to a subject's formula sheet in the calling person's own workspace, skipping only fully identical entries (same title, formula and note) the sheet already has.",
     request: object({
       subjectId: number2().int().positive(),
       formulas: array(object({
@@ -74130,11 +74214,16 @@ ${args.text}`, {
       const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       if (!owned[0])
         throw new Error("Subject not found");
-      const existing = await db.select({ formula: formulas.formula }).from(formulas).where(eq(formulas.subjectId, args.subjectId));
-      const seen = new Set(existing.map((f) => f.formula.trim().toLowerCase()));
+      const existing = await db.select({
+        title: formulas.title,
+        formula: formulas.formula,
+        note: formulas.note
+      }).from(formulas).where(eq(formulas.subjectId, args.subjectId));
+      const formulaKey = (f) => `${f.title.trim().toLowerCase()}\x00${f.formula.trim().toLowerCase()}\x00${f.note.trim().toLowerCase()}`;
+      const seen = new Set(existing.map(formulaKey));
       let added = 0;
       for (const f of args.formulas) {
-        const fKey = f.formula.trim().toLowerCase();
+        const fKey = formulaKey(f);
         if (seen.has(fKey))
           continue;
         seen.add(fKey);
@@ -74167,6 +74256,15 @@ ${args.text}`, {
       const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       if (!owned[0])
         throw new Error("Subject not found");
+      const existingFormulas = await db.select({
+        id: formulas.id,
+        title: formulas.title,
+        formula: formulas.formula,
+        note: formulas.note
+      }).from(formulas).where(eq(formulas.subjectId, args.subjectId));
+      const dupeFormula = existingFormulas.find((f) => f.title.trim().toLowerCase() === args.title.trim().toLowerCase() && f.formula.trim().toLowerCase() === args.formula.trim().toLowerCase() && f.note.trim().toLowerCase() === args.note.trim().toLowerCase());
+      if (dupeFormula)
+        return { id: dupeFormula.id };
       const result = await db.insert(formulas).values({
         workspaceKey: key,
         subjectId: args.subjectId,
@@ -74217,6 +74315,7 @@ ${args.text}`, {
         }
         focus = `${topic.title} (${subject.name})`;
       }
+      checkRateLimit(key, "ai");
       const result = await ctx.inference.complete(`Create ${args.count} quick-revision flashcards for a first-year BTech student revising "${focus}". Each card's front is a short prompt — a term, a "what is…", a formula name, or a tiny problem — and the back is the crisp answer, definition, formula, or result, in at most two short lines. Make the cards varied and exam-useful.`, {
         schema: object({
           cards: array(object({
@@ -74226,14 +74325,15 @@ ${args.text}`, {
         }),
         timeout_secs: 120
       });
-      const existing = await db.select({ front: flashcards.front }).from(flashcards).where(eq(flashcards.subjectId, args.subjectId));
-      const seen = new Set(existing.map((c) => c.front.trim().toLowerCase()));
+      const existing = await db.select({ front: flashcards.front, back: flashcards.back }).from(flashcards).where(eq(flashcards.subjectId, args.subjectId));
+      const cardKey = (c) => `${c.front.trim().toLowerCase()}\x00${c.back.trim().toLowerCase()}`;
+      const seen = new Set(existing.map(cardKey));
       let added = 0;
       for (const card of result.cards) {
-        const cardKey = card.front.trim().toLowerCase();
-        if (seen.has(cardKey))
+        const k = cardKey(card);
+        if (seen.has(k))
           continue;
-        seen.add(cardKey);
+        seen.add(k);
         await db.insert(flashcards).values({
           workspaceKey: key,
           subjectId: args.subjectId,
@@ -74262,6 +74362,14 @@ ${args.text}`, {
       const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       if (!owned[0])
         throw new Error("Subject not found");
+      const existingCards = await db.select({
+        id: flashcards.id,
+        front: flashcards.front,
+        back: flashcards.back
+      }).from(flashcards).where(eq(flashcards.subjectId, args.subjectId));
+      const dupeCard = existingCards.find((c) => c.front.trim().toLowerCase() === args.front.trim().toLowerCase() && c.back.trim().toLowerCase() === args.back.trim().toLowerCase());
+      if (dupeCard)
+        return { id: dupeCard.id };
       const result = await db.insert(flashcards).values({
         workspaceKey: key,
         subjectId: args.subjectId,
@@ -74328,6 +74436,10 @@ ${args.text}`, {
       const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       if (!owned[0])
         throw new Error("Subject not found");
+      const recentAttempts = await db.select().from(mockAttempts).where(eq(mockAttempts.workspaceKey, key)).orderBy(desc(mockAttempts.id)).limit(5);
+      const replayedAttempt = recentAttempts.find((m) => m.subjectId === args.subjectId && m.total === args.total && m.correct === args.correct && m.durationSeconds === args.durationSeconds && Date.now() - m.createdAt.getTime() < 60000);
+      if (replayedAttempt)
+        return { id: replayedAttempt.id };
       const result = await db.insert(mockAttempts).values({
         workspaceKey: key,
         subjectId: args.subjectId,
@@ -74364,6 +74476,9 @@ ${args.text}`, {
       }
       const key = workspaceKey(ctx);
       const db = ctx.db();
+      const previousRows = await db.select().from(dailyQuizAttempts).where(and(eq(dailyQuizAttempts.workspaceKey, key), eq(dailyQuizAttempts.date, args.date))).limit(1);
+      const previous = previousRows[0];
+      const isReplay = previous !== undefined && previous.total === args.total && previous.correct === args.correct;
       await db.delete(dailyQuizAttempts).where(and(eq(dailyQuizAttempts.workspaceKey, key), eq(dailyQuizAttempts.date, args.date)));
       const result = await db.insert(dailyQuizAttempts).values({
         workspaceKey: key,
@@ -74374,7 +74489,7 @@ ${args.text}`, {
       const inserted = result[0];
       if (!inserted)
         throw new Error("recordDailyQuiz: insert returned no rows");
-      const wrongIds = [...new Set(args.wrongQuestionIds)];
+      const wrongIds = isReplay ? [] : [...new Set(args.wrongQuestionIds)];
       if (wrongIds.length > 0) {
         await db.update(questions).set({
           mastered: 0,
@@ -74409,14 +74524,20 @@ ${args.text}`, {
       const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       if (!owned[0])
         throw new Error("Subject not found");
+      const storedLink = args.kind === "link" ? args.link : "";
+      const storedNote = args.kind === "note" ? args.note : "";
+      const existingPyqs = await db.select().from(pyqPapers).where(eq(pyqPapers.subjectId, args.subjectId));
+      const dupePyq = existingPyqs.find((p) => p.kind === args.kind && p.year === args.year && p.link === storedLink && p.note === storedNote && p.title.trim().toLowerCase() === args.title.trim().toLowerCase());
+      if (dupePyq)
+        return { id: dupePyq.id };
       const result = await db.insert(pyqPapers).values({
         workspaceKey: key,
         subjectId: args.subjectId,
         title: args.title,
         year: args.year,
         kind: args.kind,
-        link: args.kind === "link" ? args.link : "",
-        note: args.kind === "note" ? args.note : ""
+        link: storedLink,
+        note: storedNote
       }).returning({ id: pyqPapers.id });
       const inserted = result[0];
       if (!inserted)
@@ -74444,7 +74565,8 @@ ${args.text}`, {
       dataBase64: string2().min(1).max(14000000)
     }),
     response: object({ text: string2(), truncated: boolean2() }),
-    async handler(_ctx, args) {
+    async handler(ctx, args) {
+      checkRateLimit(workspaceKey(ctx), "upload");
       const bytes = Buffer.from(args.dataBase64, "base64");
       if (bytes.length > 10 * 1024 * 1024) {
         throw new Error("That file is too big — pick one under 10 MB.");
@@ -74510,6 +74632,8 @@ ${args.text}`, {
       } else {
         throw new Error("That file type isn't supported — upload a PDF, a Word .docx, a .txt or a .md file.");
       }
+      if (raw.length > 200000)
+        raw = raw.slice(0, 200000);
       const text = raw.replace(/\r\n?/g, `
 `).replace(/[ \t]+\n/g, `
 `).replace(/\n{3,}/g, `
@@ -74535,6 +74659,7 @@ ${args.text}`, {
       }))
     }),
     async handler(ctx, args) {
+      checkRateLimit(workspaceKey(ctx), "ai");
       const result = await ctx.inference.complete(`Turn the study notes below into a study set. Extract: (1) topics — every distinct concept, grouped under the unit or section it appears in (empty unit if none), titles short and specific; (2) questions — exam-style practice questions the notes support, each with a concise model answer for self-checking; (3) formulas — every formula, equation or key result in the notes, with a short name, the formula written plainly in text (use ^ for powers, sqrt() for roots), and a one-line note on its use. Base everything only on what the notes actually contain.
 
 ---
@@ -74560,7 +74685,7 @@ ${args.text}`, {
     }
   }),
   saveQuestions: defineAction({
-    description: "Saves reviewed practice questions (from notes processing) to a subject in the calling person's own workspace, skipping question text the subject already has.",
+    description: "Saves reviewed practice questions (from notes processing) to a subject in the calling person's own workspace, skipping only fully identical entries (same question and answer) the subject already has.",
     request: object({
       subjectId: number2().int().positive(),
       questions: array(object({
@@ -74575,11 +74700,15 @@ ${args.text}`, {
       const owned = await db.select({ id: subjects.id }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       if (!owned[0])
         throw new Error("Subject not found");
-      const existing = await db.select({ question: questions.question }).from(questions).where(eq(questions.subjectId, args.subjectId));
-      const seen = new Set(existing.map((q) => q.question.trim().toLowerCase()));
+      const existing = await db.select({
+        question: questions.question,
+        answer: questions.answer
+      }).from(questions).where(eq(questions.subjectId, args.subjectId));
+      const questionKey = (q) => `${q.question.trim().toLowerCase()}\x00${q.answer.trim().toLowerCase()}`;
+      const seen = new Set(existing.map(questionKey));
       let added = 0;
       for (const q of args.questions) {
-        const qKey = q.question.trim().toLowerCase();
+        const qKey = questionKey(q);
         if (seen.has(qKey))
           continue;
         seen.add(qKey);
@@ -74617,6 +74746,13 @@ ${args.text}`, {
         if (!topic || topic.subjectId !== args.subjectId) {
           throw new Error("That topic doesn't belong to this subject — pick it again.");
         }
+      }
+      const existingSources = await db.select().from(sources).where(eq(sources.workspaceKey, key));
+      const dupeSource = existingSources.find((s) => s.subjectId === args.subjectId && s.topicId === args.topicId && s.title === args.title && s.content === args.content);
+      if (dupeSource)
+        return { id: dupeSource.id };
+      if (existingSources.length >= MAX_SOURCES_PER_WORKSPACE) {
+        throw new Error(`You already have ${MAX_SOURCES_PER_WORKSPACE} saved sources — delete some before adding more.`);
       }
       const result = await db.insert(sources).values({
         workspaceKey: key,
@@ -74656,6 +74792,7 @@ ${args.text}`, {
     }),
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
+      checkRateLimit(key, "ai");
       const db = ctx.db();
       const rows = await db.select().from(sources).where(and(eq(sources.workspaceKey, key), inArray(sources.id, args.sourceIds))).orderBy(asc(sources.id));
       if (rows.length === 0) {
@@ -74703,6 +74840,7 @@ ${combined}`, {
 ${s.content}`).join(`
 
 `).slice(0, 40000);
+      checkRateLimit(key, "ai");
       const result = await ctx.inference.complete(`Answer the student's question using ONLY the saved sources below. Rules: if the sources contain the answer, answer it directly and set inSources to true. If the sources do NOT contain the answer — or only partly — set inSources to false and say clearly that this isn't covered in the selected sources (you may briefly say what the sources do cover instead). Never invent facts, formulas, or examples that are not in the sources.
 
 Question: ${args.question}
@@ -74786,6 +74924,16 @@ ${combined}`, {
         if (!t[0] || t[0].subjectId !== args.subjectId)
           throw new Error("That topic doesn't belong to this subject.");
       }
+      const existingVideos = await db.select({
+        id: videoLessons.id,
+        title: videoLessons.title,
+        url: videoLessons.url,
+        note: videoLessons.note,
+        topicId: videoLessons.topicId
+      }).from(videoLessons).where(eq(videoLessons.subjectId, args.subjectId));
+      const dupeVideo = existingVideos.find((v) => v.url === args.url && v.topicId === args.topicId && v.title.trim().toLowerCase() === args.title.trim().toLowerCase() && v.note.trim().toLowerCase() === args.note.trim().toLowerCase());
+      if (dupeVideo)
+        return { id: dupeVideo.id };
       const result = await db.insert(videoLessons).values({ workspaceKey: key, subjectId: args.subjectId, topicId: args.topicId, title: args.title, url: args.url, note: args.note }).returning({ id: videoLessons.id });
       const inserted = result[0];
       if (!inserted)
@@ -74857,6 +75005,7 @@ ${combined}`, {
     response: topicGuideResponse,
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
+      checkRateLimit(key, "ai");
       const db = ctx.db();
       const owned = await db.select({ id: subjects.id, code: subjects.code, name: subjects.name }).from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       const subject = owned[0];
@@ -74971,6 +75120,7 @@ ${materialParts.join(`
       if (!allowed.includes(args.mimeType)) {
         throw new Error("Upload a photo of your notes — a JPEG, PNG, WebP or GIF image.");
       }
+      checkRateLimit(workspaceKey(ctx), "upload");
       const bytes = Buffer.from(args.dataBase64, "base64");
       if (bytes.length > 10 * 1024 * 1024)
         throw new Error("That photo is too big — pick one under 10 MB.");
@@ -74986,7 +75136,12 @@ ${materialParts.join(`
         if (!t[0] || t[0].subjectId !== args.subjectId)
           throw new Error("That topic doesn't belong to this subject.");
       }
-      const blobKey = `handwritten/${key}/${Date.now()}-${args.subjectId}`;
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      const blobKey = `handwritten/${key}/${args.subjectId}-${hash}`;
+      const existingNote = await db.select({ id: handwrittenNotes.id }).from(handwrittenNotes).where(and(eq(handwrittenNotes.workspaceKey, key), eq(handwrittenNotes.blobKey, blobKey))).limit(1);
+      if (existingNote[0])
+        return { id: existingNote[0].id };
       await ctx.blobs.put(blobKey, bytes, { contentType: args.mimeType });
       const result = await db.insert(handwrittenNotes).values({ workspaceKey: key, subjectId: args.subjectId, topicId: args.topicId, title: args.title, blobKey, mimeType: args.mimeType }).returning({ id: handwrittenNotes.id });
       const inserted = result[0];
@@ -75034,6 +75189,7 @@ ${materialParts.join(`
       const subject = subjectRows[0];
       if (!subject)
         throw new Error("Subject not found");
+      checkRateLimit(key, "ai");
       const papers = await db.select().from(pyqPapers).where(and(eq(pyqPapers.workspaceKey, key), eq(pyqPapers.subjectId, args.subjectId), eq(pyqPapers.kind, "note")));
       const withText = papers.filter((p) => p.note.trim().length >= 10);
       if (withText.length === 0) {
@@ -75069,6 +75225,7 @@ ${combined}`, {
     }),
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
+      checkRateLimit(key, "ai");
       const db = ctx.db();
       let context = "";
       if (args.subjectId !== null) {
@@ -75120,6 +75277,7 @@ Doubt: ${args.question}`, {
     async handler(ctx, args) {
       const key = workspaceKey(ctx);
       const db = ctx.db();
+      checkRateLimit(key, "ai");
       const subjectRows = await db.select().from(subjects).where(and(eq(subjects.id, args.subjectId), eq(subjects.workspaceKey, key))).limit(1);
       const subject = subjectRows[0];
       if (!subject)

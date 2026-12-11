@@ -4,7 +4,7 @@ Tech-X-Ventures' first product, **PrepPilot** — an AI study copilot that build
 a daily revision plan and practice questions from your syllabus and notes.
 This folder is for running it on your own computer.
 
-## What it can do (current version, v1.3.2)
+## What it can do (current version, v1.3.3)
 
 - **Subjects + exam dates** — your 5 Semester 1 subjects are seeded automatically
 - **Topics from your syllabus** — paste text or upload a file (PDF, Word .docx, .txt, .md)

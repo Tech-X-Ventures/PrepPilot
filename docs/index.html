@@ -6,6 +6,21 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#f5f5f7" />
 <meta name="description" content="PrepPilot — AI study copilot for BTech students. Subjects, syllabus topics, customised timetable, practice questions, mock tests, flashcards, sources and more. A Tech-X-Ventures product." />
+<!-- Link previews (Open Graph + Twitter Card): shared PrepPilot links
+     show this title, description and the og-image.png banner. -->
+<meta property="og:title" content="PrepPilot" />
+<meta property="og:description" content="PrepPilot is a free AI study copilot for BTech students — it turns your own notes into daily revision plans, mock tests and flashcards, so you revise what your course actually covers." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="og-image.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="PrepPilot — your AI study copilot" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="PrepPilot" />
+<meta name="twitter:description" content="PrepPilot is a free AI study copilot for BTech students — it turns your own notes into daily revision plans, mock tests and flashcards, so you revise what your course actually covers." />
+<meta name="twitter:image" content="og-image.png" />
+<meta name="twitter:image:alt" content="PrepPilot — your AI study copilot" />
 <title>PrepPilot — AI Study Copilot</title>
 <style>
 :root{color-scheme:light dark;--bg:#f5f5f7;--surface:#ffffff;--surface-alt:#e8e8ed;--text:#1d1d1f;--dim:#6e6e73;--border:#d2d2d7;--accent:#0071e3;--accent-ink:#ffffff;--go:#1f7a38;--red:#d70015;--amber:#b25000;--radius:20px}
@@ -191,6 +206,7 @@ details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:va
 <footer>
   <p style="margin:0">PrepPilot — AI study copilot for BTech students. A Tech-X-Ventures product.</p>
   <p style="margin:6px 0 0">Your subjects, your exam dates, your plan — private to your workspace.</p>
+  <p style="margin:6px 0 0">Version 1.3.3</p>
 </footer>
 <div class="overlay" id="confirmOverlay">
   <div class="modal" role="alertdialog" aria-modal="true" style="max-width:400px">
@@ -205,12 +221,12 @@ details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:va
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
-/* ============ PrepPilot Standalone — all data in this browser (localStorage) ============ */
+/* ============ PrepPilot Standalone v1.3.3 — all data in this browser (localStorage) ============ */
 var LS_KEY="preppilot-standalone-v2";
 var TABS=[{id:"today",label:"Dashboard"},{id:"subjects",label:"Subjects"},{id:"practice",label:"Practice"},{id:"revise",label:"Revise"},{id:"learn",label:"Learn Hub"},{id:"sources",label:"Sources"},{id:"tests",label:"Tests"},{id:"log",label:"Progress"}];
 var STRATEGIES=[{id:"balanced",label:"Balanced",desc:"All subjects equally, in exam date order"},{id:"exam_first",label:"Exam first",desc:"Closest exam first, the rest after"},{id:"weak_first",label:"Weak topics first",desc:"Topics where you made the most mistakes, first"},{id:"rotation",label:"Rotation",desc:"A little of every subject every day, round-robin"}];
 var COLORS=["#0071e3","#248a3d","#bf4800","#8944ab","#d70015","#008299","#c41e6b","#5a5ac8"];
-function emptyState(){return{subjects:[],topics:[],tasks:[],questions:[],sessions:[],unitTests:[],formulas:[],flashcards:[],mockAttempts:[],sources:[],promoSubscribers:[],dailyQuizAttempts:[],pyqs:[],videoLessons:[],handwrittenNotes:[],repeatedQuestions:[],preppoChat:[],settings:{dailyMinutes:120,ttStartTime:"09:00",ttFocus:45,ttBreak:10,ttStrategy:"balanced"}}}
+function emptyState(){return{subjects:[],topics:[],tasks:[],questions:[],sessions:[],unitTests:[],formulas:[],flashcards:[],mockAttempts:[],sources:[],promoSubscribers:[],dailyQuizAttempts:[],pyqs:[],videoLessons:[],handwrittenNotes:[],repeatedQuestions:[],preppoChat:[],settings:{dailyMinutes:120,ttStartTime:"09:00",ttFocus:45,ttBreak:10,ttStrategy:"balanced"},onboardingDismissed:false}}
 var state=emptyState();
 try{var raw=localStorage.getItem(LS_KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"){var base=emptyState();Object.keys(base).forEach(function(k){if(parsed[k]!=null)base[k]=parsed[k]});base.settings=Object.assign(emptyState().settings,parsed.settings||{});state=base}}}catch(e){}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("Storage is full — export a backup and delete some data.")}}
@@ -535,8 +551,32 @@ function taskHTML(t,showDate){
 <script>
 "use strict";
 /* ============ DASHBOARD ============ */
+function onboardingHTML(){
+  if(state.onboardingDismissed)return "";
+  var steps=[
+    {label:"Add your first subject",hint:"A subject with its exam date — everything else builds on it.",done:state.subjects.length>0,action:"Add a subject",view:"subjects"},
+    {label:"Save your first notes",hint:"Paste or upload your notes in Sources — guides and answers come only from these.",done:state.sources.length>0,action:"Open Sources",view:"sources"},
+    {label:"Generate your first questions",hint:"Practice questions made from your own topics, in Practice.",done:state.questions.length>0,action:"Open Practice",view:"practice"},
+    {label:"Take your first quiz",hint:"The daily quiz below — five questions from your own set.",done:state.dailyQuizAttempts.length>0,action:"Go to the quiz",view:null}
+  ];
+  var doneCount=steps.filter(function(s){return s.done}).length,allDone=doneCount===steps.length;
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Getting started checklist">'
+    +'<div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><h2 class="sec">Getting started</h2>'
+    +'<p class="dim small" style="margin:6px 0 0;line-height:1.6">'+(allDone?"All four steps done — your study space is set up. Dismiss this card whenever you're ready.":doneCount+" of "+steps.length+" steps done. Each step ticks itself off as you do it.")+'</p></div>'
+    +'<button class="btn small ghost" type="button" data-action="dismiss-onboarding" aria-label="Dismiss the getting started checklist" style="flex:none">'+(allDone?"Done":"Dismiss")+'</button></div>'
+    +'<div style="margin-top:16px;display:grid;gap:8px">';
+  steps.forEach(function(s){
+    h+='<div style="display:flex;align-items:center;gap:12px;border-radius:16px;background:var(--bg);padding:12px 16px">'
+      +'<span aria-hidden="true" style="display:flex;height:24px;width:24px;flex:none;align-items:center;justify-content:center;border-radius:50%;font-size:13px;font-weight:700;'+(s.done?"background:var(--go);color:#fff":"border:1.5px solid var(--border);color:transparent")+'">\u2713</span>'
+      +'<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:600;'+(s.done?"color:var(--dim);text-decoration:line-through":"")+'">'+s.label+'</div><div class="dim" style="font-size:13px;line-height:1.5">'+s.hint+'</div></div>'
+      +(s.done?'<span style="flex:none;font-size:12.5px;font-weight:600;color:var(--go)">Done</span>':'<button class="btn primary small" type="button" data-action="'+(s.view?"goto":"goto-quiz")+'"'+(s.view?' data-view="'+s.view+'"':"")+' aria-label="'+s.action+' — step: '+s.label+'" style="flex:none">'+s.action+'</button>')
+      +'</div>';
+  });
+  return h+"</div></section>";
+}
 function viewDashboard(){
   var today=todayStr(),ne=nextExam(),h="";
+  h+=onboardingHTML();
   /* HERO */
   h+='<section class="hero">';
   if(ne){
@@ -662,7 +702,7 @@ function quizStreak(){
 function dailyQuizHTML(){
   var today=todayStr(),attempt=state.dailyQuizAttempts.filter(function(a){return a.date===today})[0];
   var qs=dailyQuizPick(),streak=quizStreak(),q=ui.quiz;
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Daily quiz"><div style="display:flex;align-items:center;gap:8px"><h2 class="sec">✦ Daily quiz</h2>'
+  var h='<section class="card mt4" id="daily-quiz" style="padding:24px 28px;scroll-margin-top:104px" aria-label="Daily quiz"><div style="display:flex;align-items:center;gap:8px"><h2 class="sec">✦ Daily quiz</h2>'
     +(streak>0?'<span class="badge amber" style="margin-left:auto">🔥 '+streak+" day"+(streak===1?"":"s")+"</span>":"")
     +'</div><p class="dim small" style="margin:6px 0 0">One small quiz every day — from your own topics and saved questions. Questions from weak topics come first.</p>';
   if(!qs.length){
@@ -735,7 +775,7 @@ function examCountdownPyqHTML(){
   if(!mine.length)h+='<p class="dim small" style="margin-top:12px">No PYQ is saved for this subject yet. Save the paper link or paste the questions below — you will find it here before the exam.</p>';
   mine.forEach(function(p){
     h+='<div class="task" style="margin-top:10px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div>"
-      +(p.kind==="link"&&p.link?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener" class="small">Open paper →</a>':"")
+      +(p.kind==="link"&&p.link?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer" class="small">Open paper →</a>':"")
       +(p.kind==="note"&&p.note?'<details class="src-body"><summary>View questions</summary><pre>'+esc(p.note)+"</pre></details>":"")
       +'</div><button class="icon-btn" type="button" data-action="delete-pyq" data-id="'+p.id+'" aria-label="Delete PYQ">✕</button></div>';
   });
@@ -1196,15 +1236,18 @@ function promoRecipients(){
 "use strict";
 /* ============ ACTIONS ============ */
 function val(id){var el=document.getElementById(id);return el?el.value.trim():""}
+/* v1.3.3 hardening — replay / double-click guards and input size caps, mirroring the live app: a full identical payload returns the existing entry instead of creating a duplicate. */
+function normTxt(s){return String(s==null?"":s).trim().toLowerCase()}
+function capTxt(s,n){return String(s==null?"":s).slice(0,n)}
 function saveTopicsTo(sid,list){
   var existing={};subjTopics(sid).forEach(function(t){existing[t.title.toLowerCase()]=1});
-  var added=0;list.forEach(function(t){var k=t.title.toLowerCase();if(existing[k])return;existing[k]=1;state.topics.push({id:uid(),subjectId:sid,unit:t.unit||"",title:t.title,status:"todo"});added++});
+  var added=0,total=subjTopics(sid).length;list.forEach(function(t){if(total>=1000)return;var k=t.title.toLowerCase();if(existing[k])return;existing[k]=1;state.topics.push({id:uid(),subjectId:sid,unit:capTxt(t.unit||"",80),title:capTxt(t.title,200),status:"todo"});added++;total++});
   return added;
 }
 function handleAction(action,el){
   var id=el.getAttribute("data-id"),today=todayStr();
   switch(action){
-  case "goto":switchView(el.getAttribute("data-view"));break;
+  case "goto":switchView(el.getAttribute("data-view"));break;   case "dismiss-onboarding":state.onboardingDismissed=true;save();renderAll();break;   case "goto-quiz":{var qz=document.getElementById("daily-quiz");if(qz)qz.scrollIntoView({behavior:"smooth",block:"start"});break}
   case "toggle-task":{var t=state.tasks.filter(function(x){return x.id===id})[0];if(t){toggleTaskDone(id,!t.done);renderAll()}break}
   case "delete-task":{var t2=state.tasks.filter(function(x){return x.id===id})[0];if(t2)askConfirm("Delete this task?","“"+t2.title+"” on "+fmtDate(t2.date)+" will be removed from your plan.","Delete task",function(){state.tasks=state.tasks.filter(function(x){return x.id!==id});save();renderAll();toast("Task deleted.")});break}
   /* Pomodoro */
@@ -1223,11 +1266,11 @@ function handleAction(action,el){
   case "pyq-kind":{document.getElementById("pyqKind").value=el.getAttribute("data-kind");document.getElementById("pyqKindLink").classList.toggle("active",el.getAttribute("data-kind")==="link");document.getElementById("pyqKindNote").classList.toggle("active",el.getAttribute("data-kind")==="note");document.getElementById("pyqLinkWrap").style.display=el.getAttribute("data-kind")==="link"?"":"none";document.getElementById("pyqNoteWrap").style.display=el.getAttribute("data-kind")==="note"?"":"none";break}
   case "add-pyq":{
     if(!ui.pyqSubject){showErr("pyqError","Add a subject first — the PYQ will be saved under it.");break}
-    var title=val("pyqTitle"),kind=val("pyqKind")||"link",link=val("pyqLink"),note=val("pyqNote");
+    var title=capTxt(val("pyqTitle"),160),kind=val("pyqKind")||"link",link=capTxt(val("pyqLink"),1000),note=capTxt(val("pyqNote"),20000),yr=capTxt(val("pyqYear"),20);
     if(!title){showErr("pyqError","Write the paper title (e.g. End Term Paper).");break}
     if(kind==="link"&&!link){showErr("pyqError","Add the paper link, or choose “Paste questions” and paste the questions.");break}
     if(kind==="note"&&!note){showErr("pyqError","Paste the questions, or choose “Link” and add the paper link.");break}
-    state.pyqs.unshift({id:uid(),subjectId:ui.pyqSubject,title:title,year:val("pyqYear"),kind:kind,link:link,note:note});save();renderAll();toast("PYQ saved — it is in the list below.");break}
+    var slink=kind==="link"?link:"",snote=kind==="note"?note:"";if(state.pyqs.some(function(p){return p.subjectId===ui.pyqSubject&&p.kind===kind&&p.year===yr&&p.link===slink&&p.note===snote&&normTxt(p.title)===normTxt(title)})){toast("That PYQ is already saved.");break}state.pyqs.unshift({id:uid(),subjectId:ui.pyqSubject,title:title,year:yr,kind:kind,link:slink,note:snote});save();renderAll();toast("PYQ saved — it is in the list below.");break}
   case "delete-pyq":askConfirm("Delete this PYQ?","This paper entry will be removed.","Delete PYQ",function(){state.pyqs=state.pyqs.filter(function(p){return p.id!==id});save();renderAll()});break;
   /* Timetable */
   case "tt-focus":document.getElementById("ttFocus").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
@@ -1255,12 +1298,12 @@ function handleAction2(action,el){
   case "toggle-subject":ui.expandedSubject=ui.expandedSubject===id?null:id;renderAll();break;
   case "save-exam":{var s=subjById(id);var d=val("examDate-"+id),tm=val("examTime-"+id);if(!d){showErr("examErr-"+id,"Choose the exam date first.");break}s.examDate=d;s.examTime=tm;save();renderAll();toast("Exam date saved.");break}
   case "add-subject":{
-    var name=val("subName"),code=val("subCode").toUpperCase(),exam=val("subExam");
+    var name=capTxt(val("subName"),120),code=capTxt(val("subCode").toUpperCase(),12),exam=val("subExam");
     if(!name){showErr("subjectError","Enter a subject name first.");break}
     if(!code){showErr("subjectError","Enter a subject code (like CSE101).");break}
     if(state.subjects.some(function(s){return s.code===code})){showErr("subjectError","A subject with code "+code+" already exists. Duplicate codes are blocked.");break}
-    if(!exam){showErr("subjectError","Choose the exam date — the plan is built from it.");break}
-    var ns={id:uid(),code:code,name:name,examDate:exam,examTime:val("subExamTime"),color:val("subColor")||COLORS[0]};
+    if(state.subjects.length>=50){showErr("subjectError","You already have 50 subjects — delete one before adding another.");break}if(!exam){showErr("subjectError","Choose the exam date — the plan is built from it.");break}
+    var ns={id:uid(),code:code,name:name,examDate:exam,examTime:capTxt(val("subExamTime"),40),color:val("subColor")||COLORS[0]};
     state.subjects.push(ns);ui.expandedSubject=ns.id;save();renderAll();toast(code+" added — now add its syllabus.");break}
   case "delete-subject":{var s2=subjById(id);if(!s2)break;askConfirm("Delete "+s2.code+"?","This removes the subject, its topics, and every plan task, question, flashcard, formula, source, PYQ and unit test made from it.","Delete subject",function(){
     state.subjects=state.subjects.filter(function(x){return x.id!==id});state.topics=state.topics.filter(function(x){return x.subjectId!==id});state.tasks=state.tasks.filter(function(x){return x.subjectId!==id});state.questions=state.questions.filter(function(x){return x.subjectId!==id});state.flashcards=state.flashcards.filter(function(x){return x.subjectId!==id});state.formulas=state.formulas.filter(function(x){return x.subjectId!==id});state.sources=state.sources.filter(function(x){return x.subjectId!==id});state.pyqs=state.pyqs.filter(function(x){return x.subjectId!==id});state.unitTests=state.unitTests.filter(function(x){return x.subjectId!==id});state.mockAttempts=state.mockAttempts.filter(function(x){return x.subjectId!==id});state.videoLessons=state.videoLessons.filter(function(x){return x.subjectId!==id});state.handwrittenNotes=state.handwrittenNotes.filter(function(x){return x.subjectId!==id});state.repeatedQuestions=state.repeatedQuestions.filter(function(x){return x.subjectId!==id});state.preppoChat=state.preppoChat.filter(function(x){return x.subjectId!==id});
@@ -1279,7 +1322,7 @@ function handleAction2(action,el){
   case "clear-studyset":ui.notesDraft=null;renderAll();break;
   case "cycle-topic":{var t=topicById(id);if(!t)break;t.status=t.status==="todo"?"learning":t.status==="learning"?"done":"todo";state.tasks.forEach(function(x){if(x.topicId===id&&x.kind==="learn")x.done=t.status==="done"});save();renderAll();break}
   case "delete-topic":{var t3=topicById(id);if(!t3)break;askConfirm("Delete this topic?","“"+t3.title+"” will be removed. Tasks already planned for it stay in your planner.","Delete topic",function(){state.topics=state.topics.filter(function(x){return x.id!==id});state.tasks.forEach(function(x){if(x.topicId===id)x.topicId=null});state.questions.forEach(function(x){if(x.topicId===id)x.topicId=null});state.flashcards.forEach(function(x){if(x.topicId===id)x.topicId=null});state.formulas.forEach(function(x){if(x.topicId===id)x.topicId=null});state.sources.forEach(function(x){if(x.topicId===id)x.topicId=null});save();renderAll();toast("Topic deleted.")});break}
-  case "add-topic":{var title=val("newTopicTitle-"+id);if(!title){toast("Write the topic title first.");break}if(subjTopics(id).some(function(t){return t.title.toLowerCase()===title.toLowerCase()})){toast("That topic is already in this subject’s list.");break}state.topics.push({id:uid(),subjectId:id,unit:val("newTopicUnit-"+id),title:title,status:"todo"});save();renderAll();toast("Topic added.");break}
+  case "add-topic":{var title=capTxt(val("newTopicTitle-"+id),200);if(!title){toast("Write the topic title first.");break}if(subjTopics(id).some(function(t){return t.title.toLowerCase()===title.toLowerCase()})){toast("That topic is already in this subject’s list.");break}state.topics.push({id:uid(),subjectId:id,unit:capTxt(val("newTopicUnit-"+id),80),title:title,status:"todo"});save();renderAll();toast("Topic added.");break}
   /* Practice */
   case "practice-subject":ui.practiceSubject=id;renderAll();break;
   case "gen-count":document.getElementById("genCount").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
@@ -1295,11 +1338,11 @@ function handleAction2(action,el){
   case "q-right":case "q-wrong":{var q=state.questions.filter(function(x){return x.id===id})[0];if(q){if(action==="q-right"){q.mastered=true}else{q.wrongCount=(q.wrongCount||0)+1;q.mastered=false}save();renderAll();toast(action==="q-right"?"Correct answer — marked as mastered.":"Marked wrong — this topic will go to weak topics.")}break}
   case "q-mastered":{var q2=state.questions.filter(function(x){return x.id===id})[0];if(q2){q2.mastered=!q2.mastered;save();renderAll()}break}
   case "delete-question":askConfirm("Delete this question?","It will be removed from your question bank.","Delete question",function(){state.questions=state.questions.filter(function(x){return x.id!==id});save();renderAll()});break;
-  case "add-question":{var qq=val("ownQ"),aa=val("ownA");if(!qq||!aa){showErr("addQError","Write both the question and the model answer.");break}state.questions.unshift({id:uid(),subjectId:id,topicId:null,question:qq,answer:aa,mastered:false,wrongCount:0});save();renderAll();toast("Question saved.");break}
+  case "add-question":{var qq=capTxt(val("ownQ"),1000),aa=capTxt(val("ownA"),4000);if(!qq||!aa){showErr("addQError","Write both the question and the model answer.");break}if(state.questions.some(function(x){return x.subjectId===id&&normTxt(x.question)===normTxt(qq)&&normTxt(x.answer)===normTxt(aa)})){toast("That question is already in your bank.");break}state.questions.unshift({id:uid(),subjectId:id,topicId:null,question:qq,answer:aa,mastered:false,wrongCount:0});save();renderAll();toast("Question saved.");break}
   }
 }
 var _handleAction=handleAction;
-handleAction=function(action,el){if(["goto","toggle-task","delete-task","pomo-start","pomo-pause","pomo-reset","pomo-skip","pomo-focus","pomo-break","quiz-start","quiz-reveal","quiz-mark","pyq-subject","pyq-kind","add-pyq","delete-pyq","tt-focus","tt-break","tt-strategy","build-timetable","build-plan-simple"].indexOf(action)>=0)_handleAction(action,el);else handleAction2(action,el)};
+handleAction=function(action,el){if(["goto","toggle-task","delete-task","pomo-start","pomo-pause","pomo-reset","pomo-skip","pomo-focus","pomo-break","quiz-start","quiz-reveal","quiz-mark","pyq-subject","pyq-kind","add-pyq","delete-pyq","tt-focus","tt-break","tt-strategy","build-timetable","build-plan-simple","dismiss-onboarding","goto-quiz"].indexOf(action)>=0)_handleAction(action,el);else handleAction2(action,el)};
 </script>
 <script>
 "use strict";
@@ -1326,11 +1369,11 @@ function handleAction3(action,el){
   case "flash-known":case "flash-miss":{var c=state.flashcards.filter(function(x){return x.id===id})[0];if(c){if(action==="flash-known")c.known=true;else{c.known=false;c.misses=(c.misses||0)+1}save();
     var list=state.flashcards.filter(function(x){return x.subjectId===ui.reviseSubject&&(ui.flashTopic==="all"||x.topicId===ui.flashTopic)});ui.flashIdx=Math.min(ui.flashIdx+1,list.length-1);if(ui.flashIdx<0)ui.flashIdx=0;ui.flashFlipped=false;renderAll()}break}
   case "delete-flashcard":askConfirm("Delete this flashcard?","This card will be removed from the deck.","Delete card",function(){state.flashcards=state.flashcards.filter(function(x){return x.id!==id});save();renderAll()});break;
-  case "add-flashcard":{var f=val("flashFront"),b=val("flashBack");if(!f||!b){showErr("flashError","Write both the front and the back.");break}state.flashcards.push({id:uid(),subjectId:id,topicId:null,front:f,back:b,known:false,misses:0});save();renderAll();toast("Flashcard saved.");break}
+  case "add-flashcard":{var f=capTxt(val("flashFront"),300),b=capTxt(val("flashBack"),600);if(!f||!b){showErr("flashError","Write both the front and the back.");break}if(state.flashcards.some(function(x){return x.subjectId===id&&normTxt(x.front)===normTxt(f)&&normTxt(x.back)===normTxt(b)})){toast("That flashcard is already in your deck.");break}state.flashcards.push({id:uid(),subjectId:id,topicId:null,front:f,back:b,known:false,misses:0});save();renderAll();toast("Flashcard saved.");break}
   case "extract-formulas":{var ft=val("formulaText-"+id);if(ft.length<5){toast("Paste notes or upload a file first.");break}ui.formulaDraft={subjectId:id,formulas:extractFormulasLocal(ft)};renderAll();break}
   case "save-formula-draft":{if(ui.formulaDraft){var af=0;ui.formulaDraft.formulas.forEach(function(f){if(state.formulas.some(function(x){return x.formula===f.formula&&x.subjectId===id}))return;state.formulas.push({id:uid(),subjectId:id,topicId:null,title:f.title,formula:f.formula,note:f.note||""});af++});ui.formulaDraft=null;save();renderAll();toast(af+" formulas saved.")}break}
   case "delete-formula":askConfirm("Delete this formula?","This will be removed from the formula sheet.","Delete formula",function(){state.formulas=state.formulas.filter(function(x){return x.id!==id});save();renderAll()});break;
-  case "add-formula":{var ft2=val("formulaTitle"),fv=val("formulaValue");if(!ft2||!fv){showErr("formulaError","Write both the name and the formula.");break}state.formulas.push({id:uid(),subjectId:id,topicId:null,title:ft2,formula:fv,note:val("formulaNoteText")});save();renderAll();toast("Formula saved.");break}
+  case "add-formula":{var ft2=capTxt(val("formulaTitle"),120),fv=capTxt(val("formulaValue"),500),fn=capTxt(val("formulaNoteText"),300);if(!ft2||!fv){showErr("formulaError","Write both the name and the formula.");break}if(state.formulas.some(function(x){return x.subjectId===id&&normTxt(x.title)===normTxt(ft2)&&normTxt(x.formula)===normTxt(fv)&&normTxt(x.note)===normTxt(fn)})){toast("That formula is already on the sheet.");break}state.formulas.push({id:uid(),subjectId:id,topicId:null,title:ft2,formula:fv,note:fn});save();renderAll();toast("Formula saved.");break}
   /* Mock test */
   case "mock-subject":ui.mock.subjectId=id;renderAll();break;
   case "mock-count":ui.mock.count=parseInt(el.getAttribute("data-n"),10);renderAll();break;
@@ -1345,7 +1388,7 @@ function handleAction3(action,el){
   case "mock-finish":mockFinish();break;
   case "mock-reset":ui.mock={phase:"setup",subjectId:ui.mock.subjectId,count:10,minsPerQ:2};renderAll();break;
   /* UT tracker */
-  case "add-ut":{var usid=val("utSubject"),ut=val("utTitle"),ud=val("utDate");if(!usid){showErr("utError","Add a subject first.");break}if(!ut){showErr("utError","Write the UT title (e.g. UT-1).");break}if(!ud){showErr("utError","Choose the UT date.");break}state.unitTests.push({id:uid(),subjectId:usid,title:ut,date:ud,maxMarks:Math.max(1,parseInt(val("utMax"),10)||20),marks:null});save();renderAll();toast("Unit test added.");break}
+  case "add-ut":{var usid=val("utSubject"),ut=capTxt(val("utTitle"),80),ud=val("utDate"),umm=Math.min(1000,Math.max(1,parseInt(val("utMax"),10)||20));if(!usid){showErr("utError","Add a subject first.");break}if(!ut){showErr("utError","Write the UT title (e.g. UT-1).");break}if(!ud){showErr("utError","Choose the UT date.");break}if(state.unitTests.some(function(x){return x.subjectId===usid&&x.date===ud&&normTxt(x.title)===normTxt(ut)&&x.maxMarks===umm&&x.marks==null})){toast("That unit test is already in the tracker.");break}state.unitTests.push({id:uid(),subjectId:usid,title:ut,date:ud,maxMarks:umm,marks:null});save();renderAll();toast("Unit test added.");break}
   case "ut-save-marks":{var u=state.unitTests.filter(function(x){return x.id===id})[0];var mv=parseInt(val("utMarks-"+id),10);if(u&&!isNaN(mv)){u.marks=Math.max(0,Math.min(u.maxMarks,mv));save();renderAll();toast("Marks saved.")}break}
   case "delete-ut":askConfirm("Delete this unit test?","This UT entry will be removed.","Delete UT",function(){state.unitTests=state.unitTests.filter(function(x){return x.id!==id});save();renderAll()});break;
   /* Sources */
@@ -1358,9 +1401,9 @@ function handleAction3(action,el){
     else{var ans=askNotesLocal(qtext,sel2);ui.chat.push({role:"assistant",text:ans.answer,inSources:ans.inSources})}
     renderAll();break}
   case "delete-source":askConfirm("Delete this source?","This notes source will be removed — it will not appear in the study guide or Ask answers.","Delete source",function(){state.sources=state.sources.filter(function(x){return x.id!==id});delete ui.srcSelected[id];save();renderAll()});break;
-  case "add-source":{var ssid=val("srcSubject"),stitle=val("srcTitle"),stext=val("srcText");if(!ssid){showErr("srcError","Add a subject first.");break}if(!stitle){showErr("srcError","Give the source a title.");break}if(stext.length<10){showErr("srcError","Paste notes or upload a file (a somewhat longer text is needed).");break}var nsrc={id:uid(),subjectId:ssid,topicId:null,title:stitle,content:stext.slice(0,20000),createdAt:new Date().toISOString()};state.sources.unshift(nsrc);ui.srcSelected[nsrc.id]=true;save();renderAll();toast("Source saved — you can now build a study guide.");break}
+  case "add-source":{var ssid=val("srcSubject"),stitle=val("srcTitle"),stext=val("srcText");if(!ssid){showErr("srcError","Add a subject first.");break}if(!stitle){showErr("srcError","Give the source a title.");break}if(stext.length<10){showErr("srcError","Paste notes or upload a file (a somewhat longer text is needed).");break}var ctitle=capTxt(stitle,120),ccontent=stext.slice(0,20000);var dupeSrc=state.sources.filter(function(x){return x.subjectId===ssid&&x.topicId===null&&x.title===ctitle&&x.content===ccontent})[0];if(dupeSrc){ui.srcSelected[dupeSrc.id]=true;save();renderAll();toast("That source is already saved.");break}if(state.sources.length>=300){showErr("srcError","You already have 300 saved sources — delete some before adding more.");break}var nsrc={id:uid(),subjectId:ssid,topicId:null,title:ctitle,content:ccontent,createdAt:new Date().toISOString()};state.sources.unshift(nsrc);ui.srcSelected[nsrc.id]=true;save();renderAll();toast("Source saved — you can now build a study guide.");break}
   /* Progress */
-  case "add-log":{var mins=parseInt(val("logMinutes"),10);if(isNaN(mins)||mins<1){showErr("logError","Enter how many minutes you studied.");break}state.sessions.unshift({id:uid(),date:todayStr(),subjectId:val("logSubject")||null,minutes:mins,note:val("logNote")});save();renderAll();toast(mins+" minutes logged. Keep the streak alive.");break}
+  case "add-log":{var mins=parseInt(val("logMinutes"),10);if(isNaN(mins)||mins<1){showErr("logError","Enter how many minutes you studied.");break}mins=Math.min(1440,mins);var lsubj=val("logSubject")||null,lnote=capTxt(val("logNote"),300);if(state.sessions.some(function(x){return x.date===todayStr()&&x.subjectId===lsubj&&x.minutes===mins&&normTxt(x.note)===normTxt(lnote)})){toast("That session is already logged.");break}state.sessions.unshift({id:uid(),date:todayStr(),subjectId:lsubj,minutes:mins,note:lnote});save();renderAll();toast(mins+" minutes logged. Keep the streak alive.");break}
   case "delete-log":state.sessions=state.sessions.filter(function(x){return x.id!==id});save();renderAll();break;
   /* Global cards */
   case "install-app":{
@@ -1584,9 +1627,9 @@ function topicGuideHTML(sid,subj){
     if(pick){
       h+='<p class="small" style="margin:8px 0 0"><span class="badge blue">PrepPilot pick</span> <b>'+esc(pick.title)+'</b> <span class="dim">· '+esc(pick.channel)+'</span>'+(isSaved?' <span class="badge green">Saved ✓</span>':"")+"</p>";
       if(ui.topicGuidePlay)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(pick)+'" title="'+esc(pick.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
-      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="topic-guide-play">'+(ui.topicGuidePlay?"Close player":"▶ Play PrepPilot pick")+'</button>'+(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="topic-guide-save-pick" data-id="'+selTopic.id+'">＋ Save video</button>')+'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener">Open on YouTube →</a><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener">🔍 Search YouTube for this topic</a></div><p class="dim" style="font-size:12.5px;margin:8px 0 0">Search is separate from the pick — PrepPilot '+(ch?"recommends "+esc(ch):"does not recommend a channel")+", you choose the video there.</p>";
+      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="topic-guide-play">'+(ui.topicGuidePlay?"Close player":"▶ Play PrepPilot pick")+'</button>'+(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="topic-guide-save-pick" data-id="'+selTopic.id+'">＋ Save video</button>')+'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener noreferrer">🔍 Search YouTube for this topic</a></div><p class="dim" style="font-size:12.5px;margin:8px 0 0">Search is separate from the pick — PrepPilot '+(ch?"recommends "+esc(ch):"does not recommend a channel")+", you choose the video there.</p>";
     } else {
-      h+='<p class="small" style="margin:8px 0 0"><span class="badge amber">Not in your material</span> <span class="dim">— for video, read: no verified pick yet.</span></p><p class="small dim" style="margin:8px 0 0;line-height:1.6">There is no verified PrepPilot pick for this topic yet — no fake link will be created. Use search to '+(ch?esc(ch)+" channel\u2019s ":"")+'choose a video yourself, then save it from “Add your own video” in Video lessons below.</p><div style="margin-top:10px"><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener">🔍 Search YouTube for this topic</a> <span class="dim" style="font-size:12.5px">PrepPilot '+(ch?esc(ch)+" is recommended":"does not recommend a channel")+" — you choose the video.</span></div>";
+      h+='<p class="small" style="margin:8px 0 0"><span class="badge amber">Not in your material</span> <span class="dim">— for video, read: no verified pick yet.</span></p><p class="small dim" style="margin:8px 0 0;line-height:1.6">There is no verified PrepPilot pick for this topic yet — no fake link will be created. Use search to '+(ch?esc(ch)+" channel\u2019s ":"")+'choose a video yourself, then save it from “Add your own video” in Video lessons below.</p><div style="margin-top:10px"><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener noreferrer">🔍 Search YouTube for this topic</a> <span class="dim" style="font-size:12.5px">PrepPilot '+(ch?esc(ch)+" is recommended":"does not recommend a channel")+" — you choose the video.</span></div>";
     }
     /* Notes part */
     h+='<h3 class="sub" style="margin-top:22px">📝 Study notes — from your material only</h3>';
@@ -1634,18 +1677,18 @@ function learnVideosHTML(sid,subj){
       if(ui.learnPlay===t.id)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(pick)+'" title="'+esc(pick.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
       h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="learn-play" data-id="'+t.id+'">'+(ui.learnPlay===t.id?"Close player":"▶ Play PrepPilot pick")+'</button>'
         +(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="learn-save-pick" data-id="'+t.id+'">＋ Save video</button>')
-        +'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener">Open on YouTube →</a></div>';
+        +'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a></div>';
     } else {
       h+='<p class="small dim" style="margin:8px 0 0;line-height:1.6">There is no verified PrepPilot pick for this topic yet — we will not create a fake link. Use the search below to '+(ch?esc(ch)+" channel’s ":"")+'choose a video yourself, then save it below with “Add your own video”.</p>';
     }
-    h+='<div style="margin-top:8px"><a class="btn small" href="'+youtubeSearchURL(t,subj)+'" target="_blank" rel="noopener">🔍 Search YouTube for this topic</a> <span class="dim" style="font-size:12.5px">PrepPilot '+(ch?esc(ch)+" is recommended":"does not recommend a channel")+' — you choose the video.</span></div></div>';
+    h+='<div style="margin-top:8px"><a class="btn small" href="'+youtubeSearchURL(t,subj)+'" target="_blank" rel="noopener noreferrer">🔍 Search YouTube for this topic</a> <span class="dim" style="font-size:12.5px">PrepPilot '+(ch?esc(ch)+" is recommended":"does not recommend a channel")+' — you choose the video.</span></div></div>';
   });
   /* Saved videos */
   h+='<h3 class="sub" style="margin-top:22px">Saved videos ('+saved.length+")</h3>";
   if(!saved.length)h+='<p class="dim small" style="margin:8px 0 0">No video saved yet. Save a topic’s PrepPilot pick, or add a link to a video of your choice below.</p>';
   saved.forEach(function(v){
     var t=v.topicId?topicById(v.topicId):null;
-    h+='<div class="qcard" style="margin-top:10px"><div class="q-text" style="font-size:15px">'+esc(v.title)+'</div><div class="q-meta">'+(v.channel?esc(v.channel)+" · ":"")+(t?esc(t.title)+" · ":"")+'<a href="'+esc(v.url)+'" target="_blank" rel="noopener">Open on YouTube →</a></div>';
+    h+='<div class="qcard" style="margin-top:10px"><div class="q-text" style="font-size:15px">'+esc(v.title)+'</div><div class="q-meta">'+(v.channel?esc(v.channel)+" · ":"")+(t?esc(t.title)+" · ":"")+'<a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a></div>';
     if(ui.learnPlaySaved===v.id)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(v)+'" title="'+esc(v.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
     h+='<div class="q-actions"><button class="btn small" type="button" data-action="learn-play-saved" data-id="'+v.id+'">'+(ui.learnPlaySaved===v.id?"Close player":"▶ Play")+'</button><button class="icon-btn" type="button" data-action="learn-delete-video" data-id="'+v.id+'" aria-label="Delete saved video">✕</button></div></div>';
   });
@@ -1686,7 +1729,7 @@ function learnRepeatedHTML(sid,subj){
   h+='<h3 class="sub" style="margin-top:22px">Saved PYQ papers — '+esc(subj.code)+' ('+pyqs.length+")</h3>";
   if(!pyqs.length)h+='<p class="dim small" style="margin-top:8px">No PYQ paper is saved for this subject. Papers are saved in the Dashboard’s “Exam countdown &amp; PYQ” card.</p><button class="btn small" type="button" data-action="goto" data-view="today" style="margin-top:8px">Save a PYQ on the Dashboard →</button>';
   pyqs.forEach(function(p){
-    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div></div>"+(p.kind==="link"&&p.link?'<a class="btn small ghost" href="'+esc(p.link)+'" target="_blank" rel="noopener">Open paper →</a>':"")+"</div>";
+    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div></div>"+(p.kind==="link"&&p.link?'<a class="btn small ghost" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Open paper →</a>':"")+"</div>";
   });
   return h+"</section>";
 }
@@ -1806,18 +1849,18 @@ function handleAction4(action,el){
     toast(ok?"Video saved ✓ (confirmed in storage)":"Video saved — check it in the list.");
     break}
   case "learn-add-video":{
-    var title=val("learnVideoTitle"),url=val("learnVideoUrl");
+    var title=capTxt(val("learnVideoTitle"),200),url=capTxt(val("learnVideoUrl"),1000);
     if(!title){showErr("learnVideoError","Write the video title first.");break}
     var parsed=parseYouTube(url);
     if(!parsed){showErr("learnVideoError","Add a valid YouTube link (youtube.com/watch?v=… or youtu.be/…).");break}
-    state.videoLessons.unshift({id:uid(),subjectId:id,topicId:val("learnVideoTopic")||null,title:title,url:url,videoId:parsed.videoId,playlistId:parsed.playlistId,start:0,channel:"Your choice"});
+    var vtopic=val("learnVideoTopic")||null;if(state.videoLessons.some(function(v){return v.subjectId===id&&v.url===url&&v.topicId===vtopic&&normTxt(v.title)===normTxt(title)})){toast("That video is already saved.");break}state.videoLessons.unshift({id:uid(),subjectId:id,topicId:vtopic,title:title,url:url,videoId:parsed.videoId,playlistId:parsed.playlistId,start:0,channel:"Your choice"});
     save();renderAll();toast("Video saved — it is in Saved videos.");break}
   case "learn-delete-video":askConfirm("Delete this saved video?","This video will be removed from Saved videos.","Delete video",function(){state.videoLessons=state.videoLessons.filter(function(v){return v.id!==id});save();renderAll()});break;
   case "learn-add-note":{
     if(!ui.pendingNoteImage){showErr("learnNoteError","Choose a note photo first — press Save after the preview appears.");break}
     var ntitle=val("learnNoteTitle");
     if(!ntitle){showErr("learnNoteError","Give the note a title (e.g. Unit 2 — class notes).");break}
-    state.handwrittenNotes.unshift({id:uid(),subjectId:id,topicId:val("learnNoteTopic")||null,title:ntitle,image:ui.pendingNoteImage,createdAt:new Date().toISOString()});
+    if(state.handwrittenNotes.some(function(n){return n.subjectId===id&&n.image===ui.pendingNoteImage})){toast("That note photo is already saved.");break}state.handwrittenNotes.unshift({id:uid(),subjectId:id,topicId:val("learnNoteTopic")||null,title:capTxt(ntitle,160),image:ui.pendingNoteImage,createdAt:new Date().toISOString()});
     ui.pendingNoteImage=null;save();renderAll();toast("Note photo saved.");break}
   case "learn-delete-note":askConfirm("Delete this note photo?","This photo will be removed from Learn Hub.","Delete photo",function(){state.handwrittenNotes=state.handwrittenNotes.filter(function(n){return n.id!==id});save();renderAll()});break;
   case "rep-add":{
