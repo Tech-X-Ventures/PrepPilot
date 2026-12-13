@@ -1,9 +1,9 @@
 # PrepPilot — Run it on localhost
+[![Try PrepPilot Live](https://img.shields.io/badge/Try_PrepPilot_Live-126BFF?style=for-the-badge)](https://tech-x-ventures.github.io/PrepPilot/)
 
 Tech-X-Ventures' first product, **PrepPilot** — an AI study copilot that builds
 a daily revision plan and practice questions from your syllabus and notes.
 This folder is for running it on your own computer.
-**Live:** <a href="https://tech-x-ventures.github.io/PrepPilot/" target="_blank" rel="noopener noreferrer">https://tech-x-ventures.github.io/PrepPilot/</a>
 
 ## What it can do (current version, v1.3.3)
 
