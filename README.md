@@ -1,8 +1,5 @@
 # PrepPilot — Run it on localhost
-[![Live Demo](https://img.shields.io/badge/Live_Demo-22c55e?style=flat-square&logo=githubpages&logoColor=white)](https://tech-x-ventures.github.io/PrepPilot/)
-[![Version](https://img.shields.io/badge/Version-v1.3.3-blue?style=flat-square)](https://tech-x-ventures.github.io/PrepPilot/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
-[![No Login](https://img.shields.io/badge/No_Login-111111?style=flat-square)](https://tech-x-ventures.github.io/PrepPilot/)
+**Live link** - https://tech-x-ventures.github.io/PrepPilot/
 
 Tech-X-Ventures' first product, **PrepPilot** — an AI study copilot that builds
 a daily revision plan and practice questions from your syllabus and notes.
