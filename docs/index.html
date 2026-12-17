@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<!-- Security headers via meta (GitHub Pages cannot set real headers).
+     script-src keeps 'unsafe-inline' because this is a single-file inline-script
+     app, but third-party scripts are limited to cdnjs (pdf.js/mammoth, pinned
+     versions below). frame-src allows only the YouTube nocookie player.
+     worker-src blob: + cdnjs is required for the cross-origin pdf.js worker.
+     img-src data:/blob: covers note photos, generated icons and downloads.
+     manifest-src data: covers the generated install manifest. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdnjs.cloudflare.com; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7" />
@@ -228,8 +237,73 @@ var TABS=[{id:"today",label:"Dashboard"},{id:"subjects",label:"Subjects"},{id:"p
 var STRATEGIES=[{id:"balanced",label:"Balanced",desc:"All subjects equally, in exam date order"},{id:"exam_first",label:"Exam first",desc:"Closest exam first, the rest after"},{id:"weak_first",label:"Weak topics first",desc:"Topics where you made the most mistakes, first"},{id:"rotation",label:"Rotation",desc:"A little of every subject every day, round-robin"}];
 var COLORS=["#0071e3","#248a3d","#bf4800","#8944ab","#d70015","#008299","#c41e6b","#5a5ac8"];
 function emptyState(){return{subjects:[],topics:[],tasks:[],questions:[],sessions:[],unitTests:[],formulas:[],flashcards:[],mockAttempts:[],sources:[],promoSubscribers:[],dailyQuizAttempts:[],pyqs:[],videoLessons:[],handwrittenNotes:[],repeatedQuestions:[],preppoChat:[],settings:{dailyMinutes:120,ttStartTime:"09:00",ttFocus:45,ttBreak:10,ttStrategy:"balanced"},onboardingDismissed:false}}
+
+/* ============ Security helpers (H4, 17 Dec 2026) ============
+   Backup files and stored data are untrusted input. esc() alone cannot stop
+   javascript: URLs or attribute break-out through crafted ids, so URLs,
+   YouTube ids and record ids are allowlist-checked here at import/load time
+   and again at render time. Legit backups from older versions still import:
+   missing newer sections fall back to empty, unknown extra fields are kept
+   (type/length cleaned), and only unsafe values are dropped or neutralised. */
+function safeHttpUrl(u){if(typeof u!=="string")return"";var t=u.trim();if(!t||t.length>2048)return"";try{var p=new URL(t);if(p.protocol!=="http:"&&p.protocol!=="https:")return"";return p.href}catch(e){return""}}
+function validVideoId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{6,20}$/.test(v)}
+function validPlaylistId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{10,64}$/.test(v)}
+function safeRecordId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(v)?v:""}
+function safeImageSrc(v){return typeof v==="string"&&v.length<=3000000&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)?v:""}
+function cleanImportedValue(v,depth,key){
+  if(v==null||typeof v==="boolean")return v;
+  if(typeof v==="number")return isFinite(v)?v:0;
+  if(typeof v==="string")return v.slice(0,key==="image"?3000000:200000);
+  if(Array.isArray(v)){if(depth>=3)return[];return v.slice(0,1000).map(function(x){return cleanImportedValue(x,depth+1,"")})}
+  if(typeof v==="object"){if(depth>=3)return{};var o={};Object.keys(v).slice(0,100).forEach(function(k){if(k==="__proto__"||k==="constructor"||k==="prototype")return;o[k]=cleanImportedValue(v[k],depth+1,k)});return o}
+  return null;
+}
+var NUMERIC_FIELDS={minutes:1,marks:1,maxMarks:1,wrongCount:1,misses:1,repeatCount:1,start:1,total:1,correct:1,durationSeconds:1};
+function sanitizeImportedState(data){
+  if(!data||typeof data!=="object"||Array.isArray(data))throw new Error("bad backup");
+  if(!Array.isArray(data.subjects))throw new Error("bad backup");
+  var base=emptyState();
+  Object.keys(base).forEach(function(key){
+    if(key==="settings"||key==="onboardingDismissed")return;
+    var list=data[key];
+    if(list==null)return; /* older backups may not have newer sections */
+    if(!Array.isArray(list))throw new Error("bad backup");
+    base[key]=list.slice(0,10000).filter(function(entry){return entry&&typeof entry==="object"&&!Array.isArray(entry)}).map(function(entry){
+      var clean=cleanImportedValue(entry,0,"");
+      clean.id=safeRecordId(clean.id);
+      ["subjectId","topicId"].forEach(function(f){if(clean[f]!=null)clean[f]=safeRecordId(clean[f])||null});
+      Object.keys(NUMERIC_FIELDS).forEach(function(f){if(clean[f]!=null){var n=Number(clean[f]);clean[f]=isFinite(n)?n:0}});
+      return clean;
+    }).filter(function(entry){return entry.id});
+  });
+  base.subjects.forEach(function(s){
+    if(!/^#[0-9a-fA-F]{6}$/.test(s.color||""))s.color=COLORS[0];
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(s.examDate||""))s.examDate="";
+  });
+  base.topics.forEach(function(t){if(["todo","learning","done"].indexOf(t.status)<0)t.status="todo"});
+  base.pyqs.forEach(function(p){p.kind=p.kind==="note"?"note":"link";p.link=safeHttpUrl(p.link)});
+  base.videoLessons.forEach(function(v){
+    v.videoId=validVideoId(v.videoId)?v.videoId:"";
+    v.playlistId=validPlaylistId(v.playlistId)?v.playlistId:"";
+    v.url=safeHttpUrl(v.url);
+    if(!v.url&&v.videoId)v.url="https://www.youtube.com/watch?v="+v.videoId;
+    if(!v.url&&v.playlistId)v.url="https://www.youtube.com/playlist?list="+v.playlistId;
+    v.start=Math.max(0,Math.floor(Number(v.start)||0));
+  });
+  base.handwrittenNotes=base.handwrittenNotes.filter(function(n){n.image=safeImageSrc(n.image);return !!n.image});
+  var st=data.settings&&typeof data.settings==="object"&&!Array.isArray(data.settings)?data.settings:{};
+  var settings=emptyState().settings;
+  var dm=Number(st.dailyMinutes);if(isFinite(dm)&&dm>0)settings.dailyMinutes=Math.max(30,Math.min(720,Math.round(dm)));
+  if(/^\d{2}:\d{2}$/.test(st.ttStartTime||""))settings.ttStartTime=st.ttStartTime;
+  var tf=Number(st.ttFocus);if(isFinite(tf)&&tf>0)settings.ttFocus=Math.max(5,Math.min(240,Math.round(tf)));
+  var tb=Number(st.ttBreak);if(isFinite(tb)&&tb>=0)settings.ttBreak=Math.max(0,Math.min(120,Math.round(tb)));
+  if(STRATEGIES.some(function(s){return s.id===st.ttStrategy}))settings.ttStrategy=st.ttStrategy;
+  base.settings=settings;
+  base.onboardingDismissed=data.onboardingDismissed===true;
+  return base;
+}
 var state=emptyState();
-try{var raw=localStorage.getItem(LS_KEY);if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed==="object"){var base=emptyState();Object.keys(base).forEach(function(k){if(parsed[k]!=null)base[k]=parsed[k]});base.settings=Object.assign(emptyState().settings,parsed.settings||{});state=base}}}catch(e){}
+try{var raw=localStorage.getItem(LS_KEY);if(raw){state=sanitizeImportedState(JSON.parse(raw))}}catch(e){}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("Storage is full — export a backup and delete some data.")}}
 var uidN=Date.now()%100000;
 function uid(){return "id"+(++uidN)+"_"+Date.now().toString(36)}
@@ -244,7 +318,7 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 function subjById(id){for(var i=0;i<state.subjects.length;i++)if(state.subjects[i].id===id)return state.subjects[i];return null}
 function topicById(id){for(var i=0;i<state.topics.length;i++)if(state.topics[i].id===id)return state.topics[i];return null}
 function subjTopics(sid){return state.topics.filter(function(t){return t.subjectId===sid})}
-function subjColor(s){return s&&s.color?s.color:"#0071e3"}
+function subjColor(s){return s&&/^#[0-9a-fA-F]{6}$/.test(s.color||"")?s.color:"#0071e3"}
 function timeToMin(v){var p=(v||"09:00").split(":");return(parseInt(p[0],10)||0)*60+(parseInt(p[1],10)||0)}
 function minToTime(t){t=((t%1440)+1440)%1440;var h=Math.floor(t/60),m=t%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
 function fmtClock(v){if(!v)return"";var p=v.split(":"),h=parseInt(p[0],10)||0,m=p[1]||"00";var per=h>=12?"PM":"AM";var h12=h%12===0?12:h%12;return h12+":"+m+" "+per}
@@ -265,29 +339,44 @@ function emptyHTML(title,text,btnHTML){return '<div class="empty"><strong>'+esc(
 /* ============ File reading in the browser (PDF / .docx / .txt / .md) ============ */
 var NOTES_ACCEPT=".pdf,.docx,.txt,.md,.markdown";
 var libPromises={};
-function loadLib(key,url){if(!libPromises[key]){libPromises[key]=new Promise(function(res,rej){var s=document.createElement("script");s.src=url;s.onload=function(){res()};s.onerror=function(){rej(new Error("The library failed to load — check your internet connection and try again."))};document.head.appendChild(s)})}return libPromises[key]}
+function loadLib(key,url){if(!libPromises[key]){libPromises[key]=new Promise(function(res,rej){var s=document.createElement("script");s.src=url;s.onload=function(){res()};s.onerror=function(){delete libPromises[key];rej(new Error("The library failed to load — check your internet connection and try again."))};document.head.appendChild(s)})}return libPromises[key]}
+/* pdf.js is pinned to an exact current version on cdnjs. Versions before
+   4.2.67 have CVE-2024-4367 (a crafted PDF could run JavaScript in this
+   page), so never downgrade this. From 4.x pdf.js is an ES module with no
+   window global, hence the dynamic import; the worker must be the exact
+   same version. No SRI hash is set: dynamic import() and the pdf.js worker
+   cannot carry an integrity attribute, and a hash must never be guessed.
+   Self-hosting these two files would remove the CDN trust entirely. */
+var pdfjsPromise=null;
+function loadPdfjs(){
+  if(!pdfjsPromise){
+    pdfjsPromise=import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.min.mjs").then(function(pdfjs){
+      pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.worker.min.mjs";
+      return pdfjs;
+    }).catch(function(e){pdfjsPromise=null;throw new Error("The PDF library failed to load — check your internet connection and try again.")});
+  }
+  return pdfjsPromise;
+}
 async function extractFileText(file){
   if(file.size>10*1024*1024)throw new Error("That file is too big — pick one under 10 MB.");
   var name=file.name.toLowerCase();
   var text="";
   if(/\.(txt|md|markdown)$/.test(name)){text=await file.text()}
   else if(/\.docx$/.test(name)){
-    await loadLib("mammoth","https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js");
+    await loadLib("mammoth","https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.1/mammoth.browser.min.js");
     var buf=await file.arrayBuffer();
     var r=await window.mammoth.extractRawText({arrayBuffer:buf});
     text=r.value||"";
   } else if(/\.pdf$/.test(name)){
-    await loadLib("pdfjs","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
-    var pdfjs=window.pdfjsLib;
-    pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var pdfjs=await loadPdfjs();
     var data=await file.arrayBuffer();
-    var pdf=await pdfjs.getDocument({data:data}).promise;
+    var pdf=await pdfjs.getDocument({data:new Uint8Array(data)}).promise;
     var pages=[];
     for(var p=1;p<=pdf.numPages;p++){
       var page=await pdf.getPage(p);
       var tc=await page.getTextContent();
       var lines={},order=[];
-      tc.items.forEach(function(it){var y=Math.round(it.transform[5]);if(!(y in lines)){lines[y]=[];order.push(y)}lines[y].push(it.str)});
+      tc.items.forEach(function(it){if(!it||typeof it.str!=="string"||!it.transform)return;var y=Math.round(it.transform[5]);if(!(y in lines)){lines[y]=[];order.push(y)}lines[y].push(it.str)});
       order.sort(function(a,b){return b-a});
       pages.push(order.map(function(y){return lines[y].join(" ")}).join("\n"));
     }
@@ -497,7 +586,7 @@ function streakCount(){
 var ui={view:"today",learnSubject:null,learnPlay:null,learnPlaySaved:null,topicGuideTopicId:null,topicGuidePlay:false,pendingNoteImage:null,crash:null,expandedSubject:null,practiceSubject:null,practiceFilter:"all",reviseSubject:null,flashIdx:0,flashFlipped:false,flashTopic:"all",srcSelected:{},chat:[],guide:null,guideSelKey:"",quiz:null,pomo:{mode:"focus",running:false,left:25*60,focusMin:25,breakMin:5,subjectId:""},mock:null,pyqSubject:null,notesDraft:null,formulaDraft:null,syllabusDraft:null};
 function nextExam(){var t=todayStr();var fut=state.subjects.filter(function(s){return s.examDate>=t});fut.sort(function(a,b){return a.examDate<b.examDate?-1:1});return fut[0]||null}
 function renderNav(){
-  var links=TABS.map(function(t){return '<button type="button" class="'+(ui.view===t.id?"active":"")+'" data-action="goto" data-view="'+t.id+'">'+t.label+"</button>"}).join("");
+  var links=TABS.map(function(t){return '<button type="button" class="'+(ui.view===t.id?"active":"")+'" data-action="goto" data-view="'+esc(t.id)+'">'+t.label+"</button>"}).join("");
   document.getElementById("navLinks").innerHTML=links;
   document.getElementById("mobileNav").innerHTML=links;
   var ne=nextExam(),btn=document.getElementById("navNextExam");
@@ -543,10 +632,10 @@ function taskHTML(t,showDate){
   var overdue=!t.done&&t.date<todayStr(),isToday=t.date===todayStr();
   var badge=overdue?' <span class="badge red">Overdue</span>':isToday?' <span class="badge blue">Today</span>':"";
   var time=t.startTime?fmtClock(t.startTime)+(t.endTime?" – "+fmtClock(t.endTime):"")+" · ":"";
-  return '<div class="task"><button class="toggle-btn'+(t.done?" on":"")+'" type="button" data-action="toggle-task" data-id="'+t.id+'" aria-label="Mark task done">✓</button>'
+  return '<div class="task"><button class="toggle-btn'+(t.done?" on":"")+'" type="button" data-action="toggle-task" data-id="'+esc(t.id)+'" aria-label="Mark task done">✓</button>'
    +'<div class="t-main"><div class="t-title'+(t.done?" done":"")+'">'+esc(t.title)+badge+'</div>'
-   +'<div class="t-meta">'+(s?esc(s.code)+" · ":"")+time+(showDate?esc(fmtDate(t.date))+" · ":"")+t.minutes+' min'+(t.kind==="revise"?" · Full revision":"")+'</div></div>'
-   +'<button class="icon-btn" type="button" data-action="delete-task" data-id="'+t.id+'" aria-label="Delete task">✕</button></div>';
+   +'<div class="t-meta">'+(s?esc(s.code)+" · ":"")+time+(showDate?esc(fmtDate(t.date))+" · ":"")+esc(t.minutes)+' min'+(t.kind==="revise"?" · Full revision":"")+'</div></div>'
+   +'<button class="icon-btn" type="button" data-action="delete-task" data-id="'+esc(t.id)+'" aria-label="Delete task">✕</button></div>';
 }
 </script>
 <script>
@@ -663,7 +752,7 @@ function pomodoroHTML(){
     +[5,10,15].map(function(n){return '<button type="button" class="'+(p.breakMin===n?"active":"")+'" data-action="pomo-break" data-n="'+n+'">'+n+" min</button>"}).join("")
     +'</span></label></div>'
     +'<label class="field" style="margin-bottom:0"><span>Subject (for auto-log)</span><select id="pomoSubject"><option value="">General study</option>'
-    +state.subjects.map(function(s){return '<option value="'+s.id+'"'+(p.subjectId===s.id?" selected":"")+">"+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")
+    +state.subjects.map(function(s){return '<option value="'+esc(s.id)+'"'+(p.subjectId===s.id?" selected":"")+">"+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")
     +"</select></label></section>";
   return h;
 }
@@ -771,14 +860,14 @@ function examCountdownPyqHTML(){
     h+='<div style="background:var(--bg);border-radius:14px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span style="font-weight:600">'+esc(s.code)+" — "+esc(s.name)+'</span><span style="display:flex;gap:6px;align-items:center"><span class="badge '+(left<0?"grey":left<=7?"red":"blue")+'">'+label+'</span><span class="badge grey">'+pyqCount+' PYQ</span></span></div><p class="dim small" style="margin:4px 0 0">'+esc(fmtDate(s.examDate))+(s.examTime?" · "+esc(s.examTime):"")+"</p></div>";
   });
   h+='</div><h3 class="sub" style="margin-top:22px">Previous year questions (PYQ)</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px" role="group" aria-label="Choose a subject for PYQs">'
-    +state.subjects.map(function(s){return '<button type="button" class="chip'+(ui.pyqSubject===s.id?" active":"")+'" data-action="pyq-subject" data-id="'+s.id+'">'+esc(s.code)+"</button>"}).join("")+"</div>";
+    +state.subjects.map(function(s){return '<button type="button" class="chip'+(ui.pyqSubject===s.id?" active":"")+'" data-action="pyq-subject" data-id="'+esc(s.id)+'">'+esc(s.code)+"</button>"}).join("")+"</div>";
   var mine=state.pyqs.filter(function(p){return p.subjectId===ui.pyqSubject});
   if(!mine.length)h+='<p class="dim small" style="margin-top:12px">No PYQ is saved for this subject yet. Save the paper link or paste the questions below — you will find it here before the exam.</p>';
   mine.forEach(function(p){
     h+='<div class="task" style="margin-top:10px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div>"
-      +(p.kind==="link"&&p.link?'<a href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer" class="small">Open paper →</a>':"")
+      +(p.kind==="link"&&safeHttpUrl(p.link)?'<a href="'+esc(safeHttpUrl(p.link))+'" target="_blank" rel="noopener noreferrer" class="small">Open paper →</a>':"")
       +(p.kind==="note"&&p.note?'<details class="src-body"><summary>View questions</summary><pre>'+esc(p.note)+"</pre></details>":"")
-      +'</div><button class="icon-btn" type="button" data-action="delete-pyq" data-id="'+p.id+'" aria-label="Delete PYQ">✕</button></div>';
+      +'</div><button class="icon-btn" type="button" data-action="delete-pyq" data-id="'+esc(p.id)+'" aria-label="Delete PYQ">✕</button></div>';
   });
   h+='<div style="margin-top:16px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><div class="err" id="pyqError"></div>'
     +'<div class="form-row"><label class="field"><span>Paper title</span><input type="text" id="pyqTitle" placeholder="End Term Paper" /></label><label class="field"><span>Year (optional)</span><input type="text" id="pyqYear" placeholder="2025" /></label></div>'
@@ -804,7 +893,7 @@ function timetableBuilderHTML(){
     +[0,5,10,15].map(function(n){return '<button type="button" data-action="tt-break" data-n="'+n+'" class="'+((st.ttBreak==null?10:st.ttBreak)===n?"active":"")+'">'+n+" min</button>"}).join("")
     +"</span></label></div>"
     +'<span style="display:block;font-size:13px;font-weight:500;color:var(--dim);margin-bottom:8px">Which style should the timetable use?</span><div class="strat-grid" role="group" aria-label="Timetable strategy">'
-    +STRATEGIES.map(function(s){return '<button type="button" class="strat'+(st.ttStrategy===s.id?" active":"")+'" data-action="tt-strategy" data-id="'+s.id+'"><span class="s-label">'+s.label+'</span><span class="s-desc" style="display:block">'+s.desc+"</span></button>"}).join("")
+    +STRATEGIES.map(function(s){return '<button type="button" class="strat'+(st.ttStrategy===s.id?" active":"")+'" data-action="tt-strategy" data-id="'+esc(s.id)+'"><span class="s-label">'+s.label+'</span><span class="s-desc" style="display:block">'+s.desc+"</span></button>"}).join("")
     +'</div><p class="small dim" style="margin:14px 0 0;line-height:1.6"><b style="color:var(--text)">How this works:</b> The closer the exam, the earlier the subject · Weak topics get more weight · Each day has only as many focus blocks as fit in your daily minutes, with your break between each block · On days with fewer topics, the day ends early — no block is stretched forcibly. Rebuilding does not remove anything already ticked.</p>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" type="button" data-action="build-timetable">✦ Build my custom timetable</button><button class="btn" type="button" data-action="build-plan-simple">Build a simple daily plan</button></div>'
     +'<input type="hidden" id="ttFocus" value="'+(st.ttFocus||45)+'" /><input type="hidden" id="ttBreak" value="'+(st.ttBreak==null?10:st.ttBreak)+'" /><input type="hidden" id="ttStrategy" value="'+esc(st.ttStrategy||"balanced")+'" />'
@@ -833,45 +922,45 @@ function viewSubjects(){
 function subjectCardHTML(s,today){
   var tops=subjTopics(s.id),done=tops.filter(function(t){return t.status==="done"}).length,left=daysBetween(today,s.examDate);
   var open=ui.expandedSubject===s.id;
-  var h='<section class="glass hover-lift-sm" style="overflow:hidden"><button type="button" data-action="toggle-subject" data-id="'+s.id+'" aria-expanded="'+open+'" style="width:100%;background:none;border:0;cursor:pointer;text-align:left;padding:14px 18px;min-height:0">'
+  var h='<section class="glass hover-lift-sm" style="overflow:hidden"><button type="button" data-action="toggle-subject" data-id="'+esc(s.id)+'" aria-expanded="'+open+'" style="width:100%;background:none;border:0;cursor:pointer;text-align:left;padding:14px 18px;min-height:0">'
     +'<div style="display:flex;justify-content:space-between;gap:12px"><div style="min-width:0"><p style="margin:0;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)">'+esc(s.code)+'</p><h2 style="margin:2px 0 0;font-size:16px;font-weight:700;line-height:1.3">'+esc(s.name)+'</h2><p class="dim" style="margin:2px 0 0;font-family:ui-monospace,monospace;font-size:12px">EXAM '+esc(fmtDate(s.examDate).toUpperCase())+(s.examTime?" · "+esc(s.examTime):"")+" · "+(left<0?"DONE":left===0?"TODAY":left+" DAYS LEFT")+'</p></div><span aria-hidden="true" style="color:var(--dim)">'+(open?"▴":"▾")+"</span></div>"
     +'<div style="display:flex;align-items:center;gap:8px;margin-top:10px">'+barHTML(tops.length?done/tops.length*100:0)+'<span class="small dim" style="font-family:ui-monospace,monospace">'+done+"/"+tops.length+"</span></div></button>";
   if(open){
     h+='<div style="border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding:18px">'
       +examEditorHTML(s)+syllabusHTML(s)+notesStudySetHTML(s)+topicListHTML(s)+addTopicHTML(s)
-      +'<div style="margin-top:18px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:14px"><button class="btn danger small" type="button" data-action="delete-subject" data-id="'+s.id+'">Delete '+esc(s.code)+" and all its data</button></div></div>";
+      +'<div style="margin-top:18px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:14px"><button class="btn danger small" type="button" data-action="delete-subject" data-id="'+esc(s.id)+'">Delete '+esc(s.code)+" and all its data</button></div></div>";
   }
   return h+"</section>";
 }
 function examEditorHTML(s){
-  return '<div style="margin-bottom:20px"><h3 class="sub">Exam date &amp; time</h3><div class="err" id="examErr-'+s.id+'" style="margin-top:10px"></div><div class="okmsg" id="examOk-'+s.id+'"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Exam date</span><input type="date" id="examDate-'+s.id+'" value="'+esc(s.examDate)+'" /></label><label class="field"><span>Exam time (e.g. 10:00 AM – 12:30 PM)</span><input type="text" id="examTime-'+s.id+'" value="'+esc(s.examTime||"")+'" placeholder="10:00 AM" /></label></div><button class="btn small" type="button" data-action="save-exam" data-id="'+s.id+'">Save exam date</button></div>';
+  return '<div style="margin-bottom:20px"><h3 class="sub">Exam date &amp; time</h3><div class="err" id="examErr-'+esc(s.id)+'" style="margin-top:10px"></div><div class="okmsg" id="examOk-'+esc(s.id)+'"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Exam date</span><input type="date" id="examDate-'+esc(s.id)+'" value="'+esc(s.examDate)+'" /></label><label class="field"><span>Exam time (e.g. 10:00 AM – 12:30 PM)</span><input type="text" id="examTime-'+esc(s.id)+'" value="'+esc(s.examTime||"")+'" placeholder="10:00 AM" /></label></div><button class="btn small" type="button" data-action="save-exam" data-id="'+esc(s.id)+'">Save exam date</button></div>';
 }
 function syllabusHTML(s){
   var h='<div style="margin-bottom:20px"><h3 class="sub">Add topics from your syllabus</h3><p class="dim small" style="margin:4px 0 10px">Upload the syllabus file — PDF, Word, .txt or .md — or paste the text. Topics will be extracted and shown for review first.</p>'
-    +'<textarea id="syllabusText-'+s.id+'" placeholder="Paste the syllabus here — with Unit 1, Unit 2 topics…"></textarea>'
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="syllabusFile-'+s.id+'">📄 Upload syllabus file</label><input type="file" id="syllabusFile-'+s.id+'" accept="'+NOTES_ACCEPT+'" data-file-for="syllabusText-'+s.id+'" data-note-for="syllabusNote-'+s.id+'" /><button class="btn primary small" type="button" data-action="extract-syllabus" data-id="'+s.id+'">Extract topics</button></div>'
-    +'<p class="dim small" id="syllabusNote-'+s.id+'" style="margin:8px 0 0"></p>';
+    +'<textarea id="syllabusText-'+esc(s.id)+'" placeholder="Paste the syllabus here — with Unit 1, Unit 2 topics…"></textarea>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="syllabusFile-'+esc(s.id)+'">📄 Upload syllabus file</label><input type="file" id="syllabusFile-'+esc(s.id)+'" accept="'+NOTES_ACCEPT+'" data-file-for="syllabusText-'+esc(s.id)+'" data-note-for="syllabusNote-'+esc(s.id)+'" /><button class="btn primary small" type="button" data-action="extract-syllabus" data-id="'+esc(s.id)+'">Extract topics</button></div>'
+    +'<p class="dim small" id="syllabusNote-'+esc(s.id)+'" style="margin:8px 0 0"></p>';
   var d=ui.syllabusDraft;
   if(d&&d.subjectId===s.id){
     if(!d.topics.length)h+='<p class="small" style="color:var(--red);margin-top:10px">Nothing extractable found in that text — try pasting a longer section.</p>';
     else{
       h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">'+d.topics.length+' topics found — review them:</b>';
       d.topics.forEach(function(t,i){h+='<div class="topic-row" style="background:var(--surface)"><span class="tt">'+esc(t.title)+(t.unit?' <span class="badge grey">'+esc(t.unit)+"</span>":"")+'</span><button class="icon-btn" type="button" data-action="draft-topic-remove" data-i="'+i+'" aria-label="Remove topic">✕</button></div>'});
-      h+='<button class="btn go small" type="button" data-action="save-syllabus-draft" data-id="'+s.id+'">Save '+d.topics.length+" topics</button></div>";
+      h+='<button class="btn go small" type="button" data-action="save-syllabus-draft" data-id="'+esc(s.id)+'">Save '+d.topics.length+" topics</button></div>";
     }
   }
   return h+"</div>";
 }
 function notesStudySetHTML(s){
   var h='<div style="margin-bottom:20px"><h3 class="sub">Turn your notes into a study set</h3><p class="dim small" style="margin:4px 0 10px">Upload your notes file — PDF, Word, .txt or .md — or paste the text. PrepPilot pulls out the topics, writes practice questions with model answers, and collects every formula — review each set, then save what you want.</p>'
-    +'<textarea id="notesText-'+s.id+'" placeholder="Paste your notes here…"></textarea>'
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="notesFile-'+s.id+'">📄 Upload notes file</label><input type="file" id="notesFile-'+s.id+'" accept="'+NOTES_ACCEPT+'" data-file-for="notesText-'+s.id+'" data-note-for="notesNote-'+s.id+'" /><button class="btn primary small" type="button" data-action="make-studyset" data-id="'+s.id+'">Make study set</button></div>'
-    +'<p class="dim small" id="notesNote-'+s.id+'" style="margin:8px 0 0"></p>';
+    +'<textarea id="notesText-'+esc(s.id)+'" placeholder="Paste your notes here…"></textarea>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="notesFile-'+esc(s.id)+'">📄 Upload notes file</label><input type="file" id="notesFile-'+esc(s.id)+'" accept="'+NOTES_ACCEPT+'" data-file-for="notesText-'+esc(s.id)+'" data-note-for="notesNote-'+esc(s.id)+'" /><button class="btn primary small" type="button" data-action="make-studyset" data-id="'+esc(s.id)+'">Make study set</button></div>'
+    +'<p class="dim small" id="notesNote-'+esc(s.id)+'" style="margin:8px 0 0"></p>';
   var d=ui.notesDraft;
   if(d&&d.subjectId===s.id){
     h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">Study set ready — review:</b>'
       +'<p class="small" style="margin:8px 0">Topics: <b>'+d.topics.length+'</b> · Practice questions: <b>'+d.questions.length+'</b> · Formulas: <b>'+d.formulas.length+"</b></p>"
-      +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-action="save-studyset-topics" data-id="'+s.id+'">Save topics</button><button class="btn small" type="button" data-action="save-studyset-questions" data-id="'+s.id+'">Save questions</button><button class="btn small" type="button" data-action="save-studyset-formulas" data-id="'+s.id+'">Save formulas</button><button class="btn ghost small" type="button" data-action="clear-studyset">Discard</button></div></div>';
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-action="save-studyset-topics" data-id="'+esc(s.id)+'">Save topics</button><button class="btn small" type="button" data-action="save-studyset-questions" data-id="'+esc(s.id)+'">Save questions</button><button class="btn small" type="button" data-action="save-studyset-formulas" data-id="'+esc(s.id)+'">Save formulas</button><button class="btn ghost small" type="button" data-action="clear-studyset">Discard</button></div></div>';
   }
   return h+"</div>";
 }
@@ -881,12 +970,12 @@ function topicListHTML(s){
   if(!tops.length)h+='<p class="dim small" style="margin:8px 0 0">No topics yet — extract them from the syllabus above or add them manually below.</p>';
   tops.forEach(function(t){
     var label=t.status==="done"?"Done":t.status==="learning"?"Learning":"To do";
-    h+='<div class="topic-row" style="margin-top:7px"><span class="tt'+(t.status==="done"?" done":"")+'">'+esc(t.title)+(t.unit?' <span class="badge grey">'+esc(t.unit)+"</span>":"")+'</span><button class="status-btn status-'+t.status+'" type="button" data-action="cycle-topic" data-id="'+t.id+'" title="Tap to change status">'+label+'</button><button class="icon-btn" type="button" data-action="delete-topic" data-id="'+t.id+'" aria-label="Delete topic">✕</button></div>';
+    h+='<div class="topic-row" style="margin-top:7px"><span class="tt'+(t.status==="done"?" done":"")+'">'+esc(t.title)+(t.unit?' <span class="badge grey">'+esc(t.unit)+"</span>":"")+'</span><button class="status-btn status-'+esc(t.status)+'" type="button" data-action="cycle-topic" data-id="'+esc(t.id)+'" title="Tap to change status">'+label+'</button><button class="icon-btn" type="button" data-action="delete-topic" data-id="'+esc(t.id)+'" aria-label="Delete topic">✕</button></div>';
   });
   return h+"</div>";
 }
 function addTopicHTML(s){
-  return '<div style="margin-top:16px"><h3 class="sub">Add a topic by hand</h3><div class="form-row" style="margin-top:10px"><label class="field"><span>Topic title</span><input type="text" id="newTopicTitle-'+s.id+'" placeholder="e.g. Loops and conditionals" /></label><label class="field"><span>Unit (optional)</span><input type="text" id="newTopicUnit-'+s.id+'" placeholder="Unit 2" /></label></div><button class="btn small" type="button" data-action="add-topic" data-id="'+s.id+'">Add topic</button></div>';
+  return '<div style="margin-top:16px"><h3 class="sub">Add a topic by hand</h3><div class="form-row" style="margin-top:10px"><label class="field"><span>Topic title</span><input type="text" id="newTopicTitle-'+esc(s.id)+'" placeholder="e.g. Loops and conditionals" /></label><label class="field"><span>Unit (optional)</span><input type="text" id="newTopicUnit-'+esc(s.id)+'" placeholder="Unit 2" /></label></div><button class="btn small" type="button" data-action="add-topic" data-id="'+esc(s.id)+'">Add topic</button></div>';
 }
 function addSubjectHTML(){
   var h='<div id="add-subject" class="card mt8" style="padding:24px 28px"><h2 class="sec" style="font-size:16px">Add a subject</h2><div class="err" id="subjectError" style="margin-top:12px"></div>'
@@ -904,7 +993,7 @@ function addSubjectHTML(){
 /* ============ PRACTICE ============ */
 function effSubject(saved,list){if(saved&&subjById(saved))return saved;var t=todayStr();var fut=state.subjects.filter(function(s){return s.examDate>=t});return(fut[0]||list[0]||{}).id||null}
 function subjectChips(current,action){
-  return '<div style="display:flex;gap:6px;flex-wrap:wrap" role="group">'+state.subjects.map(function(s){return '<button type="button" class="chip'+(current===s.id?" active":"")+'" data-action="'+action+'" data-id="'+s.id+'">'+esc(s.code)+"</button>"}).join("")+"</div>";
+  return '<div style="display:flex;gap:6px;flex-wrap:wrap" role="group">'+state.subjects.map(function(s){return '<button type="button" class="chip'+(current===s.id?" active":"")+'" data-action="'+action+'" data-id="'+esc(s.id)+'">'+esc(s.code)+"</button>"}).join("")+"</div>";
 }
 function viewPractice(){
   var h='<section class="hero"><h1>Practice like it\'s the real exam.</h1><p class="lede">Exam-style questions with model answers, generated from your own syllabus topics. Mark yourself honestly — your mistakes are what create your weak topics.</p></section>';
@@ -916,7 +1005,7 @@ function viewPractice(){
   h+='<div class="mt6"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 class="sub" style="color:var(--dim);text-transform:uppercase;font-size:13px;letter-spacing:.05em">Choose subject</h3><span class="small dim">'+state.subjects.length+' subjects</span></div><div style="margin-top:10px">'+subjectChips(sid,"practice-subject")+"</div></div>";
   /* Generate */
   h+='<section class="glass hover-lift mt6" style="padding:20px 24px" aria-label="Generate questions"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2 class="sec" style="font-size:17px">✦ Generate a practice set</h2><p class="dim small" style="margin:4px 0 0">Pick a topic, choose how many, and get exam-style questions with model answers.</p></div><span class="badge grey">From your topics</span></div>'
-    +'<div class="err" id="qError" style="margin-top:12px"></div><div class="form-row" style="margin-top:12px"><label class="field"><span>Topic</span><select id="genTopic"><option value="all">All topics</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>How many</span><span class="seg" id="genCountSeg">'+[5,10,15].map(function(n){return '<button type="button" data-action="gen-count" data-n="'+n+'" class="'+(n===10?"active":"")+'">'+n+"</button>"}).join("")+'</span></label></div>'
+    +'<div class="err" id="qError" style="margin-top:12px"></div><div class="form-row" style="margin-top:12px"><label class="field"><span>Topic</span><select id="genTopic"><option value="all">All topics</option>'+tops.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>How many</span><span class="seg" id="genCountSeg">'+[5,10,15].map(function(n){return '<button type="button" data-action="gen-count" data-n="'+n+'" class="'+(n===10?"active":"")+'">'+n+"</button>"}).join("")+'</span></label></div>'
     +'<input type="hidden" id="genCount" value="10" /><button class="btn primary" type="button" data-action="generate-questions">Generate questions</button></section>';
   /* Filter + list */
   var filter=ui.practiceFilter;
@@ -929,16 +1018,16 @@ function viewPractice(){
 }
 function questionCardHTML(q){
   var t=q.topicId?topicById(q.topicId):null,s=subjById(q.subjectId);
-  return '<div class="qcard" style="margin-top:10px"><div class="q-text">'+esc(q.question)+(q.mastered?' <span class="badge green">Mastered</span>':"")+(q.wrongCount?' <span class="badge red">'+q.wrongCount+"× wrong</span>":"")+'</div><div class="q-meta">'+(s?esc(s.code)+" · ":"")+(t?esc(t.title)+" · ":"")+"Self-check question</div>"
-    +'<div class="q-ans" id="ans-'+q.id+'"><b>Model answer:</b>\n'+esc(q.answer)+"</div>"
-    +'<div class="q-actions"><button class="btn small" type="button" data-action="q-reveal" data-id="'+q.id+'">Model answer</button>'
-    +'<button class="btn small" type="button" data-action="q-right" data-id="'+q.id+'">✓ I got it right</button>'
-    +'<button class="btn small danger" type="button" data-action="q-wrong" data-id="'+q.id+'">✕ I got it wrong</button>'
-    +'<button class="btn small ghost" type="button" data-action="q-mastered" data-id="'+q.id+'">'+(q.mastered?"Unmark mastered":"Mark mastered")+"</button>"
-    +'<button class="icon-btn" type="button" data-action="delete-question" data-id="'+q.id+'" aria-label="Delete question">✕</button></div></div>';
+  return '<div class="qcard" style="margin-top:10px"><div class="q-text">'+esc(q.question)+(q.mastered?' <span class="badge green">Mastered</span>':"")+(q.wrongCount?' <span class="badge red">'+esc(q.wrongCount)+"× wrong</span>":"")+'</div><div class="q-meta">'+(s?esc(s.code)+" · ":"")+(t?esc(t.title)+" · ":"")+"Self-check question</div>"
+    +'<div class="q-ans" id="ans-'+esc(q.id)+'"><b>Model answer:</b>\n'+esc(q.answer)+"</div>"
+    +'<div class="q-actions"><button class="btn small" type="button" data-action="q-reveal" data-id="'+esc(q.id)+'">Model answer</button>'
+    +'<button class="btn small" type="button" data-action="q-right" data-id="'+esc(q.id)+'">✓ I got it right</button>'
+    +'<button class="btn small danger" type="button" data-action="q-wrong" data-id="'+esc(q.id)+'">✕ I got it wrong</button>'
+    +'<button class="btn small ghost" type="button" data-action="q-mastered" data-id="'+esc(q.id)+'">'+(q.mastered?"Unmark mastered":"Mark mastered")+"</button>"
+    +'<button class="icon-btn" type="button" data-action="delete-question" data-id="'+esc(q.id)+'" aria-label="Delete question">✕</button></div></div>';
 }
 function addQuestionHTML(sid){
-  return '<section class="glass mt6" style="padding:20px 24px"><h2 class="sec" style="font-size:16px">Add your own question</h2><p class="dim small" style="margin:4px 0 12px">From class, PYQs, or your notes — save it here for revision.</p><div class="err" id="addQError"></div><label class="field"><span>Question</span><textarea id="ownQ" placeholder="e.g. What is the difference between a list and a tuple?"></textarea></label><label class="field"><span>Model answer</span><textarea id="ownA" placeholder="Write the answer here…"></textarea></label><button class="btn primary small" type="button" data-action="add-question" data-id="'+sid+'">Save question</button></section>';
+  return '<section class="glass mt6" style="padding:20px 24px"><h2 class="sec" style="font-size:16px">Add your own question</h2><p class="dim small" style="margin:4px 0 12px">From class, PYQs, or your notes — save it here for revision.</p><div class="err" id="addQError"></div><label class="field"><span>Question</span><textarea id="ownQ" placeholder="e.g. What is the difference between a list and a tuple?"></textarea></label><label class="field"><span>Model answer</span><textarea id="ownA" placeholder="Write the answer here…"></textarea></label><button class="btn primary small" type="button" data-action="add-question" data-id="'+esc(sid)+'">Save question</button></section>';
 }
 function weakTopicsHTML(){
   var rows=state.topics.map(function(t){return{topic:t,score:weakScore(t.id),subj:subjById(t.subjectId)}}).filter(function(r){return r.score>0}).sort(function(a,b){return b.score-a.score}).slice(0,10);
@@ -968,18 +1057,18 @@ function flashcardsHTML(sid){
   if(ui.flashIdx>=cards.length)ui.flashIdx=0;
   var card=cards[ui.flashIdx];
   var h='<section style="margin-top:40px" aria-label="Flashcards"><h2 class="sec">▦ Flashcards</h2><p class="dim small" style="margin:6px 0 0">'+known+"/"+allCards.length+" known · Tap a card to see the answer, then mark yourself honestly.</p>"
-    +'<div class="form-row" style="margin-top:14px"><label class="field"><span>Topic</span><select id="flashGenTopic"><option value="all">All topics</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>Deck filter</span><select id="flashFilter"><option value="all"'+(ui.flashTopic==="all"?" selected":"")+">All topics</option>"+tops.map(function(t){return '<option value="'+t.id+'"'+(ui.flashTopic===t.id?" selected":"")+">"+esc(t.title)+"</option>"}).join("")+"</select></label></div>"
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="generate-flashcards" data-id="'+sid+'">Generate flashcards</button></div>';
+    +'<div class="form-row" style="margin-top:14px"><label class="field"><span>Topic</span><select id="flashGenTopic"><option value="all">All topics</option>'+tops.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>Deck filter</span><select id="flashFilter"><option value="all"'+(ui.flashTopic==="all"?" selected":"")+">All topics</option>"+tops.map(function(t){return '<option value="'+esc(t.id)+'"'+(ui.flashTopic===t.id?" selected":"")+">"+esc(t.title)+"</option>"}).join("")+"</select></label></div>"
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="generate-flashcards" data-id="'+esc(sid)+'">Generate flashcards</button></div>';
   if(card){
     h+='<div class="flash-stage" data-action="flash-flip" role="button" aria-label="Flashcard — tap to flip" style="margin-top:16px">'
       +(ui.flashFlipped?'<div class="small" style="font-weight:700;color:var(--dim)">ANSWER</div><div class="f-back">'+esc(card.back)+'</div><div class="small dim">Tap to see the question again</div>':'<div class="f-front">'+esc(card.front)+'</div><div class="small dim">Tap to reveal the answer</div>')
       +"</div>"
       +'<p class="dim small" style="text-align:center;margin:10px 0 0">Card '+(ui.flashIdx+1)+" of "+cards.length+(card.known?' · <span class="badge green">Known</span>':"")+(card.misses?' · <span class="badge red">'+card.misses+" misses</span>":"")+"</p>"
-      +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn" type="button" data-action="flash-prev">← Prev</button><button class="btn go" type="button" data-action="flash-known" data-id="'+card.id+'">✓ I know this</button><button class="btn danger" type="button" data-action="flash-miss" data-id="'+card.id+'">✕ Still learning</button><button class="btn" type="button" data-action="flash-next">Next →</button><button class="icon-btn" type="button" data-action="delete-flashcard" data-id="'+card.id+'" aria-label="Delete flashcard">✕</button></div>';
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn" type="button" data-action="flash-prev">← Prev</button><button class="btn go" type="button" data-action="flash-known" data-id="'+esc(card.id)+'">✓ I know this</button><button class="btn danger" type="button" data-action="flash-miss" data-id="'+esc(card.id)+'">✕ Still learning</button><button class="btn" type="button" data-action="flash-next">Next →</button><button class="icon-btn" type="button" data-action="delete-flashcard" data-id="'+esc(card.id)+'" aria-label="Delete flashcard">✕</button></div>';
   } else {
     h+='<div class="mt4">'+emptyHTML("No flashcards yet","Generate flashcards from this subject’s topics, or add your own below.")+"</div>";
   }
-  h+='<section class="glass mt6" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add your own flashcard</h3><div class="err" id="flashError" style="margin-top:10px"></div><label class="field" style="margin-top:10px"><span>Front (question / prompt)</span><textarea id="flashFront" placeholder="e.g. What does len() do in Python?"></textarea></label><label class="field"><span>Back (answer)</span><textarea id="flashBack" placeholder="Returns the number of items in a list, string, tuple…"></textarea></label><button class="btn primary small" type="button" data-action="add-flashcard" data-id="'+sid+'">Save flashcard</button></section></section>';
+  h+='<section class="glass mt6" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add your own flashcard</h3><div class="err" id="flashError" style="margin-top:10px"></div><label class="field" style="margin-top:10px"><span>Front (question / prompt)</span><textarea id="flashFront" placeholder="e.g. What does len() do in Python?"></textarea></label><label class="field"><span>Back (answer)</span><textarea id="flashBack" placeholder="Returns the number of items in a list, string, tuple…"></textarea></label><button class="btn primary small" type="button" data-action="add-flashcard" data-id="'+esc(sid)+'">Save flashcard</button></section></section>';
   return h;
 }
 function formulaSheetHTML(sid){
@@ -987,16 +1076,16 @@ function formulaSheetHTML(sid){
   var h='<section style="margin-top:48px" aria-label="Formula sheet"><h2 class="sec">∑ Formula sheet</h2>';
   if(!forms.length)h+='<div class="mt4">'+emptyHTML("No formulas yet for this subject","Add your notes below — upload a file or paste — and PrepPilot will pull the formulas out.")+"</div>";
   forms.forEach(function(f){
-    h+='<div class="qcard" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:10px"><div><div style="font-weight:600">'+esc(f.title)+'</div><div style="font-family:ui-monospace,monospace;font-size:15px;margin-top:4px">'+esc(f.formula)+"</div>"+(f.note?'<div class="dim small" style="margin-top:4px">'+esc(f.note)+"</div>":"")+'</div><button class="icon-btn" type="button" data-action="delete-formula" data-id="'+f.id+'" aria-label="Delete formula">✕</button></div></div>';
+    h+='<div class="qcard" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:10px"><div><div style="font-weight:600">'+esc(f.title)+'</div><div style="font-family:ui-monospace,monospace;font-size:15px;margin-top:4px">'+esc(f.formula)+"</div>"+(f.note?'<div class="dim small" style="margin-top:4px">'+esc(f.note)+"</div>":"")+'</div><button class="icon-btn" type="button" data-action="delete-formula" data-id="'+esc(f.id)+'" aria-label="Delete formula">✕</button></div></div>';
   });
   var d=ui.formulaDraft;
-  h+='<section class="glass mt6" style="padding:20px 24px"><h3 class="sub">Extract formulas from notes</h3><textarea id="formulaText-'+sid+'" placeholder="Paste the part of your notes with formulas and equations — or upload the file below…" style="margin-top:12px"></textarea>'
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="formulaFile-'+sid+'">📄 Upload notes file</label><input type="file" id="formulaFile-'+sid+'" accept="'+NOTES_ACCEPT+'" data-file-for="formulaText-'+sid+'" data-note-for="formulaNote-'+sid+'" /><button class="btn primary small" type="button" data-action="extract-formulas" data-id="'+sid+'">Extract formulas</button></div><p class="dim small" id="formulaNote-'+sid+'" style="margin:8px 0 0"></p>';
+  h+='<section class="glass mt6" style="padding:20px 24px"><h3 class="sub">Extract formulas from notes</h3><textarea id="formulaText-'+esc(sid)+'" placeholder="Paste the part of your notes with formulas and equations — or upload the file below…" style="margin-top:12px"></textarea>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="file-label" for="formulaFile-'+esc(sid)+'">📄 Upload notes file</label><input type="file" id="formulaFile-'+esc(sid)+'" accept="'+NOTES_ACCEPT+'" data-file-for="formulaText-'+esc(sid)+'" data-note-for="formulaNote-'+esc(sid)+'" /><button class="btn primary small" type="button" data-action="extract-formulas" data-id="'+esc(sid)+'">Extract formulas</button></div><p class="dim small" id="formulaNote-'+esc(sid)+'" style="margin:8px 0 0"></p>';
   if(d&&d.subjectId===sid){
     if(!d.formulas.length)h+='<p class="small" style="color:var(--red);margin-top:10px">No formula was found in these notes — paste lines with equations (containing =).</p>';
-    else{h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">'+d.formulas.length+" formulas mile:</b>"+d.formulas.map(function(f){return '<div class="topic-row" style="background:var(--surface)"><span class="tt"><b>'+esc(f.title)+'</b> — <span style="font-family:ui-monospace,monospace">'+esc(f.formula)+"</span></span></div>"}).join("")+'<button class="btn go small" type="button" data-action="save-formula-draft" data-id="'+sid+'">Save '+d.formulas.length+" formulas</button></div>"}
+    else{h+='<div style="margin-top:12px;background:var(--bg);border-radius:14px;padding:14px 16px"><b style="font-size:14.5px">'+d.formulas.length+" formulas mile:</b>"+d.formulas.map(function(f){return '<div class="topic-row" style="background:var(--surface)"><span class="tt"><b>'+esc(f.title)+'</b> — <span style="font-family:ui-monospace,monospace">'+esc(f.formula)+"</span></span></div>"}).join("")+'<button class="btn go small" type="button" data-action="save-formula-draft" data-id="'+esc(sid)+'">Save '+d.formulas.length+" formulas</button></div>"}
   }
-  h+='</section><section class="glass mt4" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add a formula</h3><div class="err" id="formulaError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Name</span><input type="text" id="formulaTitle" placeholder="e.g. Bayes\' theorem" /></label><label class="field"><span>Formula</span><input type="text" id="formulaValue" placeholder="P(A|B) = P(B|A) × P(A) / P(B)" /></label></div><label class="field"><span>Note (optional)</span><input type="text" id="formulaNoteText" placeholder="What it\'s used for…" /></label><button class="btn primary small" type="button" data-action="add-formula" data-id="'+sid+'">Save formula</button></section></section>';
+  h+='</section><section class="glass mt4" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add a formula</h3><div class="err" id="formulaError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Name</span><input type="text" id="formulaTitle" placeholder="e.g. Bayes\' theorem" /></label><label class="field"><span>Formula</span><input type="text" id="formulaValue" placeholder="P(A|B) = P(B|A) × P(A) / P(B)" /></label></div><label class="field"><span>Note (optional)</span><input type="text" id="formulaNoteText" placeholder="What it\'s used for…" /></label><button class="btn primary small" type="button" data-action="add-formula" data-id="'+esc(sid)+'">Save formula</button></section></section>';
   return h;
 }
 </script>
@@ -1017,7 +1106,7 @@ function mockHTML(){
     var sq=state.questions.filter(function(q){return q.subjectId===sid});
     var attempts=state.mockAttempts.filter(function(a){return a.subjectId===sid});
     h+='<div class="card mt4" style="padding:20px 24px"><div style="display:flex;gap:6px;flex-wrap:wrap" role="group">'
-      +state.subjects.map(function(s){var n=state.questions.filter(function(q){return q.subjectId===s.id}).length;return '<button type="button" class="chip'+(sid===s.id?" active":"")+'" data-action="mock-subject" data-id="'+s.id+'">'+esc(s.code)+" · "+n+" Qs</button>"}).join("")+"</div>";
+      +state.subjects.map(function(s){var n=state.questions.filter(function(q){return q.subjectId===s.id}).length;return '<button type="button" class="chip'+(sid===s.id?" active":"")+'" data-action="mock-subject" data-id="'+esc(s.id)+'">'+esc(s.code)+" · "+n+" Qs</button>"}).join("")+"</div>";
     if(!sq.length){
       h+='<div style="margin-top:16px;background:var(--bg);border-radius:18px;padding:16px 18px" class="small dim">No saved questions for this subject yet — a mock test needs questions to draw from. Generate a practice set first.<div style="margin-top:10px"><button class="btn small primary" type="button" data-action="goto" data-view="practice">Go to Practice →</button></div></div>';
     } else {
@@ -1076,15 +1165,15 @@ function utHTML(){
     var s=subjById(u.subjectId);
     var h='<div class="task"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(u.title)+' <span class="badge grey">'+esc(s?s.code:"")+'</span></div><div class="t-meta">'+esc(fmtDate(u.date))+"</div></div>";
     if(showMarks){
-      if(u.marks!=null)h+='<span class="badge '+(u.marks/u.maxMarks>=0.6?"green":u.marks/u.maxMarks>=0.4?"amber":"red")+'">'+u.marks+"/"+u.maxMarks+" · "+Math.round(u.marks/u.maxMarks*100)+"%</span>";
-      else h+='<span style="display:flex;gap:6px;align-items:center"><input type="number" id="utMarks-'+u.id+'" placeholder="Marks" min="0" max="'+u.maxMarks+'" style="width:90px;padding:6px 10px" /><button class="btn small" type="button" data-action="ut-save-marks" data-id="'+u.id+'">Save</button></span>';
+      if(u.marks!=null)h+='<span class="badge '+(u.marks/u.maxMarks>=0.6?"green":u.marks/u.maxMarks>=0.4?"amber":"red")+'">'+esc(u.marks)+"/"+esc(u.maxMarks)+" · "+Math.round(u.marks/u.maxMarks*100)+"%</span>";
+      else h+='<span style="display:flex;gap:6px;align-items:center"><input type="number" id="utMarks-'+esc(u.id)+'" placeholder="Marks" min="0" max="'+esc(u.maxMarks)+'" style="width:90px;padding:6px 10px" /><button class="btn small" type="button" data-action="ut-save-marks" data-id="'+esc(u.id)+'">Save</button></span>';
     } else h+='<span class="badge blue">'+daysBetween(today,u.date)+" days</span>";
-    return h+'<button class="icon-btn" type="button" data-action="delete-ut" data-id="'+u.id+'" aria-label="Delete unit test">✕</button></div>';
+    return h+'<button class="icon-btn" type="button" data-action="delete-ut" data-id="'+esc(u.id)+'" aria-label="Delete unit test">✕</button></div>';
   }
   var h='<section style="margin-top:48px" aria-label="Unit test tracker"><h2 class="sec">▤ Unit test tracker</h2>'
     +'<h3 class="sub" style="margin-top:18px;font-size:14px">Coming up</h3>'+(upcoming.length?upcoming.map(function(u){return utRow(u,false)}).join(""):'<p class="dim small" style="margin-top:8px">No upcoming UT.</p>')
     +'<h3 class="sub" style="margin-top:22px;font-size:14px">Results</h3>'+(results.length?results.map(function(u){return utRow(u,true)}).join(""):'<p class="dim small" style="margin-top:8px">No results yet — once a UT is done, save the marks here.</p>')
-    +'<section class="glass mt6" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add a unit test</h3><div class="err" id="utError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Subject</span><select id="utSubject">'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label><label class="field"><span>Title</span><input type="text" id="utTitle" placeholder="UT-1" /></label></div><div class="form-row"><label class="field"><span>Date</span><input type="date" id="utDate" /></label><label class="field"><span>Max marks</span><input type="number" id="utMax" value="20" min="1" max="200" /></label></div><button class="btn primary small" type="button" data-action="add-ut">Add unit test</button></section></section>';
+    +'<section class="glass mt6" style="padding:20px 24px"><h3 class="sub" style="font-size:16px">Add a unit test</h3><div class="err" id="utError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Subject</span><select id="utSubject">'+state.subjects.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label><label class="field"><span>Title</span><input type="text" id="utTitle" placeholder="UT-1" /></label></div><div class="form-row"><label class="field"><span>Date</span><input type="date" id="utDate" /></label><label class="field"><span>Max marks</span><input type="number" id="utMax" value="20" min="1" max="200" /></label></div><button class="btn primary small" type="button" data-action="add-ut">Add unit test</button></section></section>';
   return h;
 }
 </script>
@@ -1098,7 +1187,7 @@ function viewSources(){
   if(!state.sources.length)h+='<div class="mt4">'+emptyHTML("No sources yet","Add your notes below — upload a file or paste. Then a study guide and answers to your questions will be built from them.")+"</div>";
   state.sources.forEach(function(src){
     var s=subjById(src.subjectId),t=src.topicId?topicById(src.topicId):null,sel=!!ui.srcSelected[src.id];
-    h+='<div class="qcard" style="margin-top:10px"><label class="checkline" style="padding:0"><input type="checkbox" data-action-change="src-select" data-id="'+src.id+'"'+(sel?" checked":"")+' /><span style="font-weight:600">'+esc(src.title)+'</span></label><div class="q-meta">'+esc(s?s.code:"")+(t?" · "+esc(t.title):"")+" · "+src.content.length+' characters</div><details class="src-body"><summary>View notes</summary><pre>'+esc(src.content)+'</pre></details><div class="q-actions"><button class="btn small danger" type="button" data-action="delete-source" data-id="'+src.id+'">Delete source</button></div></div>';
+    h+='<div class="qcard" style="margin-top:10px"><label class="checkline" style="padding:0"><input type="checkbox" data-action-change="src-select" data-id="'+esc(src.id)+'"'+(sel?" checked":"")+' /><span style="font-weight:600">'+esc(src.title)+'</span></label><div class="q-meta">'+esc(s?s.code:"")+(t?" · "+esc(t.title):"")+" · "+src.content.length+' characters</div><details class="src-body"><summary>View notes</summary><pre>'+esc(src.content)+'</pre></details><div class="q-actions"><button class="btn small danger" type="button" data-action="delete-source" data-id="'+esc(src.id)+'">Delete source</button></div></div>';
   });
   h+="</section>";
   /* Study guide */
@@ -1120,7 +1209,7 @@ function viewSources(){
   /* Add a source */
   var firstSubj=state.subjects[0];
   h+='<section class="glass mt6" style="padding:20px 24px"><h2 class="sec" style="font-size:17px">Add a source</h2><p class="dim small" style="margin:4px 0 12px;max-width:560px">Upload your notes file — PDF, Word (.docx), .txt or .md — or paste the text, give it a title, and file it under a subject (and a topic, if it belongs to one). PrepPilot reads the text out of the file; the file itself isn\'t stored.</p><div class="err" id="srcError"></div>'
-    +'<div class="form-row"><label class="field"><span>Subject</span><select id="srcSubject">'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label><label class="field"><span>Title</span><input type="text" id="srcTitle" placeholder="e.g. Unit 3 class notes" /></label></div>'
+    +'<div class="form-row"><label class="field"><span>Subject</span><select id="srcSubject">'+state.subjects.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label><label class="field"><span>Title</span><input type="text" id="srcTitle" placeholder="e.g. Unit 3 class notes" /></label></div>'
     +'<label class="field"><span>Notes text</span><textarea id="srcText" placeholder="Paste notes here, or upload a file…" style="min-height:130px"></textarea></label>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="file-label" for="srcFile">📄 Upload notes file</label><input type="file" id="srcFile" accept="'+NOTES_ACCEPT+'" data-file-for="srcText" data-note-for="srcNote" /><button class="btn primary small" type="button" data-action="add-source">Save source</button></div><p class="dim small" id="srcNote" style="margin:8px 0 0"></p></section>';
   return h;
@@ -1136,13 +1225,13 @@ function viewProgress(){
   h+='<section class="grid2 mt6"><div class="card" style="padding:24px 28px"><h2 class="sec" style="font-size:15px">Your streak &amp; totals</h2><div class="stat-grid" style="margin-top:18px">'
     +statCell(streakCount()+" days","Current streak")+statCell(totalMin+" min","Total logged ("+(totalMin/60).toFixed(1)+" hrs)")+statCell(weekMin+" min","Last 7 days")+statCell(state.sessions.length,"Sessions logged")
     +"</div></div>"
-    +'<div class="card" style="padding:24px 28px"><h2 class="sec" style="font-size:15px">Log a session</h2><div class="err" id="logError" style="margin-top:12px"></div><div class="form-row"><label class="field"><span>Minutes studied</span><input type="number" id="logMinutes" min="5" max="720" step="5" placeholder="45" /></label><label class="field"><span>Subject (optional)</span><select id="logSubject"><option value="">General study</option>'+state.subjects.map(function(s){return '<option value="'+s.id+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label></div><label class="field"><span>Note (optional)</span><input type="text" id="logNote" placeholder="e.g. Python Unit 3 — file handling" /></label><button class="btn primary" type="button" data-action="add-log">Add to study log</button></div></section>';
+    +'<div class="card" style="padding:24px 28px"><h2 class="sec" style="font-size:15px">Log a session</h2><div class="err" id="logError" style="margin-top:12px"></div><div class="form-row"><label class="field"><span>Minutes studied</span><input type="number" id="logMinutes" min="5" max="720" step="5" placeholder="45" /></label><label class="field"><span>Subject (optional)</span><select id="logSubject"><option value="">General study</option>'+state.subjects.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.code)+" — "+esc(s.name)+"</option>"}).join("")+'</select></label></div><label class="field"><span>Note (optional)</span><input type="text" id="logNote" placeholder="e.g. Python Unit 3 — file handling" /></label><button class="btn primary" type="button" data-action="add-log">Add to study log</button></div></section>';
   h+=weeklyReportHTML();
   h+='<section style="margin-top:32px"><h2 class="sec" style="font-size:17px">Recent sessions</h2>';
   if(!state.sessions.length)h+='<div class="mt4">'+emptyHTML("No sessions yet","Log your first session above — your minutes and streak will be built from here.")+"</div>";
   state.sessions.slice(0,15).forEach(function(l){
     var s=l.subjectId?subjById(l.subjectId):null;
-    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+l.minutes+" min"+(l.note?" — "+esc(l.note):"")+'</div><div class="t-meta">'+esc(fmtDate(l.date))+(s?" · "+esc(s.code):"")+'</div></div><button class="icon-btn" type="button" data-action="delete-log" data-id="'+l.id+'" aria-label="Delete log entry">✕</button></div>';
+    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(l.minutes)+" min"+(l.note?" — "+esc(l.note):"")+'</div><div class="t-meta">'+esc(fmtDate(l.date))+(s?" · "+esc(s.code):"")+'</div></div><button class="icon-btn" type="button" data-action="delete-log" data-id="'+esc(l.id)+'" aria-label="Delete log entry">✕</button></div>';
   });
   return h+"</section>";
 }
@@ -1211,7 +1300,7 @@ function globalCardsHTML(){
   /* WORKSPACE */
   var counts=state.subjects.length+" subjects · "+state.topics.length+" topics · "+state.questions.length+" questions · "+state.flashcards.length+" flashcards · "+state.formulas.length+" formulas · "+state.sources.length+" sources · "+state.pyqs.length+" PYQs · "+state.videoLessons.length+" saved videos · "+state.handwrittenNotes.length+" note photos · "+state.repeatedQuestions.length+" repeated questions · "+state.dailyQuizAttempts.length+" daily quizzes · "+state.unitTests.length+" unit tests · "+state.sessions.length+" logged sessions";
   h+='<section class="card mt4" style="padding:24px 28px" aria-label="Your workspace"><h2 class="sec">Your private workspace</h2><p class="dim small" style="margin:6px 0 0;line-height:1.6">'+counts+" — all stored only in this browser on this device, visible only to you.</p>"
-    +'<h3 class="sub" style="margin-top:18px">Backup — export / import</h3><p class="dim small" style="margin:4px 0 12px;line-height:1.6">This standalone file will run on GitHub Pages — data stays in the browser’s localStorage. Export a JSON backup before clearing browser data; import the same backup on a new browser/device and everything will come back.</p>'
+    +'<h3 class="sub" style="margin-top:18px">Backup — export / import</h3><p class="dim small" style="margin:4px 0 12px;line-height:1.6">This standalone file will run on GitHub Pages — data stays in the browser’s localStorage. Export a JSON backup before clearing browser data; import the same backup on a new browser/device and everything will come back. <b style="color:var(--amber)">Please note:</b> the backup file is not encrypted — anyone who gets the file can read everything in it, so keep it somewhere private.</p>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-action="export-backup">Export backup (.json)</button><label class="file-label" for="importFile">Import backup</label><input type="file" id="importFile" accept=".json,application/json" /></div><div class="err" id="importError" style="margin-top:12px"></div>'
     +'<h3 class="sub" style="margin-top:20px">Start fresh</h3><p class="dim small" style="margin:4px 0 12px">Remove all data from this browser and start with an empty workspace. This cannot be undone — take a backup first.</p><button class="btn danger" type="button" data-action="wipe-all">Delete everything &amp; start fresh</button></section>';
   return h;
@@ -1270,8 +1359,9 @@ function handleAction(action,el){
     var title=capTxt(val("pyqTitle"),160),kind=val("pyqKind")||"link",link=capTxt(val("pyqLink"),1000),note=capTxt(val("pyqNote"),20000),yr=capTxt(val("pyqYear"),20);
     if(!title){showErr("pyqError","Write the paper title (e.g. End Term Paper).");break}
     if(kind==="link"&&!link){showErr("pyqError","Add the paper link, or choose “Paste questions” and paste the questions.");break}
+    if(kind==="link"&&!safeHttpUrl(link)){showErr("pyqError","Add a valid paper link starting with http:// or https://.");break}
     if(kind==="note"&&!note){showErr("pyqError","Paste the questions, or choose “Link” and add the paper link.");break}
-    var slink=kind==="link"?link:"",snote=kind==="note"?note:"";if(state.pyqs.some(function(p){return p.subjectId===ui.pyqSubject&&p.kind===kind&&p.year===yr&&p.link===slink&&p.note===snote&&normTxt(p.title)===normTxt(title)})){toast("That PYQ is already saved.");break}state.pyqs.unshift({id:uid(),subjectId:ui.pyqSubject,title:title,year:yr,kind:kind,link:slink,note:snote});save();renderAll();toast("PYQ saved — it is in the list below.");break}
+    var slink=kind==="link"?safeHttpUrl(link):"",snote=kind==="note"?note:"";if(state.pyqs.some(function(p){return p.subjectId===ui.pyqSubject&&p.kind===kind&&p.year===yr&&p.link===slink&&p.note===snote&&normTxt(p.title)===normTxt(title)})){toast("That PYQ is already saved.");break}state.pyqs.unshift({id:uid(),subjectId:ui.pyqSubject,title:title,year:yr,kind:kind,link:slink,note:snote});save();renderAll();toast("PYQ saved — it is in the list below.");break}
   case "delete-pyq":askConfirm("Delete this PYQ?","This paper entry will be removed.","Delete PYQ",function(){state.pyqs=state.pyqs.filter(function(p){return p.id!==id});save();renderAll()});break;
   /* Timetable */
   case "tt-focus":document.getElementById("ttFocus").value=el.getAttribute("data-n");el.parentNode.querySelectorAll("button").forEach(function(b){b.classList.toggle("active",b===el)});break;
@@ -1422,7 +1512,7 @@ function handleAction3(action,el){
   case "promo-send":{var recips=promoRecipients();if(!recips.length){toast("There are no recipients in this audience.");break}var subj=val("promoSubject")||"PrepPilot update",msg=val("promoMessage");window.location.href="mailto:?bcc="+encodeURIComponent(recips.join(","))+"&subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(msg);toast(recips.length+" recipients — opening your mail app.");break}
   case "promo-copy":{var recips2=promoRecipients();if(!recips2.length){toast("There are no recipients in this audience.");break}if(navigator.clipboard)navigator.clipboard.writeText(recips2.join(", ")).then(function(){toast("Recipient list copied ("+recips2.length+").")});break}
   case "export-backup":{
-    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="preppilot-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Backup downloaded.");break}
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="preppilot-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Backup downloaded — keep it private, it is not encrypted.");break}
   case "wipe-all":askConfirm("Delete everything?","Subjects, topics, plan, questions, sources — everything will be removed from this browser. Export a backup first.","Delete everything",function(){state=emptyState();ui.chat=[];ui.guide=null;ui.srcSelected={};ui.learnPlay=null;ui.learnPlaySaved=null;ui.topicGuideTopicId=null;ui.topicGuidePlay=false;ui.pendingNoteImage=null;ui.crash=null;save();renderAll();toast("Workspace cleared — fresh start.")});break;
   }
 }
@@ -1434,10 +1524,10 @@ document.addEventListener("change",function(e){
   if(el.hasAttribute("data-file-for")){handleNotesFile(el,el.getAttribute("data-file-for"),el.getAttribute("data-note-for"));return}
   if(el.id==="importFile"){
     var file=el.files&&el.files[0];el.value="";if(!file)return;
+    if(file.size>25*1024*1024){showErr("importError","That file is too big to be a PrepPilot backup — choose an exported .json file.");return}
     file.text().then(function(txt){
-      try{var data=JSON.parse(txt);if(!data||!Array.isArray(data.subjects))throw new Error("bad");
-        var base=emptyState();Object.keys(base).forEach(function(k){if(data[k]!=null)base[k]=data[k]});base.settings=Object.assign(emptyState().settings,data.settings||{});
-        state=base;save();renderAll();toast("Backup imported — all data is back.");
+      try{state=sanitizeImportedState(JSON.parse(txt));
+        save();renderAll();toast("Backup imported — all data is back.");
       }catch(err){showErr("importError","This file does not look like a valid PrepPilot backup — choose an exported .json file.")}
     });return;
   }
@@ -1508,8 +1598,10 @@ function youtubeSearchURL(topic,subj){
   return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 }
 function pickEmbedSrc(pick){
-  if(pick.playlistId)return "https://www.youtube-nocookie.com/embed/videoseries?list="+pick.playlistId+"&rel=0";
-  return "https://www.youtube-nocookie.com/embed/"+pick.videoId+"?rel=0"+(pick.start?"&start="+pick.start:"");
+  if(!pick)return"";
+  if(validPlaylistId(pick.playlistId))return "https://www.youtube-nocookie.com/embed/videoseries?list="+encodeURIComponent(pick.playlistId)+"&rel=0";
+  if(validVideoId(pick.videoId)){var st=Math.max(0,Math.floor(Number(pick.start)||0));return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(pick.videoId)+"?rel=0"+(st>0?"&start="+st:"")}
+  return"";
 }
 function getVideoPick(topic,subj){
   var fam=subjectFamily(subj),tt=(topic.title||"").toLowerCase();
@@ -1542,7 +1634,7 @@ function getVideoPick(topic,subj){
 }
 function parseYouTube(url){
   if(!url)return null;
-  var pm=url.match(/[?&]list=([A-Za-z0-9_-]+)/);
+  var pm=url.match(/[?&]list=([A-Za-z0-9_-]{10,64})(?![A-Za-z0-9_-])/);
   var vm=url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
   if(vm)return{videoId:vm[1],playlistId:""};
   if(pm)return{videoId:"",playlistId:pm[1]};
@@ -1618,7 +1710,7 @@ function topicGuideHTML(sid,subj){
   if(!tops.length){h+='<div class="mt4">'+emptyHTML("Topics needed first","Add this subject\u2019s topics in the Subjects tab — then pick a topic here for its video and notes guide.")+"</div></section>";return h}
   if(!ui.topicGuideTopicId||!topicById(ui.topicGuideTopicId)||topicById(ui.topicGuideTopicId).subjectId!==sid)ui.topicGuideTopicId=tops[0].id;
   var selTopic=topicById(ui.topicGuideTopicId);
-  h+='<div class="form-row" style="margin-top:16px"><label class="field" style="margin-bottom:0"><span>Subject</span><input type="text" value="'+esc(subj.code+" — "+subj.name)+'" disabled /></label><label class="field" style="margin-bottom:0"><span>Topic</span><select id="topicGuideTopicSelect">'+tops.map(function(t){return '<option value="'+t.id+'"'+(t.id===selTopic.id?" selected":"")+'>'+esc(t.title)+(t.unit?" ("+esc(t.unit)+")":"")+"</option>"}).join("")+'</select></label></div><button class="btn primary" type="button" data-action="topic-guide-show" style="margin-top:14px">Show Topic Guide</button>';
+  h+='<div class="form-row" style="margin-top:16px"><label class="field" style="margin-bottom:0"><span>Subject</span><input type="text" value="'+esc(subj.code+" — "+subj.name)+'" disabled /></label><label class="field" style="margin-bottom:0"><span>Topic</span><select id="topicGuideTopicSelect">'+tops.map(function(t){return '<option value="'+esc(t.id)+'"'+(t.id===selTopic.id?" selected":"")+'>'+esc(t.title)+(t.unit?" ("+esc(t.unit)+")":"")+"</option>"}).join("")+'</select></label></div><button class="btn primary" type="button" data-action="topic-guide-show" style="margin-top:14px">Show Topic Guide</button>';
   if(selTopic){
     var pick=getVideoPick(selTopic,subj),ch=recommendedChannel(selTopic,subj),isSaved=pick?savedForTopic(selTopic.id,pick.videoId,pick.playlistId):false;
     var guide=buildTopicGuideNotes(sid,selTopic);
@@ -1627,8 +1719,8 @@ function topicGuideHTML(sid,subj){
     h+='<h3 class="sub" style="margin-top:18px">🎬 Video for this topic</h3>';
     if(pick){
       h+='<p class="small" style="margin:8px 0 0"><span class="badge blue">PrepPilot pick</span> <b>'+esc(pick.title)+'</b> <span class="dim">· '+esc(pick.channel)+'</span>'+(isSaved?' <span class="badge green">Saved ✓</span>':"")+"</p>";
-      if(ui.topicGuidePlay)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(pick)+'" title="'+esc(pick.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
-      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="topic-guide-play">'+(ui.topicGuidePlay?"Close player":"▶ Play PrepPilot pick")+'</button>'+(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="topic-guide-save-pick" data-id="'+selTopic.id+'">＋ Save video</button>')+'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener noreferrer">🔍 Search YouTube for this topic</a></div><p class="dim" style="font-size:12.5px;margin:8px 0 0">Search is separate from the pick — PrepPilot '+(ch?"recommends "+esc(ch):"does not recommend a channel")+", you choose the video there.</p>";
+      var tgSrc=pickEmbedSrc(pick);if(ui.topicGuidePlay&&tgSrc)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+esc(tgSrc)+'" title="'+esc(pick.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="topic-guide-play">'+(ui.topicGuidePlay?"Close player":"▶ Play PrepPilot pick")+'</button>'+(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="topic-guide-save-pick" data-id="'+esc(selTopic.id)+'">＋ Save video</button>')+'<a class="btn small ghost" href="'+esc(safeHttpUrl(pick.watch))+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener noreferrer">🔍 Search YouTube for this topic</a></div><p class="dim" style="font-size:12.5px;margin:8px 0 0">Search is separate from the pick — PrepPilot '+(ch?"recommends "+esc(ch):"does not recommend a channel")+", you choose the video there.</p>";
     } else {
       h+='<p class="small" style="margin:8px 0 0"><span class="badge amber">Not in your material</span> <span class="dim">— for video, read: no verified pick yet.</span></p><p class="small dim" style="margin:8px 0 0;line-height:1.6">There is no verified PrepPilot pick for this topic yet — no fake link will be created. Use search to '+(ch?esc(ch)+" channel\u2019s ":"")+'choose a video yourself, then save it from “Add your own video” in Video lessons below.</p><div style="margin-top:10px"><a class="btn small" href="'+youtubeSearchURL(selTopic,subj)+'" target="_blank" rel="noopener noreferrer">🔍 Search YouTube for this topic</a> <span class="dim" style="font-size:12.5px">PrepPilot '+(ch?esc(ch)+" is recommended":"does not recommend a channel")+" — you choose the video.</span></div>";
     }
@@ -1675,10 +1767,10 @@ function learnVideosHTML(sid,subj){
     h+='<div style="border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent);padding:14px 0 4px;margin-top:10px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><span style="font-weight:600;font-size:15px">'+esc(t.title)+(t.unit?' <span class="badge grey">'+esc(t.unit)+"</span>":"")+'</span>'+(isSaved?'<span class="badge green">Saved ✓</span>':"")+"</div>";
     if(pick){
       h+='<p class="small" style="margin:8px 0 0"><span class="badge blue">PrepPilot pick</span> <b>'+esc(pick.title)+'</b> <span class="dim">· '+esc(pick.channel)+'</span></p>';
-      if(ui.learnPlay===t.id)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(pick)+'" title="'+esc(pick.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
-      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="learn-play" data-id="'+t.id+'">'+(ui.learnPlay===t.id?"Close player":"▶ Play PrepPilot pick")+'</button>'
-        +(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="learn-save-pick" data-id="'+t.id+'">＋ Save video</button>')
-        +'<a class="btn small ghost" href="'+esc(pick.watch)+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a></div>';
+      var pickSrc=pickEmbedSrc(pick);if(ui.learnPlay===t.id&&pickSrc)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+esc(pickSrc)+'" title="'+esc(pick.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+      h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary small" type="button" data-action="learn-play" data-id="'+esc(t.id)+'">'+(ui.learnPlay===t.id?"Close player":"▶ Play PrepPilot pick")+'</button>'
+        +(isSaved?'<button class="btn small" type="button" disabled>Saved ✓</button>':'<button class="btn small" type="button" data-action="learn-save-pick" data-id="'+esc(t.id)+'">＋ Save video</button>')
+        +'<a class="btn small ghost" href="'+esc(safeHttpUrl(pick.watch))+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a></div>';
     } else {
       h+='<p class="small dim" style="margin:8px 0 0;line-height:1.6">There is no verified PrepPilot pick for this topic yet — we will not create a fake link. Use the search below to '+(ch?esc(ch)+" channel’s ":"")+'choose a video yourself, then save it below with “Add your own video”.</p>';
     }
@@ -1689,12 +1781,12 @@ function learnVideosHTML(sid,subj){
   if(!saved.length)h+='<p class="dim small" style="margin:8px 0 0">No video saved yet. Save a topic’s PrepPilot pick, or add a link to a video of your choice below.</p>';
   saved.forEach(function(v){
     var t=v.topicId?topicById(v.topicId):null;
-    h+='<div class="qcard" style="margin-top:10px"><div class="q-text" style="font-size:15px">'+esc(v.title)+'</div><div class="q-meta">'+(v.channel?esc(v.channel)+" · ":"")+(t?esc(t.title)+" · ":"")+'<a href="'+esc(v.url)+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a></div>';
-    if(ui.learnPlaySaved===v.id)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+pickEmbedSrc(v)+'" title="'+esc(v.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
-    h+='<div class="q-actions"><button class="btn small" type="button" data-action="learn-play-saved" data-id="'+v.id+'">'+(ui.learnPlaySaved===v.id?"Close player":"▶ Play")+'</button><button class="icon-btn" type="button" data-action="learn-delete-video" data-id="'+v.id+'" aria-label="Delete saved video">✕</button></div></div>';
+    h+='<div class="qcard" style="margin-top:10px"><div class="q-text" style="font-size:15px">'+esc(v.title)+'</div><div class="q-meta">'+(v.channel?esc(v.channel)+" · ":"")+(t?esc(t.title)+" · ":"")+(safeHttpUrl(v.url)?'<a href="'+esc(safeHttpUrl(v.url))+'" target="_blank" rel="noopener noreferrer">Open on YouTube →</a>':"")+"</div>";
+    var savedSrc=pickEmbedSrc(v);if(ui.learnPlaySaved===v.id&&savedSrc)h+='<div class="video-frame" style="margin-top:10px"><iframe src="'+esc(savedSrc)+'" title="'+esc(v.title)+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+    h+='<div class="q-actions"><button class="btn small" type="button" data-action="learn-play-saved" data-id="'+esc(v.id)+'">'+(ui.learnPlaySaved===v.id?"Close player":"▶ Play")+'</button><button class="icon-btn" type="button" data-action="learn-delete-video" data-id="'+esc(v.id)+'" aria-label="Delete saved video">✕</button></div></div>';
   });
   /* Add own */
-  h+='<div style="margin-top:18px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><h3 class="sub">Add your own video</h3><div class="err" id="learnVideoError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Video title</span><input type="text" id="learnVideoTitle" placeholder="e.g. K-Map one-shot revision" /></label><label class="field"><span>Topic (optional)</span><select id="learnVideoTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label></div><label class="field"><span>YouTube link</span><input type="url" id="learnVideoUrl" placeholder="https://www.youtube.com/watch?v=…" /></label><button class="btn primary small" type="button" data-action="learn-add-video" data-id="'+sid+'">Save video</button></div></section>';
+  h+='<div style="margin-top:18px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><h3 class="sub">Add your own video</h3><div class="err" id="learnVideoError" style="margin-top:10px"></div><div class="form-row" style="margin-top:10px"><label class="field"><span>Video title</span><input type="text" id="learnVideoTitle" placeholder="e.g. K-Map one-shot revision" /></label><label class="field"><span>Topic (optional)</span><select id="learnVideoTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+"</option>"}).join("")+'</select></label></div><label class="field"><span>YouTube link</span><input type="url" id="learnVideoUrl" placeholder="https://www.youtube.com/watch?v=…" /></label><button class="btn primary small" type="button" data-action="learn-add-video" data-id="'+esc(sid)+'">Save video</button></div></section>';
   return h;
 }
 function learnNotesHTML(sid){
@@ -1705,14 +1797,14 @@ function learnNotesHTML(sid){
     h+='<div class="note-grid" style="margin-top:16px">';
     notes.forEach(function(n){
       var t=n.topicId?topicById(n.topicId):null;
-      h+='<figure class="note-card"><img class="note-img" src="'+n.image+'" alt="'+esc(n.title)+'" loading="lazy" /><figcaption style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-top:8px"><span><b style="font-size:14px">'+esc(n.title)+'</b>'+(t?'<span class="dim small" style="display:block">'+esc(t.title)+"</span>":"")+'</span><button class="icon-btn" type="button" data-action="learn-delete-note" data-id="'+n.id+'" aria-label="Delete note photo">✕</button></figcaption></figure>';
+      h+='<figure class="note-card"><img class="note-img" src="'+esc(safeImageSrc(n.image))+'" alt="'+esc(n.title)+'" loading="lazy" /><figcaption style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-top:8px"><span><b style="font-size:14px">'+esc(n.title)+'</b>'+(t?'<span class="dim small" style="display:block">'+esc(t.title)+"</span>":"")+'</span><button class="icon-btn" type="button" data-action="learn-delete-note" data-id="'+esc(n.id)+'" aria-label="Delete note photo">✕</button></figcaption></figure>';
     });
     h+="</div>";
   } else h+='<p class="dim small" style="margin-top:12px">No note photo is saved for this subject yet.</p>';
-  h+='<div style="margin-top:16px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><div class="err" id="learnNoteError"></div><div class="form-row"><label class="field"><span>Note title</span><input type="text" id="learnNoteTitle" placeholder="e.g. Unit 2 — class notes, page 1" /></label><label class="field"><span>Topic (optional)</span><select id="learnNoteTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+"</select></label></div>"
+  h+='<div style="margin-top:16px;border-top:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding-top:16px"><div class="err" id="learnNoteError"></div><div class="form-row"><label class="field"><span>Note title</span><input type="text" id="learnNoteTitle" placeholder="e.g. Unit 2 — class notes, page 1" /></label><label class="field"><span>Topic (optional)</span><select id="learnNoteTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+"</option>"}).join("")+"</select></label></div>"
     +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="file-label" for="learnNoteFile">📷 Choose a note photo</label><input type="file" id="learnNoteFile" accept="image/*" /></div>'
-    +(ui.pendingNoteImage?'<div style="margin-top:12px"><img class="note-img" style="max-width:340px" src="'+ui.pendingNoteImage+'" alt="Selected note preview" /><p class="dim small" style="margin:6px 0 0">This photo will be saved — give it a title and press Save below.</p></div>':'<p class="dim small" id="learnNoteHint" style="margin:8px 0 0">After choosing a photo, the preview will show here.</p>')
-    +'<button class="btn primary small" type="button" data-action="learn-add-note" data-id="'+sid+'" style="margin-top:12px">Save note photo</button></div></section>';
+    +(ui.pendingNoteImage?'<div style="margin-top:12px"><img class="note-img" style="max-width:340px" src="'+esc(safeImageSrc(ui.pendingNoteImage))+'" alt="Selected note preview" /><p class="dim small" style="margin:6px 0 0">This photo will be saved — give it a title and press Save below.</p></div>':'<p class="dim small" id="learnNoteHint" style="margin:8px 0 0">After choosing a photo, the preview will show here.</p>')
+    +'<button class="btn primary small" type="button" data-action="learn-add-note" data-id="'+esc(sid)+'" style="margin-top:12px">Save note photo</button></div></section>';
   return h;
 }
 function learnRepeatedHTML(sid,subj){
@@ -1724,13 +1816,13 @@ function learnRepeatedHTML(sid,subj){
   if(!reps.length)h+='<p class="dim small" style="margin-top:8px">No repeated question saved yet. Add a question below from PYQs you have seen and say how many times it has appeared.</p>';
   reps.forEach(function(r){
     var t=r.topicId?topicById(r.topicId):null,c=r.repeatCount||1;
-    h+='<div class="topic-row" style="margin-top:8px"><span class="tt">'+esc(r.question)+(t?' <span class="badge grey">'+esc(t.title)+"</span>":"")+'</span><span class="stepper"><button type="button" data-action="rep-dec" data-id="'+r.id+'" aria-label="Decrease repeat count">−</button><span class="badge '+(c>=4?"red":c>=2?"amber":"grey")+'">'+c+'× appeared</span><button type="button" data-action="rep-inc" data-id="'+r.id+'" aria-label="Increase repeat count">+</button></span><button class="icon-btn" type="button" data-action="rep-delete" data-id="'+r.id+'" aria-label="Delete repeated question">✕</button></div>';
+    h+='<div class="topic-row" style="margin-top:8px"><span class="tt">'+esc(r.question)+(t?' <span class="badge grey">'+esc(t.title)+"</span>":"")+'</span><span class="stepper"><button type="button" data-action="rep-dec" data-id="'+esc(r.id)+'" aria-label="Decrease repeat count">−</button><span class="badge '+(c>=4?"red":c>=2?"amber":"grey")+'">'+c+'× appeared</span><button type="button" data-action="rep-inc" data-id="'+esc(r.id)+'" aria-label="Increase repeat count">+</button></span><button class="icon-btn" type="button" data-action="rep-delete" data-id="'+esc(r.id)+'" aria-label="Delete repeated question">✕</button></div>';
   });
-  h+='<div style="margin-top:16px;background:var(--bg);border-radius:14px;padding:14px 16px"><div class="err" id="repError"></div><label class="field"><span>Question (as it appeared in the paper)</span><textarea id="repQ" placeholder="e.g. Simplify f = Σm(0,1,2,5,7) using a K-map…" style="min-height:64px"></textarea></label><div class="form-row"><label class="field"><span>Topic (optional)</span><select id="repTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>How many times has it appeared?</span><input type="number" id="repCount" value="2" min="1" max="50" /></label></div><button class="btn primary small" type="button" data-action="rep-add" data-id="'+sid+'">Save repeated question</button></div>';
+  h+='<div style="margin-top:16px;background:var(--bg);border-radius:14px;padding:14px 16px"><div class="err" id="repError"></div><label class="field"><span>Question (as it appeared in the paper)</span><textarea id="repQ" placeholder="e.g. Simplify f = Σm(0,1,2,5,7) using a K-map…" style="min-height:64px"></textarea></label><div class="form-row"><label class="field"><span>Topic (optional)</span><select id="repTopic"><option value="">No topic</option>'+tops.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+"</option>"}).join("")+'</select></label><label class="field"><span>How many times has it appeared?</span><input type="number" id="repCount" value="2" min="1" max="50" /></label></div><button class="btn primary small" type="button" data-action="rep-add" data-id="'+esc(sid)+'">Save repeated question</button></div>';
   h+='<h3 class="sub" style="margin-top:22px">Saved PYQ papers — '+esc(subj.code)+' ('+pyqs.length+")</h3>";
   if(!pyqs.length)h+='<p class="dim small" style="margin-top:8px">No PYQ paper is saved for this subject. Papers are saved in the Dashboard’s “Exam countdown &amp; PYQ” card.</p><button class="btn small" type="button" data-action="goto" data-view="today" style="margin-top:8px">Save a PYQ on the Dashboard →</button>';
   pyqs.forEach(function(p){
-    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div></div>"+(p.kind==="link"&&p.link?'<a class="btn small ghost" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Open paper →</a>':"")+"</div>";
+    h+='<div class="task" style="margin-top:8px"><div class="t-main"><div class="t-title" style="font-size:14.5px">'+esc(p.title)+(p.year?' <span class="badge grey">'+esc(p.year)+"</span>":"")+'</div><div class="t-meta">'+(p.kind==="link"?"Paper link":"Pasted questions")+"</div></div>"+(p.kind==="link"&&safeHttpUrl(p.link)?'<a class="btn small ghost" href="'+esc(safeHttpUrl(p.link))+'" target="_blank" rel="noopener noreferrer">Open paper →</a>':"")+"</div>";
   });
   return h+"</section>";
 }
@@ -1763,7 +1855,7 @@ function learnPreppoHTML(sid,subj){
       if(m.role==="user")return '<div class="chat-msg chat-user">'+esc(m.text)+"</div>";
       return '<div class="chat-msg chat-bot"><span class="badge '+(m.from?"green":"amber")+'">'+(m.from?"From your material":"Not in your material")+'</span><div style="margin-top:6px">'+esc(m.text)+"</div></div>";
     }).join(""):'<p class="dim small">No doubt asked yet — write your first doubt below.</p>')
-    +'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="preppoInput" placeholder="'+esc(subj.code)+' — ask a doubt…" style="flex:1;min-width:200px" /><button class="btn primary" type="button" data-action="preppo-ask" data-id="'+sid+'">Ask Preppo</button></div></section>';
+    +'</div><div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="preppoInput" placeholder="'+esc(subj.code)+' — ask a doubt…" style="flex:1;min-width:200px" /><button class="btn primary" type="button" data-action="preppo-ask" data-id="'+esc(sid)+'">Ask Preppo</button></div></section>';
   return h;
 }
 function buildCrashSheet(sid){
@@ -1788,7 +1880,7 @@ function crashSheetText(cs,subj){
   return lines.join("\n");
 }
 function learnCrashHTML(sid,subj){
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Last-minute prep"><h2 class="sec">⚡ Last-minute prep</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">A crash sheet for before the exam — the most repeated questions, your weak topics, all formulas and the remaining topics, on one page. This sheet is built from your own data.</p><button class="btn primary" type="button" data-action="crash-build" data-id="'+sid+'" style="margin-top:14px">⚡ '+esc(subj.code)+' Build crash sheet</button>';
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Last-minute prep"><h2 class="sec">⚡ Last-minute prep</h2><p class="dim small" style="margin:6px 0 0;max-width:600px;line-height:1.6">A crash sheet for before the exam — the most repeated questions, your weak topics, all formulas and the remaining topics, on one page. This sheet is built from your own data.</p><button class="btn primary" type="button" data-action="crash-build" data-id="'+esc(sid)+'" style="margin-top:14px">⚡ '+esc(subj.code)+' Build crash sheet</button>';
   var cs=ui.crash;
   if(cs&&cs.subjectId===sid){
     h+='<div style="margin-top:16px;background:var(--bg);border-radius:16px;padding:18px 20px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">Crash sheet — '+esc(subj.code)+'</b><span class="badge '+(cs.left<0?"grey":cs.left<=3?"red":"blue")+'">'+(cs.left<0?"Exam is over":cs.left===0?"Exam is today":cs.left+" days left")+'</span></div>'
@@ -1800,7 +1892,7 @@ function learnCrashHTML(sid,subj){
       +(cs.forms.length?cs.forms.map(function(f){return '<div class="topic-row" style="background:var(--surface);margin-top:7px"><span class="tt"><b>'+esc(f.title)+'</b> — <span style="font-family:ui-monospace,monospace">'+esc(f.formula)+"</span></span></div>"}).join(""):'<p class="dim small" style="margin-top:6px">This subject’s formula sheet is empty — add formulas in the Revise tab.</p>')
       +'<h3 class="sub" style="margin-top:18px;font-size:14px">4 · Topics still left ('+cs.undone.length+")</h3>"
       +(cs.undone.length?'<p style="font-size:14.5px;line-height:1.9;margin:6px 0 0">'+cs.undone.map(function(t){return "• "+esc(t.title)}).join("<br/>")+"</p>":'<p class="dim small" style="margin-top:6px">All topics are done. 🎉</p>')
-      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn small" type="button" data-action="crash-copy" data-id="'+sid+'">Copy crash sheet</button></div></div>';
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn small" type="button" data-action="crash-copy" data-id="'+esc(sid)+'">Copy crash sheet</button></div></div>';
   }
   return h+"</section>";
 }
@@ -1853,7 +1945,8 @@ function handleAction4(action,el){
     var title=capTxt(val("learnVideoTitle"),200),url=capTxt(val("learnVideoUrl"),1000);
     if(!title){showErr("learnVideoError","Write the video title first.");break}
     var parsed=parseYouTube(url);
-    if(!parsed){showErr("learnVideoError","Add a valid YouTube link (youtube.com/watch?v=… or youtu.be/…).");break}
+    if(!parsed||!safeHttpUrl(url)){showErr("learnVideoError","Add a valid YouTube link (youtube.com/watch?v=… or youtu.be/…).");break}
+    url=safeHttpUrl(url);
     var vtopic=val("learnVideoTopic")||null;if(state.videoLessons.some(function(v){return v.subjectId===id&&v.url===url&&v.topicId===vtopic&&normTxt(v.title)===normTxt(title)})){toast("That video is already saved.");break}state.videoLessons.unshift({id:uid(),subjectId:id,topicId:vtopic,title:title,url:url,videoId:parsed.videoId,playlistId:parsed.playlistId,start:0,channel:"Your choice"});
     save();renderAll();toast("Video saved — it is in Saved videos.");break}
   case "learn-delete-video":askConfirm("Delete this saved video?","This video will be removed from Saved videos.","Delete video",function(){state.videoLessons=state.videoLessons.filter(function(v){return v.id!==id});save();renderAll()});break;
