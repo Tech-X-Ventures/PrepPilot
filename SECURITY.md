@@ -24,9 +24,11 @@ the newest version before reporting an issue.
 
 ## Known limitations (by design, stated honestly)
 
-- Backup files exported from PrepPilot are plain JSON and are **not
-  encrypted** — anyone with the file can read everything in it. Keep backups
-  somewhere private.
+- Backups can be exported password-encrypted (AES-256-GCM, key derived with
+  PBKDF2-HMAC-SHA256); the password is never stored, so a forgotten password
+  means the backup cannot be recovered. The plain export option is still
+  available and is **not encrypted** — anyone with that file can read
+  everything in it, so keep plain backups somewhere private.
 - The localhost server has no authentication. It is safe only because it
   listens on 127.0.0.1 and rejects non-local Host/Origin requests. Never
   port-forward it or bind it to a LAN address.
