@@ -769,20 +769,51 @@ const ctx = {
 // ---------- HTTP server ----------
 const PUBLIC = join(ROOT, "public");
 
+// Security (M1, 17 Dec 2026): cap the request body so a huge payload cannot
+// fill memory. 15 MB leaves room for the largest legit request (a photo
+// upload of about 14M base64 characters plus JSON overhead).
+const MAX_BODY_BYTES = 15 * 1024 * 1024;
+async function readBodyText(req) {
+  const declared = Number(req.headers.get("content-length") || 0);
+  if (declared > MAX_BODY_BYTES) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      try { await reader.cancel(); } catch { /* already closed */ }
+      return null;
+    }
+    chunks.push(value);
+  }
+  const buf = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
+  return new TextDecoder().decode(buf);
+}
+
 async function handleActions(req) {
   const contentType = String(req.headers.get("content-type") || "").toLowerCase();
   if (!contentType.startsWith("application/json")) {
     return Response.json({ error: "Expected application/json" }, { status: 415 });
   }
+  const text = await readBodyText(req);
+  if (text === null) {
+    return Response.json({ error: "Request body too large" }, { status: 413 });
+  }
   let body;
   try {
-    body = await req.json();
+    body = JSON.parse(text);
   } catch {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
   const def = Actions[body?.action];
   if (!def) {
-    return Response.json({ error: `Unknown action: ${body?.action}` }, { status: 404 });
+    return Response.json({ error: "Unknown action" }, { status: 404 });
   }
   try {
     const args = def.request.parse(body.args ?? {});
@@ -790,11 +821,14 @@ async function handleActions(req) {
     const data = def.response.parse(result);
     return Response.json({ data });
   } catch (err) {
-    const message =
-      err?.issues?.map?.((i) => `${i.path?.join(".")}: ${i.message}`).join("; ") ||
-      err?.message ||
-      String(err);
-    return Response.json({ error: message }, { status: 400 });
+    // Validation messages are safe to show; internal errors are logged on
+    // the server only and answered generically so details never leak.
+    if (err?.issues?.length) {
+      const message = err.issues.map((i) => `${i.path?.join(".")}: ${i.message}`).join("; ");
+      return Response.json({ error: message }, { status: 400 });
+    }
+    console.error(err);
+    return Response.json({ error: "Something went wrong. Please try again." }, { status: 400 });
   }
 }
 
@@ -841,21 +875,33 @@ Bun.serve({
         .filter((p) => p && p !== "." && p !== "..")
         .join("/");
       const filePath = join(BLOBS_DIR, safe);
-      if (!filePath.startsWith(BLOBS_DIR)) return new Response("Forbidden", { status: 403 });
+      if (!filePath.startsWith(BLOBS_DIR) || safe.endsWith(".meta")) return new Response("Forbidden", { status: 403 });
       const file = Bun.file(filePath);
       if (!(await file.exists())) return new Response("Not found", { status: 404 });
+      // Only ever serve known-safe types inline; anything else (including a
+      // stored SVG/HTML type) becomes a generic download type. nosniff stops
+      // browsers second-guessing the type, and the CSP sandbox means even a
+      // directly opened blob cannot run script on this origin.
+      const SAFE_BLOB_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
       let type = "application/octet-stream";
       try {
         const meta = JSON.parse(await Bun.file(filePath + ".meta").text());
-        if (meta.contentType) type = meta.contentType;
+        if (SAFE_BLOB_TYPES.includes(meta.contentType)) type = meta.contentType;
       } catch {
         // No meta file — serve with a generic type.
       }
-      return new Response(file, { headers: { "content-type": type } });
+      return new Response(file, {
+        headers: {
+          "content-type": type,
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "sandbox",
+          "content-disposition": "inline",
+        },
+      });
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
     const file = Bun.file(join(PUBLIC, path));
-    if (await file.exists()) return new Response(file);
+    if (await file.exists()) return new Response(file, { headers: { "x-content-type-options": "nosniff" } });
     return new Response("Not found", { status: 404 });
   },
 });
