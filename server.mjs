@@ -770,6 +770,10 @@ const ctx = {
 const PUBLIC = join(ROOT, "public");
 
 async function handleActions(req) {
+  const contentType = String(req.headers.get("content-type") || "").toLowerCase();
+  if (!contentType.startsWith("application/json")) {
+    return Response.json({ error: "Expected application/json" }, { status: 415 });
+  }
   let body;
   try {
     body = await req.json();
@@ -794,9 +798,35 @@ async function handleActions(req) {
   }
 }
 
+
+// Security (H1, 17 Dec 2026): this server has no login and full access to
+// the user's data, so it must only ever answer this computer itself.
+// Binding to 127.0.0.1 (below) stops the LAN; these checks stop other
+// websites in the user's browser (CSRF / DNS rebinding) from calling it.
+function isLocalHostHeader(host) {
+  if (!host) return false;
+  const name = String(host).toLowerCase().replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
+  return name === "localhost" || name === "127.0.0.1" || name === "::1";
+}
+function localRequestError(req) {
+  if (!isLocalHostHeader(req.headers.get("host"))) return "Forbidden host";
+  const origin = req.headers.get("origin");
+  if (origin) {
+    let ok = false;
+    try { ok = isLocalHostHeader(new URL(origin).host); } catch { ok = false; }
+    if (!ok) return "Forbidden origin";
+  }
+  const site = req.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin" && site !== "none") return "Forbidden site";
+  return null;
+}
+
 Bun.serve({
   port: PORT,
+  hostname: "127.0.0.1",
   async fetch(req) {
+    const localError = localRequestError(req);
+    if (localError) return Response.json({ error: localError }, { status: 403 });
     const url = new URL(req.url);
     if (url.pathname === "/actions" && req.method === "POST") {
       return handleActions(req);

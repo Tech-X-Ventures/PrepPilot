@@ -809,6 +809,10 @@ function readBody(req) {
 }
 
 async function handleActions(req, res) {
+  const contentType = String(req.headers["content-type"] || "").toLowerCase();
+  if (!contentType.startsWith("application/json")) {
+    return sendJson(res, 415, { error: "Expected application/json" });
+  }
   let body;
   try {
     body = JSON.parse(await readBody(req));
@@ -831,8 +835,33 @@ async function handleActions(req, res) {
   }
 }
 
+
+// Security (H1, 17 Dec 2026): this server has no login and full access to
+// the user's data, so it must only ever answer this computer itself.
+// Binding to 127.0.0.1 (below) stops the LAN; these checks stop other
+// websites in the user's browser (CSRF / DNS rebinding) from calling it.
+function isLocalHostHeader(host) {
+  if (!host) return false;
+  const name = String(host).toLowerCase().replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
+  return name === "localhost" || name === "127.0.0.1" || name === "::1";
+}
+function localRequestError(req) {
+  if (!isLocalHostHeader(req.headers.host)) return "Forbidden host";
+  const origin = req.headers.origin;
+  if (origin) {
+    let ok = false;
+    try { ok = isLocalHostHeader(new URL(origin).host); } catch { ok = false; }
+    if (!ok) return "Forbidden origin";
+  }
+  const site = req.headers["sec-fetch-site"];
+  if (site && site !== "same-origin" && site !== "none") return "Forbidden site";
+  return null;
+}
+
 const server = createServer(async (req, res) => {
   try {
+    const localError = localRequestError(req);
+    if (localError) return sendJson(res, 403, { error: localError });
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/actions" && req.method === "POST") return handleActions(req, res);
     if (url.pathname === "/health") return sendJson(res, 200, { ok: true, app: "PrepPilot localhost" });
@@ -883,7 +912,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "127.0.0.1", () => {
   console.log(`PrepPilot running at http://localhost:${PORT}`);
   console.log(`Data file: ${DB_PATH}`);
 });
