@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -132,19 +133,48 @@ test('H4: import rejects non-backups and cannot pollute prototypes', () => {
   assert.equal({}.polluted, undefined);
 });
 
-test('H6: pdf.js is past the CVE-2024-4367 fix and mammoth is current', () => {
-  assert.ok(!app.includes('pdf.js/3.11.174'), 'vulnerable pdf.js still referenced');
-  const pdfVer = app.match(/pdf\.js\/(\d+)\.(\d+)\.(\d+)\/pdf\.min\.mjs/);
-  assert.ok(pdfVer, 'pinned pdf.min.mjs URL not found');
-  const [maj, min, pat] = pdfVer.slice(1).map(Number);
+test('H6: pdf.js/mammoth are self-hosted in docs/vendor, past the CVE fix', () => {
+  // No CDN anywhere in the app any more.
+  assert.ok(!app.includes('cdnjs'), 'cdnjs reference still in docs/index.html');
+  assert.ok(app.includes('import("vendor/pdf.min.mjs")'), 'pdf.js not loaded from vendor/');
+  assert.ok(app.includes('"vendor/pdf.worker.min.mjs"'), 'pdf.js worker not loaded from vendor/');
+  assert.ok(app.includes('"vendor/mammoth.browser.min.js"'), 'mammoth not loaded from vendor/');
+  // The vendored files themselves carry their versions; library and worker
+  // must be the exact same pdf.js version, at or past the 4.2.67 CVE fix.
+  const pdfLib = readFileSync(join(root, 'docs', 'vendor', 'pdf.min.mjs'), 'utf8');
+  const pdfWorker = readFileSync(join(root, 'docs', 'vendor', 'pdf.worker.min.mjs'), 'utf8');
+  const mammoth = readFileSync(join(root, 'docs', 'vendor', 'mammoth.browser.min.js'), 'utf8');
+  const libVer = pdfLib.match(/pdfjsVersion = (\d+)\.(\d+)\.(\d+)/);
+  const workerVer = pdfWorker.match(/pdfjsVersion = (\d+)\.(\d+)\.(\d+)/);
+  assert.ok(libVer && workerVer, 'pdfjsVersion string missing from vendored files');
+  assert.deepEqual(workerVer.slice(1), libVer.slice(1), 'worker version must match library version');
+  const [maj, min, pat] = libVer.slice(1).map(Number);
   assert.ok(maj > 4 || (maj === 4 && (min > 2 || (min === 2 && pat >= 67))),
-    `pdf.js ${maj}.${min}.${pat} is before the 4.2.67 CVE fix`);
-  assert.ok(app.includes(`pdf.js/${maj}.${min}.${pat}/pdf.worker.min.mjs`),
-    'worker version must match the library version exactly');
-  const mammothVer = app.match(/mammoth\/(\d+)\.(\d+)\.(\d+)\/mammoth\.browser\.min\.js/);
-  assert.ok(mammothVer, 'pinned mammoth URL not found');
+    `pdf.js ${maj}.${min}.${pat} is before the 4.2.67 CVE-2024-4367 fix`);
+  const mammothVer = mammoth.match(/VERSION="(\d+)\.(\d+)\.(\d+)"/);
+  assert.ok(mammothVer, 'mammoth VERSION string missing from vendored file');
   assert.ok(Number(mammothVer[1]) === 1 && Number(mammothVer[2]) >= 11,
     'mammoth should be a current 1.x');
+});
+
+test('H6: vendored files match the SHA-256 hashes recorded in vendor/README', () => {
+  // Pinned on purpose: replacing a vendor file must be a deliberate act that
+  // also updates docs/vendor/README.md and these hashes (see that README).
+  const pinned = {
+    'pdf.min.mjs': '57456c8e0c81e46be31174b499ef77f2b9f5ee46d04412ba627320a36755d4c2',
+    'pdf.worker.min.mjs': '9536359f1b8367850d485731ca1d5e45c159a7b7a0912325e539937aa21ceb18',
+    'mammoth.browser.min.js': '766d130ab1feed41391ca340ac880f04452688d435d696859b9e2f5c8bbbc10e',
+  };
+  const readme = readFileSync(join(root, 'docs', 'vendor', 'README.md'), 'utf8');
+  for (const [file, hash] of Object.entries(pinned)) {
+    const actual = createHash('sha256')
+      .update(readFileSync(join(root, 'docs', 'vendor', file)))
+      .digest('hex');
+    assert.equal(actual, hash, `${file} changed — update vendor/README.md + this pin deliberately`);
+    assert.ok(readme.includes(hash), `vendor/README.md does not record the hash of ${file}`);
+  }
+  assert.ok(existsSync(join(root, 'docs', 'vendor', 'LICENSE-pdfjs.txt')));
+  assert.ok(existsSync(join(root, 'docs', 'vendor', 'LICENSE-mammoth.txt')));
 });
 
 test('M3: CSP and referrer meta are present and scoped', () => {
@@ -154,18 +184,20 @@ test('M3: CSP and referrer meta are present and scoped', () => {
     "object-src 'none'",
     "base-uri 'self'",
     'frame-src https://www.youtube-nocookie.com',
-    'script-src',
-    'https://cdnjs.cloudflare.com',
-    'worker-src',
-    'blob:',
+    "script-src 'self'",
+    "connect-src 'self'",
+    "worker-src 'self' blob:",
   ]) {
     assert.ok(csp[1].includes(directive), `CSP missing ${directive}`);
   }
+  assert.ok(!csp[1].includes('cdnjs'), 'CSP still allows the cdnjs origin');
   assert.ok(app.includes('name="referrer" content="strict-origin-when-cross-origin"'));
 });
 
-test('M2: backup export warns that the file is not encrypted', () => {
-  assert.ok(app.includes('backup file is not encrypted'));
+test('M2: encrypted backup is offered and plain export still warns', () => {
+  assert.ok(app.includes('Export backup (encrypted)'));
+  assert.ok(app.includes('plain backup file is not encrypted'));
+  assert.ok(app.includes('AES-GCM') && app.includes('PBKDF2'));
 });
 
 test('M1: both localhost servers cap bodies and harden blob serving', () => {
@@ -212,6 +244,13 @@ test('M1: Bun readBodyText enforces the cap at runtime', async () => {
 
 test('M5: Dependabot and SECURITY.md exist; .gitignore covers data/.env', () => {
   assert.ok(existsSync(join(root, '.github', 'dependabot.yml')));
+  const dependabot = readFileSync(join(root, '.github', 'dependabot.yml'), 'utf8');
+  // /source depends on a file:/opt/... SDK that Dependabot cannot resolve;
+  // an npm entry for it fails the whole job, so it must stay out (the file
+  // documents why and how to re-enable it).
+  assert.ok(!dependabot.includes('directory: "/source"'),
+    'Dependabot /source entry would fail on the file: SDK dependency');
+  assert.ok(dependabot.includes('@hatch/space-sdk'), 'Dependabot file must document the /source exclusion');
   const security = readFileSync(join(root, 'SECURITY.md'), 'utf8');
   assert.ok(security.includes('TechXventures@outlook.com'));
   const gitignore = readFileSync(join(root, '.gitignore'), 'utf8');
