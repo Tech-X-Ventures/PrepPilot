@@ -4,12 +4,13 @@
 <meta charset="utf-8" />
 <!-- Security headers via meta (GitHub Pages cannot set real headers).
      script-src keeps 'unsafe-inline' because this is a single-file inline-script
-     app, but third-party scripts are limited to cdnjs (pdf.js/mammoth, pinned
-     versions below). frame-src allows only the YouTube nocookie player.
-     worker-src blob: + cdnjs is required for the cross-origin pdf.js worker.
-     img-src data:/blob: covers note photos, generated icons and downloads.
-     manifest-src data: covers the generated install manifest. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdnjs.cloudflare.com; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+     app; the only other scripts are the self-hosted pdf.js/mammoth copies in
+     vendor/ (same origin, pinned versions — see vendor/README.md), so no
+     third-party script origin is allowed at all. frame-src allows only the
+     YouTube nocookie player. worker-src 'self' + blob: covers the pdf.js
+     worker. img-src data:/blob: covers note photos, generated icons and
+     downloads. manifest-src data: covers the generated install manifest. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -114,7 +115,7 @@ h3.sub{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0}
 .bar>div.green{background:var(--go)}
 label.field{display:block;font-size:13px;font-weight:500;color:var(--dim);margin-bottom:14px}
 label.field>span{display:block;margin-bottom:6px}
-input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="email"],input[type="url"],select,textarea{width:100%;padding:10px 14px;border-radius:14px;border:1px solid transparent;background:var(--bg);font-size:15px;outline:none;color:var(--text)}
+input[type="text"],input[type="number"],input[type="date"],input[type="time"],input[type="email"],input[type="password"],input[type="url"],select,textarea{width:100%;padding:10px 14px;border-radius:14px;border:1px solid transparent;background:var(--bg);font-size:15px;outline:none;color:var(--text)}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 textarea{min-height:90px;resize:vertical;line-height:1.55}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -228,6 +229,19 @@ details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:va
     </div>
   </div>
 </div>
+<div class="overlay" id="backupPasswordOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backupPasswordTitle" style="max-width:420px">
+    <h2 id="backupPasswordTitle" style="font-size:21px">Encrypted backup</h2>
+    <p class="m-sub" id="backupPasswordText"></p>
+    <div class="err" id="backupPasswordError"></div>
+    <label class="field"><span>Password</span><input type="password" id="backupPassword" autocomplete="new-password" /></label>
+    <label class="field" id="backupPasswordConfirmWrap"><span>Confirm password</span><input type="password" id="backupPasswordConfirm" autocomplete="new-password" /></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" id="backupPasswordYesBtn" type="button" style="flex:1">Export encrypted backup</button>
+      <button class="btn" id="backupPasswordNoBtn" type="button" style="flex:1">Cancel</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
@@ -302,6 +316,60 @@ function sanitizeImportedState(data){
   base.onboardingDismissed=data.onboardingDismissed===true;
   return base;
 }
+/* ============ Password-encrypted backups (M2, security round 3) ============
+   Envelope: {app:"PrepPilot",encrypted:true,version:1,kdf:"PBKDF2-SHA256",
+   iterations,salt,iv,data} with salt/iv/data base64. The key is derived with
+   PBKDF2-HMAC-SHA256 (600,000 iterations, random 16-byte salt) and the data
+   is encrypted with AES-256-GCM (random 12-byte IV). The envelope metadata
+   is bound as GCM additional data, so iterations/salt/iv cannot be tampered
+   with silently. The password is never stored anywhere — a forgotten
+   password means the backup cannot be recovered, by design. Plain backups
+   from older versions still import: isEncryptedBackup() tells them apart.
+   These helpers are pure (no DOM) so tests can extract and run them in Node,
+   where WebCrypto is available as globalThis.crypto. */
+var BACKUP_KDF_ITERATIONS=600000;
+var BACKUP_MIN_PASSWORD=8;
+function backupCrypto(){var c=(typeof crypto!=="undefined")?crypto:null;if(!c||!c.subtle||!c.getRandomValues)throw new Error("backup-crypto-unavailable");return c}
+function bytesToBase64(bytes){var s="";for(var i=0;i<bytes.length;i+=0x8000){s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000))}return btoa(s)}
+function base64ToBytes(b64){
+  if(typeof b64!=="string"||!b64.length||b64.length%4!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(b64))throw new Error("bad backup envelope");
+  var bin;try{bin=atob(b64)}catch(e){throw new Error("bad backup envelope")}
+  var out=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;
+}
+function isEncryptedBackup(data){return !!data&&typeof data==="object"&&!Array.isArray(data)&&data.encrypted===true}
+function backupAad(env){return new TextEncoder().encode(JSON.stringify([env.app,env.version,env.kdf,env.iterations,env.salt,env.iv]))}
+async function deriveBackupKey(password,salt,iterations){
+  var subtle=backupCrypto().subtle;
+  var material=await subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);
+  return subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:iterations,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptBackupData(data,password){
+  if(typeof password!=="string"||password.length<BACKUP_MIN_PASSWORD)throw new Error("backup-password-too-short");
+  var c=backupCrypto();
+  var salt=c.getRandomValues(new Uint8Array(16));
+  var iv=c.getRandomValues(new Uint8Array(12));
+  var env={app:"PrepPilot",encrypted:true,version:1,kdf:"PBKDF2-SHA256",iterations:BACKUP_KDF_ITERATIONS,salt:bytesToBase64(salt),iv:bytesToBase64(iv),data:""};
+  var key=await deriveBackupKey(password,salt,env.iterations);
+  var plain=new TextEncoder().encode(JSON.stringify(data));
+  var cipher=await c.subtle.encrypt({name:"AES-GCM",iv:iv,additionalData:backupAad(env)},key,plain);
+  env.data=bytesToBase64(new Uint8Array(cipher));
+  return env;
+}
+async function decryptBackupData(env,password){
+  if(!isEncryptedBackup(env)||env.app!=="PrepPilot"||env.version!==1||env.kdf!=="PBKDF2-SHA256")throw new Error("bad backup envelope");
+  var iterations=env.iterations;
+  /* Iteration bounds: refuse downgraded KDF settings and absurd values that
+     would hang the import (a crafted file must not lock up the page). */
+  if(!Number.isInteger(iterations)||iterations<210000||iterations>2000000)throw new Error("bad backup envelope");
+  if(typeof env.data!=="string"||env.data.length>40000000)throw new Error("bad backup envelope");
+  var salt=base64ToBytes(env.salt),iv=base64ToBytes(env.iv),cipher=base64ToBytes(env.data);
+  if(salt.length<16||salt.length>64||iv.length<12||iv.length>16||cipher.length<17)throw new Error("bad backup envelope");
+  var key=await deriveBackupKey(String(password==null?"":password),salt,iterations);
+  var plain;
+  try{plain=await backupCrypto().subtle.decrypt({name:"AES-GCM",iv:iv,additionalData:backupAad(env)},key,cipher)}
+  catch(e){throw new Error("backup-wrong-password")}
+  try{return JSON.parse(new TextDecoder().decode(plain))}catch(e){throw new Error("bad backup envelope")}
+}
 var state=emptyState();
 try{var raw=localStorage.getItem(LS_KEY);if(raw){state=sanitizeImportedState(JSON.parse(raw))}}catch(e){}
 function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){toast("Storage is full — export a backup and delete some data.")}}
@@ -331,6 +399,83 @@ var confirmCb=null;
 function askConfirm(title,text,yesLabel,cb){document.getElementById("confirmTitle").textContent=title;document.getElementById("confirmText").textContent=text;document.getElementById("confirmYesBtn").textContent=yesLabel||"Delete";confirmCb=cb;document.getElementById("confirmOverlay").classList.add("show")}
 document.getElementById("confirmYesBtn").addEventListener("click",function(){document.getElementById("confirmOverlay").classList.remove("show");if(confirmCb){var cb=confirmCb;confirmCb=null;cb()}});
 document.getElementById("confirmNoBtn").addEventListener("click",function(){document.getElementById("confirmOverlay").classList.remove("show");confirmCb=null});
+/* Encrypted-backup password modal (export + import share it). The password
+   fields are read raw (never trimmed — spaces can be part of a password)
+   and cleared whenever the modal closes. */
+var backupPasswordMode=null;
+var pendingBackupImport=null; /* encrypted envelope waiting for its password */
+function downloadBackupJSON(obj,filename){
+  var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function openBackupPasswordModal(mode){
+  backupPasswordMode=mode;
+  if(mode==="export")pendingBackupImport=null;
+  var pw=document.getElementById("backupPassword"),cf=document.getElementById("backupPasswordConfirm");
+  pw.value="";cf.value="";
+  document.getElementById("backupPasswordError").classList.remove("show");
+  var yes=document.getElementById("backupPasswordYesBtn");yes.disabled=false;
+  if(mode==="export"){
+    document.getElementById("backupPasswordTitle").textContent="Export encrypted backup";
+    document.getElementById("backupPasswordText").textContent="Choose a password for this backup. Only someone with the password can open the file. Keep the password somewhere safe — if you forget it, the backup cannot be recovered.";
+    document.getElementById("backupPasswordConfirmWrap").style.display="";
+    pw.setAttribute("autocomplete","new-password");cf.setAttribute("autocomplete","new-password");
+    yes.textContent="Export encrypted backup";
+  }else{
+    document.getElementById("backupPasswordTitle").textContent="Open encrypted backup";
+    document.getElementById("backupPasswordText").textContent="This backup is encrypted. Enter the password it was exported with. Importing will replace everything currently in this browser.";
+    document.getElementById("backupPasswordConfirmWrap").style.display="none";
+    pw.setAttribute("autocomplete","current-password");
+    yes.textContent="Import backup";
+  }
+  document.getElementById("backupPasswordOverlay").classList.add("show");
+  pw.focus();
+}
+function closeBackupPasswordModal(){
+  document.getElementById("backupPasswordOverlay").classList.remove("show");
+  document.getElementById("backupPassword").value="";
+  document.getElementById("backupPasswordConfirm").value="";
+  backupPasswordMode=null;pendingBackupImport=null;
+}
+async function submitBackupPassword(){
+  var yes=document.getElementById("backupPasswordYesBtn");
+  if(yes.disabled||!backupPasswordMode)return;
+  var mode=backupPasswordMode;
+  var pw=document.getElementById("backupPassword").value;
+  document.getElementById("backupPasswordError").classList.remove("show");
+  if(mode==="export"){
+    if(pw.length<BACKUP_MIN_PASSWORD){showErr("backupPasswordError","Use a password of at least 8 characters — longer is stronger.");return}
+    if(pw!==document.getElementById("backupPasswordConfirm").value){showErr("backupPasswordError","The two passwords do not match. Type the same password in both boxes.");return}
+  }else if(!pw){showErr("backupPasswordError","Enter the password this backup was exported with.");return}
+  yes.disabled=true;yes.textContent=mode==="export"?"Encrypting…":"Opening…";
+  try{
+    if(mode==="export"){
+      var env=await encryptBackupData(state,pw);
+      downloadBackupJSON(env,"preppilot-backup-encrypted-"+todayStr()+".json");
+      closeBackupPasswordModal();
+      toast("Encrypted backup downloaded — keep the password safe, without it this file cannot be opened.");
+    }else{
+      var data=await decryptBackupData(pendingBackupImport,pw);
+      state=sanitizeImportedState(data);
+      save();closeBackupPasswordModal();renderAll();
+      toast("Backup imported — all data is back.");
+    }
+  }catch(e){
+    yes.disabled=false;
+    yes.textContent=mode==="export"?"Export encrypted backup":"Import backup";
+    if(e&&e.message==="backup-wrong-password")showErr("backupPasswordError","Wrong password, or this backup file is damaged. Check the password and try again — nothing has been changed.");
+    else if(e&&e.message==="backup-crypto-unavailable")showErr("backupPasswordError","Encryption is not available in this browser context. Open PrepPilot over HTTPS (or localhost) and try again.");
+    else if(mode==="import")showErr("backupPasswordError","This file does not look like a valid PrepPilot backup — choose an exported .json file.");
+    else showErr("backupPasswordError","Could not create the encrypted backup. Please try again.");
+  }
+}
+document.getElementById("backupPasswordYesBtn").addEventListener("click",submitBackupPassword);
+document.getElementById("backupPasswordNoBtn").addEventListener("click",closeBackupPasswordModal);
+["backupPassword","backupPasswordConfirm"].forEach(function(id){
+  document.getElementById(id).addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submitBackupPassword()}});
+});
 function barHTML(pct,green){return '<div class="bar"><div class="'+(green?"green":"")+'" style="width:'+Math.max(0,Math.min(100,Math.round(pct)))+'%"></div></div>'}
 function emptyHTML(title,text,btnHTML){return '<div class="empty"><strong>'+esc(title)+'</strong><p>'+esc(text)+'</p>'+(btnHTML||"")+"</div>"}
 </script>
@@ -339,21 +484,22 @@ function emptyHTML(title,text,btnHTML){return '<div class="empty"><strong>'+esc(
 /* ============ File reading in the browser (PDF / .docx / .txt / .md) ============ */
 var NOTES_ACCEPT=".pdf,.docx,.txt,.md,.markdown";
 var libPromises={};
-function loadLib(key,url){if(!libPromises[key]){libPromises[key]=new Promise(function(res,rej){var s=document.createElement("script");s.src=url;s.onload=function(){res()};s.onerror=function(){delete libPromises[key];rej(new Error("The library failed to load — check your internet connection and try again."))};document.head.appendChild(s)})}return libPromises[key]}
-/* pdf.js is pinned to an exact current version on cdnjs. Versions before
+function loadLib(key,url){if(!libPromises[key]){libPromises[key]=new Promise(function(res,rej){var s=document.createElement("script");s.src=url;s.onload=function(){res()};s.onerror=function(){delete libPromises[key];rej(new Error("The library failed to load — please try again."))};document.head.appendChild(s)})}return libPromises[key]}
+/* pdf.js 6.4.299 and mammoth 1.13.1 are self-hosted in vendor/ (same
+   origin — no CDN trust, works offline once the page is cached). Versions,
+   source URLs and SHA-256 hashes are recorded in vendor/README.md; bump
+   all three files together and update that record. pdf.js versions before
    4.2.67 have CVE-2024-4367 (a crafted PDF could run JavaScript in this
-   page), so never downgrade this. From 4.x pdf.js is an ES module with no
+   page), so never downgrade. From 4.x pdf.js is an ES module with no
    window global, hence the dynamic import; the worker must be the exact
-   same version. No SRI hash is set: dynamic import() and the pdf.js worker
-   cannot carry an integrity attribute, and a hash must never be guessed.
-   Self-hosting these two files would remove the CDN trust entirely. */
+   same version as the library. */
 var pdfjsPromise=null;
 function loadPdfjs(){
   if(!pdfjsPromise){
-    pdfjsPromise=import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.min.mjs").then(function(pdfjs){
-      pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.worker.min.mjs";
+    pdfjsPromise=import("vendor/pdf.min.mjs").then(function(pdfjs){
+      pdfjs.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.mjs";
       return pdfjs;
-    }).catch(function(e){pdfjsPromise=null;throw new Error("The PDF library failed to load — check your internet connection and try again.")});
+    }).catch(function(e){pdfjsPromise=null;throw new Error("The PDF library failed to load — please try again.")});
   }
   return pdfjsPromise;
 }
@@ -363,7 +509,7 @@ async function extractFileText(file){
   var text="";
   if(/\.(txt|md|markdown)$/.test(name)){text=await file.text()}
   else if(/\.docx$/.test(name)){
-    await loadLib("mammoth","https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.1/mammoth.browser.min.js");
+    await loadLib("mammoth","vendor/mammoth.browser.min.js");
     var buf=await file.arrayBuffer();
     var r=await window.mammoth.extractRawText({arrayBuffer:buf});
     text=r.value||"";
@@ -1300,8 +1446,8 @@ function globalCardsHTML(){
   /* WORKSPACE */
   var counts=state.subjects.length+" subjects · "+state.topics.length+" topics · "+state.questions.length+" questions · "+state.flashcards.length+" flashcards · "+state.formulas.length+" formulas · "+state.sources.length+" sources · "+state.pyqs.length+" PYQs · "+state.videoLessons.length+" saved videos · "+state.handwrittenNotes.length+" note photos · "+state.repeatedQuestions.length+" repeated questions · "+state.dailyQuizAttempts.length+" daily quizzes · "+state.unitTests.length+" unit tests · "+state.sessions.length+" logged sessions";
   h+='<section class="card mt4" style="padding:24px 28px" aria-label="Your workspace"><h2 class="sec">Your private workspace</h2><p class="dim small" style="margin:6px 0 0;line-height:1.6">'+counts+" — all stored only in this browser on this device, visible only to you.</p>"
-    +'<h3 class="sub" style="margin-top:18px">Backup — export / import</h3><p class="dim small" style="margin:4px 0 12px;line-height:1.6">This standalone file will run on GitHub Pages — data stays in the browser’s localStorage. Export a JSON backup before clearing browser data; import the same backup on a new browser/device and everything will come back. <b style="color:var(--amber)">Please note:</b> the backup file is not encrypted — anyone who gets the file can read everything in it, so keep it somewhere private.</p>'
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-action="export-backup">Export backup (.json)</button><label class="file-label" for="importFile">Import backup</label><input type="file" id="importFile" accept=".json,application/json" /></div><div class="err" id="importError" style="margin-top:12px"></div>'
+    +'<h3 class="sub" style="margin-top:18px">Backup — export / import</h3><p class="dim small" style="margin:4px 0 12px;line-height:1.6">This standalone file will run on GitHub Pages — data stays in the browser’s localStorage. Export a JSON backup before clearing browser data; import the same backup on a new browser/device and everything will come back. <b>Recommended:</b> export an encrypted backup protected with a password — only someone with the password can open it, and if you forget the password it cannot be recovered. <b style="color:var(--amber)">Please note:</b> a plain backup file is not encrypted — anyone who gets the file can read everything in it, so keep it somewhere private.</p>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-action="export-backup-encrypted">Export backup (encrypted)</button><button class="btn" type="button" data-action="export-backup">Export backup (plain .json)</button><label class="file-label" for="importFile">Import backup</label><input type="file" id="importFile" accept=".json,application/json" /></div><div class="err" id="importError" style="margin-top:12px"></div>'
     +'<h3 class="sub" style="margin-top:20px">Start fresh</h3><p class="dim small" style="margin:4px 0 12px">Remove all data from this browser and start with an empty workspace. This cannot be undone — take a backup first.</p><button class="btn danger" type="button" data-action="wipe-all">Delete everything &amp; start fresh</button></section>';
   return h;
 }
@@ -1511,6 +1657,7 @@ function handleAction3(action,el){
   case "promo-unsubscribe":if(state.promoSubscribers[0]){state.promoSubscribers[0].status="unsubscribed";save();renderAll();toast("Unsubscribed — no promotional mail will be sent now.")}break;
   case "promo-send":{var recips=promoRecipients();if(!recips.length){toast("There are no recipients in this audience.");break}var subj=val("promoSubject")||"PrepPilot update",msg=val("promoMessage");window.location.href="mailto:?bcc="+encodeURIComponent(recips.join(","))+"&subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(msg);toast(recips.length+" recipients — opening your mail app.");break}
   case "promo-copy":{var recips2=promoRecipients();if(!recips2.length){toast("There are no recipients in this audience.");break}if(navigator.clipboard)navigator.clipboard.writeText(recips2.join(", ")).then(function(){toast("Recipient list copied ("+recips2.length+").")});break}
+  case "export-backup-encrypted":openBackupPasswordModal("export");break;
   case "export-backup":{
     var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="preppilot-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Backup downloaded — keep it private, it is not encrypted.");break}
   case "wipe-all":askConfirm("Delete everything?","Subjects, topics, plan, questions, sources — everything will be removed from this browser. Export a backup first.","Delete everything",function(){state=emptyState();ui.chat=[];ui.guide=null;ui.srcSelected={};ui.learnPlay=null;ui.learnPlaySaved=null;ui.topicGuideTopicId=null;ui.topicGuidePlay=false;ui.pendingNoteImage=null;ui.crash=null;save();renderAll();toast("Workspace cleared — fresh start.")});break;
@@ -1526,10 +1673,13 @@ document.addEventListener("change",function(e){
     var file=el.files&&el.files[0];el.value="";if(!file)return;
     if(file.size>25*1024*1024){showErr("importError","That file is too big to be a PrepPilot backup — choose an exported .json file.");return}
     file.text().then(function(txt){
-      try{state=sanitizeImportedState(JSON.parse(txt));
+      var parsed;
+      try{parsed=JSON.parse(txt)}catch(err){showErr("importError","This file does not look like a valid PrepPilot backup — choose an exported .json file.");return}
+      if(isEncryptedBackup(parsed)){pendingBackupImport=parsed;openBackupPasswordModal("import");return}
+      try{state=sanitizeImportedState(parsed);
         save();renderAll();toast("Backup imported — all data is back.");
       }catch(err){showErr("importError","This file does not look like a valid PrepPilot backup — choose an exported .json file.")}
-    });return;
+    }).catch(function(){showErr("importError","Could not read that file — choose an exported .json backup.")});return;
   }
   if(el.getAttribute("data-action-change")==="src-select"){ui.srcSelected[el.getAttribute("data-id")]=el.checked;renderAll();return}
   if(el.id==="flashFilter"){ui.flashTopic=el.value;ui.flashIdx=0;ui.flashFlipped=false;renderAll();return}
