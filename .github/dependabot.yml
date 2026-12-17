@@ -1,0 +1,21 @@
+# Dependabot: weekly dependency update pull requests.
+# The standalone app (docs/index.html) lazy-loads pdf.js and mammoth from a
+# CDN with exact pinned versions — those are not npm dependencies, so they
+# must be bumped by hand. Check them whenever these PRs arrive.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "npm"
+    directory: "/source"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # Local file: dependency, not published on npm.
+      - dependency-name: "@hatch/space-sdk"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
