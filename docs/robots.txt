@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://preppilot-techx.pages.dev/sitemap.xml
