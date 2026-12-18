@@ -1,5 +1,5 @@
 # PrepPilot — Run it on localhost
-**Live link** - https://preppilot-techx.pages.dev/
+**Live link** - https://tech-x-ventures.github.io/PrepPilot/
 
 Tech-X-Ventures' first product, **PrepPilot** — an AI study copilot that builds
 a daily revision plan and practice questions from your syllabus and notes.
@@ -139,5 +139,5 @@ out `node_modules/` and `data/` (your personal database), plus any `.env` file.
 `public/`, `server.mjs`, `server-node.mjs` and `server/actions.js` are part of
 the runnable package and belong in the repo; `server/actions.js` is built from
 `source/server/src/actions.ts`, so rebuild it whenever you change the server
-source. The live site at <a href="https://preppilot-techx.pages.dev/" target="_blank" rel="noopener noreferrer">https://preppilot-techx.pages.dev/</a> is
+source. The live site at <a href="https://tech-x-ventures.github.io/PrepPilot/" target="_blank" rel="noopener noreferrer">https://tech-x-ventures.github.io/PrepPilot/</a> is
 served from `docs/index.html` (the standalone app file), not from this package.
