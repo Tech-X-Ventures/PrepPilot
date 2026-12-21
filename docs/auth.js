@@ -568,6 +568,7 @@
               ctrl.lastSynced = canonicalData(snapshot);
               setOwner(session.user.id);
               setMarker(session.user.id, "pulledAt", updatedAt);
+              setMarker(session.user.id, "syncedHash", canonicalData(snapshot));
               return true;
             }, function () { return false; });
           }, function () { return false; });
@@ -693,8 +694,18 @@
           var pulledAt = getMarker(session.user.id, "pulledAt");
           var cloudTime = Date.parse(row.updated_at || "") || 0;
           var pulledTime = pulledAt ? (Date.parse(pulledAt) || 0) : 0;
+          // Pull whenever cloud differs and local has no unsynced
+          // edits. syncedHash records the last synced snapshot; if
+          // local still matches it, cloud is the truth regardless
+          // of timestamps (a stale marker must never strand a
+          // device on empty local data). Legacy devices without a
+          // hash also pull: the watcher pushes local edits every
+          // 10s, so an unsynced-edit window is tiny.
+          var syncedHash = getMarker(session.user.id, "syncedHash");
+          var localUnchanged = !syncedHash ||
+            canonicalData(local) === syncedHash;
           var cloudIsNewer = ownerDiffers || !pulledAt ||
-            cloudTime > pulledTime;
+            cloudTime > pulledTime || localUnchanged;
           if (cloudIsNewer && canonicalData(cloud) !== canonicalData(local)) {
             if (ownerDiffers) {
               // Drop the previous user's local keys first so none of
@@ -708,6 +719,7 @@
             });
             setOwner(session.user.id);
             setMarker(session.user.id, "pulledAt", row.updated_at || "");
+            setMarker(session.user.id, "syncedHash", canonicalData(cloud));
             // lastSynced = cloud, so any extra local keys still
             // count as a change and get pushed after the reload.
             ctrl.lastSynced = canonicalData(cloud);
@@ -727,6 +739,7 @@
             });
             setOwner(session.user.id);
             setMarker(session.user.id, "pulledAt", row.updated_at || "");
+            setMarker(session.user.id, "syncedHash", canonicalData(cloud));
             ctrl.lastSynced = canonicalData(cloud);
             reloadOnce("techx.sync." + app + ".ownerClearedFor",
               session.user.id);
