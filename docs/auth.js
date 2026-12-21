@@ -315,12 +315,15 @@
       var body = {
         id: session.user.id,
         email: email,
-        name: storedProfile("techx.profile.name") ||
-          (email ? email.split("@")[0] : null),
-        phone: storedProfile("techx.profile.phone") || null,
         last_app: appName || null,
         last_login_at: new Date().toISOString()
       };
+      // Only send name/phone when this device actually has them:
+      // a blank value must never erase what another device saved.
+      var storedName = storedProfile("techx.profile.name");
+      if (storedName) body.name = storedName;
+      var storedPhone = storedProfile("techx.profile.phone");
+      if (storedPhone) body.phone = storedPhone;
       function post(payload) {
         return fetchImpl(baseUrl + "/rest/v1/profiles", {
           method: "POST",
@@ -462,6 +465,7 @@
         lastSynced: null, // canonical string of last pushed/pulled data
         pushing: false,
         pushQueued: false,
+        pullApplied: false, // cloud pulled this page life: never push before reload
         timer: null,
         stop: null
       };
@@ -578,7 +582,7 @@
       }
 
       function checkAndPush() {
-        if (ctrl.stopped) return Promise.resolve(false);
+        if (ctrl.stopped || ctrl.pullApplied) return Promise.resolve(false);
         var snapshot = snapshotLocalData();
         if (canonicalData(snapshot) === ctrl.lastSynced) {
           return Promise.resolve(false);
@@ -707,6 +711,7 @@
             // lastSynced = cloud, so any extra local keys still
             // count as a change and get pushed after the reload.
             ctrl.lastSynced = canonicalData(cloud);
+            ctrl.pullApplied = true;
             startWatching();
             // Reload once so the app re-reads restored data; the
             // sessionStorage guard stops any reload loop.
