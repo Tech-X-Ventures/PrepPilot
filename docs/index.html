@@ -503,8 +503,8 @@ function loadLib(key,url){if(!libPromises[key]){libPromises[key]=new Promise(fun
 var pdfjsPromise=null;
 function loadPdfjs(){
   if(!pdfjsPromise){
-    pdfjsPromise=import("vendor/pdf.min.mjs").then(function(pdfjs){
-      pdfjs.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.mjs";
+    pdfjsPromise=import("./vendor/pdf.min.mjs").then(function(pdfjs){
+      pdfjs.GlobalWorkerOptions.workerSrc="./vendor/pdf.worker.min.mjs";
       return pdfjs;
     }).catch(function(e){pdfjsPromise=null;throw new Error("The PDF library failed to load — please try again.")});
   }
@@ -1460,7 +1460,7 @@ function globalCardsHTML(){
 }
 function promoOwnerHTML(){
   var subs=state.promoSubscribers.filter(function(s){return s.status==="subscribed"});
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Send promotional mail"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 class="sec">Send promotional mail</h2><span class="badge amber" style="margin-left:auto">Owner only</span></div><p class="dim small" style="margin:6px 0 0;max-width:560px;line-height:1.6">This card is separate from the signup card and is only for the owner — visitors never see it. On the live site it renders only for the owner; in this standalone edition the workspace is your own, so it shows on this device.</p>';
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Send promotional mail"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 class="sec">Send promotional mail</h2><span class="badge amber" style="margin-left:auto">Owner only</span></div><p class="dim small" style="margin:6px 0 0;max-width:560px;line-height:1.6">This card is separate from the signup card and is only for the owner — visitors never see it. On the live site it renders only for the owner; in this app the workspace is your own, so it shows on this device.</p>';
   if(!subs.length){h+='<p class="dim small" style="margin:12px 0 0">No subscribers yet — the first subscription will come from the Promotional mails card above.</p></section>';return h}
   h+='<p class="dim small" style="margin:6px 0 10px">'+subs.length+" subscriber"+(subs.length===1?"":"s")+": "+subs.map(function(s){return esc(s.email)}).join(", ")+'</p>'
     +'<label class="field"><span>Audience</span><select id="promoAudience"><option value="all">All subscribers</option><option value="updates">Product updates subscribers</option><option value="features">New features subscribers</option><option value="tips">Study tips &amp; offers subscribers</option></select></label>'
