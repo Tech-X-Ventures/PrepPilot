@@ -216,7 +216,7 @@ details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:va
   <nav class="mobile-nav" aria-label="Mobile sections" id="mobileNav"></nav>
 </header>
 <div class="wrap">
-  <div class="privacy"><span aria-hidden="true">🔒</span><p style="margin:0"><b>Your private study space.</b> Everything here — your subjects, exam dates, topics and progress — belongs only to you. In this standalone edition it is saved only in this browser (localStorage) on this device. Nobody else can see it, and it never mixes with anyone else's workspace.</p></div>
+  <div class="privacy"><span aria-hidden="true">🔒</span><p style="margin:0"><b>Your private study space.</b> Everything here — your subjects, exam dates, topics and progress — belongs only to you. As a guest, it is saved only in this browser on this device. Sign in to sync it to your account and restore it on any device. Nobody else can see it, and it never mixes with anyone else's workspace.</p></div>
   <main id="appMain"></main>
   <div id="globalCards"></div>
 </div>
@@ -1447,7 +1447,7 @@ function globalCardsHTML(){
       +'<label class="checkline"><input type="checkbox" id="promoTips" /> Study tips &amp; offers</label>'
       +'<button class="btn primary" type="button" data-action="promo-subscribe" style="margin-top:10px">Subscribe</button>';
   }
-  h+='<p class="dim" style="font-size:12.5px;margin:14px 0 0;line-height:1.6">No mail server is connected to PrepPilot yet, so subscribing only saves your email and choices here — nothing is sent automatically. Update mails are sent by the PrepPilot team from their own mailbox, only to people who opted in.</p>'
+  h+='<p class="dim" style="font-size:12.5px;margin:14px 0 0;line-height:1.6">Subscribing saves your email and choices here — promotional emails are not sent automatically yet. Update mails are sent by the PrepPilot team from their own mailbox, only to people who opted in.</p>'
     +"</section>"
     +promoOwnerHTML();
   /* WORKSPACE */
@@ -1467,7 +1467,7 @@ function promoOwnerHTML(){
     +'<label class="field"><span>Subject</span><input type="text" id="promoSubject" placeholder="What\'s new in PrepPilot" /></label>'
     +'<label class="field"><span>Message</span><textarea id="promoMessage" placeholder="Write the update details here…"></textarea></label>'
     +'<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary small" type="button" data-action="promo-send">Open in my mail app</button><button class="btn small" type="button" data-action="promo-copy">Copy recipient list</button></div>'
-    +'<p class="dim" style="font-size:12.5px;margin:10px 0 0">Sending opens your own mail app with recipients in BCC — PrepPilot itself doesn\'t send mail yet. No mail server is connected; real bulk sending will need a verified domain + email service.</p></section>';
+    +'<p class="dim" style="font-size:12.5px;margin:10px 0 0">Sending opens your own mail app with recipients in BCC — PrepPilot itself doesn\'t send promotional mail yet; real bulk sending will need a verified domain + email service.</p></section>';
   return h;
 }
 function promoRecipients(){
