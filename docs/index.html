@@ -10,7 +10,7 @@
      YouTube nocookie player. worker-src 'self' + blob: covers the pdf.js
      worker. img-src data:/blob: covers note photos, generated icons and
      downloads. manifest-src data: covers the generated install manifest. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://bsszivjcccknkutkeoau.supabase.co; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://bsszivjcccknkutkeoau.supabase.co; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -211,6 +211,7 @@ details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:va
     <button class="brand" type="button" data-action="goto" data-view="today">PrepPilot</button>
     <nav class="nav-links" aria-label="PrepPilot sections" id="navLinks"></nav>
     <button class="nav-right" type="button" id="navNextExam" data-action="goto" data-view="today"></button>
+    <a class="techx-download-latest" data-techx-download="PrepPilot" href="https://github.com/Tech-X-Ventures/PrepPilot/releases/latest" target="_blank" rel="noopener noreferrer" style="--techx-download-bg:#2563eb" aria-label="Download latest version for Android"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m0 0L4.8 6.8M8 10l3.2-3.2M3 13.5h10"/></svg><span>Download latest version</span><span class="techx-download-version">Android</span></a>
     <button class="nav-right" type="button" id="techxAccountBtn">Sign in</button>
   </div>
   <nav class="mobile-nav" aria-label="Mobile sections" id="mobileNav"></nav>
@@ -2152,5 +2153,6 @@ document.addEventListener("keydown",function(e){
 <script src="auth-v3.js"></script>
 <script src="auth-ui-v3.js"></script>
 <script src="auth-init-v3.js"></script>
+<script src="download-latest.js" defer></script>
 </body>
 </html>
