@@ -101,7 +101,7 @@ a{color:var(--accent)}
 .icon-btn:hover{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red)}
 .icon-btn.ok:hover{background:color-mix(in srgb,var(--go) 12%,transparent);color:var(--go)}
 </style>
-<link rel="stylesheet" href="auth-v3.css" />
+<link rel="stylesheet" href="auth-v4.css" />
 </head>
 <body>
 <style>
@@ -217,14 +217,14 @@ details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:va
   <nav class="mobile-nav" aria-label="Mobile sections" id="mobileNav"></nav>
 </header>
 <div class="wrap">
-  <div class="privacy"><span aria-hidden="true">🔒</span><p style="margin:0"><b>Your private study space.</b> Everything here — your subjects, exam dates, topics and progress — belongs only to you. As a guest, it is saved only in this browser on this device. Sign in to sync it to your account and restore it on any device. Nobody else can see it, and it never mixes with anyone else's workspace.</p></div>
+  <div class="privacy"><span aria-hidden="true">🔒</span><p style="margin:0"><b>Your private study space.</b> Everything here — your subjects, exam dates, topics and progress — belongs only to you. Continue as a guest, or sign in with Google or the 6-digit code we email you to sync it to your account and restore it on any device. A phone number is required for your account; guest mode needs no phone number. GitHub sign-in is coming soon. Nobody else can see your study space, and it never mixes with anyone else's.</p></div>
   <main id="appMain"></main>
   <div id="globalCards"></div>
 </div>
 <footer>
   <p style="margin:0">PrepPilot — AI study copilot for BTech students. A Tech-X-Ventures product.</p>
   <p style="margin:6px 0 0">Your subjects, your exam dates, your plan — private to your workspace.</p>
-  <p style="margin:6px 0 0">Version 1.3.3</p>
+  <p style="margin:6px 0 0">Version 1.3.17</p>
   <p style="margin:6px 0 0" id="techxAccountStatus"></p>
 </footer>
 <div class="overlay" id="confirmOverlay">
@@ -806,7 +806,7 @@ function onboardingHTML(){
   var doneCount=steps.filter(function(s){return s.done}).length,allDone=doneCount===steps.length;
   var h='<section class="card mt4" style="padding:24px 28px" aria-label="Getting started checklist">'
     +'<div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><h2 class="sec">Getting started</h2>'
-    +'<p class="dim small" style="margin:6px 0 0;line-height:1.6">'+(allDone?"All four steps done — your study space is set up. Dismiss this card whenever you're ready.":doneCount+" of "+steps.length+" steps done. Each step ticks itself off as you do it.")+'</p></div>'
+    +'<p class="dim small" style="margin:6px 0 0;line-height:1.6">'+(allDone?"All four steps done — your study space is set up. Dismiss this card whenever you're ready.":doneCount+" of "+steps.length+" steps done. Each step ticks itself off as you do it.")+' You can continue as a guest, or sign in with Google or a 6-digit email code so your study space syncs to your account. A phone number is required for your account; guest mode needs no phone number. GitHub sign-in is coming soon.</p></div>'
     +'<button class="btn small ghost" type="button" data-action="dismiss-onboarding" aria-label="Dismiss the getting started checklist" style="flex:none">'+(allDone?"Done":"Dismiss")+'</button></div>'
     +'<div style="margin-top:16px;display:grid;gap:8px">';
   steps.forEach(function(s){
@@ -1461,7 +1461,7 @@ function globalCardsHTML(){
 }
 function promoOwnerHTML(){
   var subs=state.promoSubscribers.filter(function(s){return s.status==="subscribed"});
-  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Send promotional mail"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 class="sec">Send promotional mail</h2><span class="badge amber" style="margin-left:auto">Owner only</span></div><p class="dim small" style="margin:6px 0 0;max-width:560px;line-height:1.6">This card is separate from the signup card and is only for the owner — visitors never see it. On the live site it renders only for the owner; in this app the workspace is your own, so it shows on this device.</p>';
+  var h='<section class="card mt4" style="padding:24px 28px" aria-label="Send promotional mail"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 class="sec">Send promotional mail</h2><span class="badge amber" style="margin-left:auto">Private</span></div><p class="dim small" style="margin:6px 0 0;max-width:560px;line-height:1.6">This card is separate from the signup card and is only for you — visitors never see it.</p>';
   if(!subs.length){h+='<p class="dim small" style="margin:12px 0 0">No subscribers yet — the first subscription will come from the Promotional mails card above.</p></section>';return h}
   h+='<p class="dim small" style="margin:6px 0 10px">'+subs.length+" subscriber"+(subs.length===1?"":"s")+": "+subs.map(function(s){return esc(s.email)}).join(", ")+'</p>'
     +'<label class="field"><span>Audience</span><select id="promoAudience"><option value="all">All subscribers</option><option value="updates">Product updates subscribers</option><option value="features">New features subscribers</option><option value="tips">Study tips &amp; offers subscribers</option></select></label>'
@@ -2150,9 +2150,9 @@ document.addEventListener("keydown",function(e){
 });
 
 </script>
-<script src="auth-v3.js"></script>
-<script src="auth-ui-v3.js"></script>
-<script src="auth-init-v3.js"></script>
+<script src="auth-v4.js"></script>
+<script src="auth-ui-v4.js"></script>
+<script src="auth-init-v4.js"></script>
 <script src="download-latest.js" defer></script>
 </body>
 </html>

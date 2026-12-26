@@ -1,0 +1,394 @@
+/*
+ * Tech-X-Ventures shared login UI (Google + email code).
+ * Reel-pattern state machine: welcome -> sending -> code -> checking
+ * (boxes morph into a petal ring) -> error / success seal.
+ * Per-app theming via [data-theme] CSS variables. Pure English UI,
+ * no emoji. Reduced-motion fallback at the bottom.
+ */
+
+.txa {
+  --txa-accent: #175cd3;
+  --txa-accent-2: #2e90fa;
+  --txa-bg: #f5f5f7;
+  --txa-surface: #ffffff;
+  --txa-text: #101828;
+  --txa-muted: #667085;
+  --txa-border: #d0d5dd;
+  --txa-btn-background: var(--txa-accent);
+  --txa-btn-text: #ffffff;
+  --txa-error: #d92d20;
+  --txa-font: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --txa-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --txa-box: clamp(44px, 13vw, 56px);
+  --txa-box-gap: 10px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow-y: auto;
+  background: var(--txa-bg);
+  color: var(--txa-text);
+  font-family: var(--txa-font);
+  -webkit-tap-highlight-color: transparent;
+}
+.txa[hidden] { display: none; }
+
+/* ---- themes: values taken from each app's real repo CSS (20 Dec 2026)
+   so the login screen blends with the app instead of looking pasted on.
+   data-mode is resolved by auth-ui.js: explicit config, else the app's
+   own dark class (CodeVault body.dark), else prefers-color-scheme for
+   the apps that follow the system (PrepPilot, Family Health).
+   Pocket has no dark mode in its repo, so it is always light. ---- */
+
+/* PrepPilot — public/assets CSS vars; SF system font; radius 18px.
+   Light bg #f5f5f7 = splash colour, so splash -> login is continuous. */
+.txa[data-theme="preppilot"] {
+  --txa-accent: #0071e3; --txa-accent-2: #2997ff;
+  --txa-bg: #f5f5f7; --txa-surface: #ffffff;
+  --txa-text: #1d1d1f; --txa-muted: #6e6e73; --txa-border: #d2d2d7;
+  --txa-btn-background: #0071e3; --txa-btn-text: #ffffff;
+  --txa-logo-bg: #175cd3; --txa-logo-text: #ffffff;
+  --txa-font: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Helvetica Neue", Helvetica, Arial, ui-sans-system, system-ui, sans-serif;
+  --txa-radius-box: 16px; --txa-radius-btn: 999px; --txa-radius-logo: 18px;
+}
+.txa[data-theme="preppilot"][data-mode="dark"] {
+  --txa-accent: #2997ff; --txa-accent-2: #0071e3;
+  --txa-bg: #000000; --txa-surface: #1d1d1f;
+  --txa-text: #f5f5f7; --txa-muted: #a1a1a6; --txa-border: #424245;
+  --txa-btn-background: #2997ff;
+}
+
+/* Pocket — styles.css :root. The app itself is light (container #f4f4f4,
+   blue hero gradient, pill buttons, big card radii, self-hosted Inter);
+   the deep-navy colour is only its splash screen, so login follows the
+   app, not the splash. No dark mode exists in the repo. */
+.txa[data-theme="pocket"] {
+  --txa-accent: #0d4fd8; --txa-accent-2: #0d59e7;
+  --txa-bg: #f4f4f4; --txa-surface: #ffffff;
+  --txa-text: #1c2a39; --txa-muted: #566587;
+  --txa-border: rgba(167, 179, 196, 0.42);
+  --txa-btn-background: linear-gradient(180deg, #0d59e7 0%, #0d4dc8 100%);
+  --txa-btn-text: #ffffff;
+  --txa-logo-bg: linear-gradient(180deg, #0d59e7 0%, #0d4dc8 100%);
+  --txa-logo-text: #ffffff;
+  --txa-error: #b42318;
+  --txa-font: "Inter", sans-serif;
+  --txa-radius-box: 18px; --txa-radius-btn: 999px; --txa-radius-logo: 22px;
+}
+
+/* Family Health — public/assets CSS vars; Mukta font; radius 16px.
+   App is warm light (#fdfcf9, deep green accent #14532d); the splash
+   green #07503a is kept only in the logo square for continuity. */
+.txa[data-theme="family"] {
+  --txa-accent: #14532d; --txa-accent-2: #1e7a45;
+  --txa-bg: #fdfcf9; --txa-surface: #ffffff;
+  --txa-text: #1c2420; --txa-muted: #5c6a60; --txa-border: #dce5d8;
+  --txa-btn-background: #14532d; --txa-btn-text: #ffffff;
+  --txa-logo-bg: #07503a; --txa-logo-text: #ffffff;
+  --txa-error: #b91c1c;
+  --txa-font: "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --txa-radius-box: 16px; --txa-radius-btn: 16px; --txa-radius-logo: 16px;
+}
+.txa[data-theme="family"][data-mode="dark"] {
+  --txa-accent: #4ade80; --txa-accent-2: #22c55e;
+  --txa-bg: #101511; --txa-surface: #1a211b;
+  --txa-text: #eef3ec; --txa-muted: #a3b3a6; --txa-border: #33402f;
+  --txa-btn-background: #4ade80; --txa-btn-text: #0c2413;
+  --txa-seal-check: #0c2413;
+  --txa-error: #f87171;
+}
+
+/* CodeVault — styles.css :root + body.dark. Light is the app default;
+   strictly black/grey/white, no colour anywhere (its own .error is
+   monochrome, so the login error state is too). Inter + JetBrains Mono
+   stacks exactly as the repo defines them. Splash is black, matching
+   dark mode; in light mode login follows the app's #e9e9e9. */
+.txa[data-theme="codevault"] {
+  --txa-accent: #111111; --txa-accent-2: #444444;
+  --txa-bg: #e9e9e9; --txa-surface: #ffffff;
+  --txa-text: #111111; --txa-muted: #6b6b6b; --txa-border: #e2e2e2;
+  --txa-btn-background: #111111; --txa-btn-text: #ffffff;
+  --txa-logo-bg: #111111; --txa-logo-text: #ffffff;
+  --txa-error: #111111; --txa-error-width: 2.5px;
+  --txa-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+  --txa-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, "Liberation Mono", monospace;
+  --txa-radius-box: 12px; --txa-radius-btn: 999px; --txa-radius-logo: 16px;
+}
+.txa[data-theme="codevault"][data-mode="dark"] {
+  --txa-accent: #ffffff; --txa-accent-2: #d4d4d4;
+  --txa-bg: #070707; --txa-surface: #1a1a1a;
+  --txa-text: #f5f5f5; --txa-muted: #a3a3a3; --txa-border: #2a2a2a;
+  --txa-btn-background: #ffffff; --txa-btn-text: #111111;
+  --txa-logo-bg: #000000; --txa-logo-text: #ffffff;
+  --txa-logo-border: 2px solid #ffffff;
+  --txa-error: #ffffff;
+  --txa-seal-check: #111111;
+}
+.txa[data-theme="codevault"] .txa-title,
+.txa[data-theme="codevault"] .txa-logo,
+.txa[data-theme="codevault"] .txa-btn,
+.txa[data-theme="codevault"] .txa-box-digit {
+  font-family: var(--txa-font-mono);
+}
+
+.txa-card {
+  width: min(420px, 100%);
+  padding: 40px 28px 48px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* ---- shared bits ---- */
+.txa-logo {
+  width: 64px; height: 64px;
+  margin: 12px auto 20px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--txa-radius-logo, 16px);
+  border: var(--txa-logo-border, 0);
+  background: var(--txa-logo-bg, var(--txa-accent));
+  color: var(--txa-logo-text, var(--txa-btn-text));
+  font-size: 30px; font-weight: 700;
+}
+.txa[data-theme="codevault"] .txa-logo { font-size: 22px; }
+.txa-title { font-size: 26px; font-weight: 700; margin: 0 0 8px; }
+.txa-subtitle { color: var(--txa-muted); font-size: 15px; line-height: 1.5; margin: 0 0 28px; }
+.txa-subtitle strong { color: var(--txa-text); }
+.txa-subtitle.txa-is-error { color: var(--txa-error); }
+
+.txa-btn {
+  display: block; width: 100%;
+  padding: 14px 20px;
+  border: 0; border-radius: var(--txa-radius-btn, 999px);
+  background: var(--txa-btn-background, var(--txa-accent));
+  color: var(--txa-btn-text);
+  font-family: inherit; font-size: 16px; font-weight: 600;
+  cursor: pointer;
+}
+.txa-btn:disabled { opacity: 0.65; cursor: default; }
+.txa-btn:focus-visible, .txa-link-btn:focus-visible, .txa-back:focus-visible {
+  outline: 2px solid var(--txa-accent); outline-offset: 2px;
+}
+.txa-link-btn {
+  display: inline-block; margin-top: 18px; padding: 8px 12px;
+  background: none; border: 0; cursor: pointer;
+  color: var(--txa-muted); font-family: inherit; font-size: 15px;
+}
+.txa-link-btn:hover { color: var(--txa-text); }
+.txa-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 auto 8px -8px; padding: 8px;
+  background: none; border: 0; cursor: pointer;
+  color: var(--txa-muted); font-family: inherit; font-size: 15px;
+  float: left;
+}
+.txa-form-error {
+  min-height: 20px; margin: 12px 0 0;
+  color: var(--txa-error); font-size: 14px;
+}
+.txa-visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---- welcome fields: name, phone and email (all required);
+   the phone view reuses .txa-field and .txa-btn ---- */
+.txa-field { position: relative; margin: 0 0 16px; text-align: left; }
+.txa-field input[aria-invalid="true"] { border-bottom-color: var(--txa-error); }
+.txa-field input {
+  width: 100%; box-sizing: border-box;
+  padding: 22px 4px 8px;
+  border: 0; border-bottom: 2px solid var(--txa-border);
+  border-radius: 0; background: transparent;
+  color: var(--txa-text); font-family: inherit; font-size: 17px;
+  outline: none;
+}
+.txa-field input:focus { border-bottom-color: var(--txa-accent); }
+.txa-field label {
+  position: absolute; left: 4px; top: 16px;
+  color: var(--txa-muted); font-size: 17px;
+  pointer-events: none;
+  transition: top 0.18s ease, font-size 0.18s ease, color 0.18s ease;
+}
+.txa-field input:focus + label,
+.txa-field input:not(:placeholder-shown) + label {
+  top: 2px; font-size: 12px; color: var(--txa-accent);
+}
+.txa-account-note { margin-top: 26px; color: var(--txa-muted); font-size: 13px; }
+
+/* ---- Google / GitHub buttons: same pill shape and size as the
+   email Continue button, so they blend with each app's login card.
+   Google keeps its white button in both modes (brand colours);
+   GitHub is the dark button, inverted on dark cards. ---- */
+.txa-divider {
+  display: flex; align-items: center; gap: 14px;
+  margin: 20px 0; color: var(--txa-muted); font-size: 13px;
+}
+.txa-divider::before, .txa-divider::after {
+  content: ""; flex: 1; border-top: 1px solid var(--txa-border);
+}
+.txa-google, .txa-github {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin-top: 10px;
+}
+.txa-google svg, .txa-github svg { width: 20px; height: 20px; flex: none; }
+.txa-google {
+  background: #ffffff; color: #1f1f1f;
+  border: 1px solid #dadce0; box-shadow: 0 1px 2px rgba(28, 28, 28, 0.06);
+}
+.txa-google:hover { background: #f8f9fa; }
+.txa-github { background: #1f2328; color: #ffffff; }
+.txa-github:hover { background: #32383f; }
+.txa[data-mode="dark"] .txa-github {
+  background: #ffffff; color: #1f2328;
+}
+.txa[data-mode="dark"] .txa-github:hover { background: #e8e8e8; }
+.txa-social-note { margin: 12px 0 0; color: var(--txa-muted); font-size: 13px; }
+
+/* ---- code view ---- */
+.txa-envelope {
+  width: 56px; height: 56px; margin: 18px auto 16px;
+  color: var(--txa-accent);
+}
+.txa-envelope svg { width: 100%; height: 100%; display: block; }
+.txa-envelope.txa-envelope-in { animation: txa-envelope-in 0.7s ease both; }
+@keyframes txa-envelope-in {
+  0% { transform: translateY(36px) scale(0.4); opacity: 0; }
+  45% { transform: translateY(10px) scale(1.7); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Code boxes live on an absolutely-positioned stage so the checking
+   morph (row -> arc -> petal ring) animates smoothly. */
+.txa-boxes {
+  position: relative;
+  width: calc(6 * var(--txa-box) + 5 * var(--txa-box-gap));
+  height: calc(var(--txa-box) + 44px);
+  margin: 6px auto 4px;
+}
+.txa-ring { position: absolute; inset: 0; }
+.txa-box {
+  position: absolute;
+  top: 22px;
+  left: calc(var(--i) * (var(--txa-box) + var(--txa-box-gap)));
+  width: var(--txa-box); height: var(--txa-box);
+  box-sizing: border-box;
+  border: 1.5px solid var(--txa-border);
+  border-radius: var(--txa-radius-box, 14px);
+  background: var(--txa-surface);
+  transition: transform 0.45s ease, border-color 0.2s ease,
+              background-color 0.35s ease, border-radius 0.45s ease,
+              opacity 0.3s ease, left 0.45s ease, top 0.45s ease;
+}
+.txa-box.txa-box-active {
+  border-color: var(--txa-accent);
+  transform: scale(1.08);
+}
+.txa-box input {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  border: 0; background: transparent; outline: none;
+  color: transparent; caret-color: var(--txa-accent);
+  font-size: 24px; text-align: center;
+}
+.txa-box-digit {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 600; color: var(--txa-text);
+  pointer-events: none;
+}
+.txa-box-digit.txa-roll { animation: txa-roll 0.28s ease both; }
+@keyframes txa-roll {
+  0% { transform: translateY(-70%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+/* Checking: boxes fill, fan into an arc, then collapse to petals. */
+.txa[data-state="checking"] .txa-box,
+.txa[data-state="success"] .txa-box {
+  left: calc(50% - var(--txa-box) / 2);
+  top: calc(50% - var(--txa-box) / 2);
+  border-color: transparent;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--txa-accent-2), var(--txa-accent));
+  transform: rotate(calc(var(--i) * 60deg)) translateY(-38px) scale(0.42, 0.72);
+}
+.txa[data-state="checking"] .txa-box input,
+.txa[data-state="checking"] .txa-box-digit,
+.txa[data-state="success"] .txa-box input,
+.txa[data-state="success"] .txa-box-digit { opacity: 0; }
+.txa[data-state="checking"] .txa-ring {
+  animation: txa-spin 1.6s linear 0.45s infinite;
+}
+@keyframes txa-spin { to { transform: rotate(360deg); } }
+.txa[data-state="success"] .txa-boxes { opacity: 0; height: 0; margin: 0 auto; overflow: hidden; }
+
+/* Error: boxes return with red borders, digits still visible. */
+.txa[data-state="error"] .txa-box {
+  border-color: var(--txa-error);
+  border-width: var(--txa-error-width, 1.5px);
+}
+
+/* Simple spinner, only used when reduced motion is on. */
+.txa-spinner {
+  display: none;
+  width: 34px; height: 34px; margin: 10px auto;
+  border: 3px solid var(--txa-border);
+  border-top-color: var(--txa-accent);
+  border-radius: 50%;
+}
+
+.txa-resend { margin-top: 10px; color: var(--txa-muted); font-size: 14px; min-height: 22px; }
+.txa-resend button {
+  background: none; border: 0; padding: 4px 6px; cursor: pointer;
+  color: var(--txa-accent); font-family: inherit; font-size: 14px; font-weight: 600;
+}
+.txa[data-theme="codevault"] .txa-resend button { text-decoration: underline; }
+
+/* ---- success seal ---- */
+.txa-seal { width: 120px; height: 120px; margin: 8px auto 20px; }
+.txa-seal svg { width: 100%; height: 100%; display: block; }
+.txa-seal .txa-seal-disc { fill: var(--txa-seal-bg, var(--txa-accent)); }
+.txa-seal .txa-seal-edge {
+  fill: none; stroke: var(--txa-accent-2); stroke-width: 7;
+  stroke-linecap: round; stroke-dasharray: 0.1 10.2;
+}
+.txa-seal .txa-seal-check {
+  fill: none; stroke: var(--txa-seal-check, var(--txa-btn-text)); stroke-width: 7;
+  stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 60; stroke-dashoffset: 60;
+}
+.txa-seal.txa-seal-in { animation: txa-seal-in 0.45s ease both; }
+.txa-seal.txa-seal-in .txa-seal-check { animation: txa-check-draw 0.4s ease 0.25s both; }
+@keyframes txa-seal-in {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes txa-check-draw { to { stroke-dashoffset: 0; } }
+
+.txa-view[hidden] { display: none; }
+
+/* ---- reduced motion: no petal morph, simple spinner + text ---- */
+@media (prefers-reduced-motion: reduce) {
+  .txa *, .txa *::before, .txa *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .txa[data-state="checking"] .txa-box {
+    /* stay in a row, dimmed, instead of morphing into petals */
+    left: calc(var(--i) * (var(--txa-box) + var(--txa-box-gap)));
+    top: 22px;
+    border-radius: var(--txa-radius-box, 14px);
+    transform: none;
+    opacity: 0.35;
+  }
+  .txa[data-state="checking"] .txa-ring { animation: none; }
+  .txa[data-state="checking"] .txa-spinner { display: block; }
+}
