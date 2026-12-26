@@ -9,8 +9,9 @@
    keeps every feature and all existing data exactly as before. */
 (function () {
   "use strict";
-  // .v2: old guest choice reset once, so sign-in shows first after this update; a new guest choice is respected.
-  var GUEST_KEY = "techx.guest.preppilot.v2";
+  // Session-only guest: sign-in shows first on every fresh open; guest choice lasts only this session.
+  var GUEST_KEY = "techx.guest.preppilot.session";
+  try { localStorage.removeItem("techx.guest.preppilot.v2"); localStorage.removeItem("techx.guest.preppilot"); } catch (e) {}
   // Google returns to this exact address after sign-in.
   var PREPPILOT_URL = "https://tech-x-ventures.github.io/PrepPilot/";
   var auth = TechXAuth.create({
@@ -53,14 +54,14 @@
     allowGuest: true,
     googleRedirectUrl: PREPPILOT_URL,
     onSuccess: function (session) {
-      try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
       rememberProfileOwner(session);
       render(session);
       auth.syncProfile("preppilot"); // user database row, fire-and-forget
       auth.startDataSync("preppilot"); // app data sync
     },
     onGuest: function () {
-      try { localStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
+      try { sessionStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
       render(null);
     }
   });
@@ -70,7 +71,7 @@
       if (currentSession) {
         auth.signOut().then(function () {
           // Sign-in page shows again after sign out.
-          try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+          try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
           render(null);
           login.open(); // sign-in page shows again after sign out
         });
@@ -126,7 +127,7 @@
         },
         onCancel: function () {
           auth.signOut().then(function () {
-            try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+            try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
             render(null);
             login.open(); // sign-in page shows again after sign out
           });
@@ -155,7 +156,7 @@
   var stored = null;
   try { stored = auth.getSession(); } catch (e) {}
   var guest = false;
-  try { guest = !!localStorage.getItem(GUEST_KEY); } catch (e) {}
+  try { guest = !!sessionStorage.getItem(GUEST_KEY); } catch (e) {}
   render(stored);
   var returningFromGoogle = /[#&](access_token|error)=/.test(location.hash || "");
   if (!stored && !guest && !returningFromGoogle) login.open();
@@ -194,7 +195,7 @@
         var googleName = user.name ||
           String(user.email || "").split("@")[0];
         if (googleName) localStorage.setItem("techx.profile.name", googleName);
-        localStorage.removeItem(GUEST_KEY);
+        sessionStorage.removeItem(GUEST_KEY);
       } catch (e) {}
       googleReturnHandled = true;
       startAfterPhoneCheck(session, prefillPhone);
