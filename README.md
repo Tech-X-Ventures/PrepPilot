@@ -5,7 +5,7 @@ Tech-X-Ventures' first product, **PrepPilot** — an AI study copilot that build
 a daily revision plan and practice questions from your syllabus and notes.
 This folder is for running it on your own computer.
 
-## What it can do (current version, v1.3.3)
+## What it can do (current version, v1.3.17)
 
 - **Subjects + exam dates** — your 5 Semester 1 subjects are seeded automatically
 - **Topics from your syllabus** — paste text or upload a file (PDF, Word .docx, .txt, .md)
@@ -39,9 +39,17 @@ This folder is for running it on your own computer.
 - **Install as app** — manifest + icons, so it installs on your phone like an app
 - **Promotional mails** — an email signup on the dashboard (Product updates, New features,
   Study tips & offers); the box for sending mail is a separate
-  **'Send promotional mail'** card that only you (the owner) can see — mail goes
+  **'Send promotional mail'** card that only you can see — mail goes
   from your own mail app via BCC (no mail server is connected)
 - **Study log + progress/streaks** — everything in your private workspace
+- **Sign in (live site)** — continue with Google, or sign in with the 6-digit
+  code we email you; one Tech-X-Ventures account works across PrepPilot,
+  Pocket, Family Health, CodeVault and DevDeck, and your study space syncs
+  to your account. A phone number is required for your account: the email
+  form asks for it before sending the code, and Google sign-in asks for it
+  after sign-in if your account has none saved yet. GitHub sign-in is
+  coming soon. Continuing as a guest needs no phone number and keeps
+  every feature, with your study space private to you
 
 ## What's in this folder
 
@@ -112,13 +120,15 @@ To change the port: `PORT=4000 npm run start:node` or `PORT=4000 bun server.mjs`
   photos are saved in `data/blobs/` and shown in the app (there is no OCR — a photo
   is just a photo). Everything else — subjects, plan builder, timetable, adding
   questions, study log, progress — works exactly the same.
-- **Login:** PrepPilot has no login — the dashboard opens directly, with no
-  sign-in or account.
+- **Login:** this localhost package has no login — the dashboard opens
+  directly. The live site offers Google sign-in and the 6-digit email code,
+  with a phone number required for an account and guest mode (no phone
+  number needed) always available; GitHub sign-in is coming soon.
 - **Install as app / offline:** the install prompt and home-screen app work, but
   there is no service worker in this localhost setup either, so opening offline is
   not guaranteed — you need the server running and internet for fresh data.
-- **Other users:** on localhost there is only you — the owner workspace. Unlike the
-  Muse version, every visitor does not get a separate empty workspace here.
+- **Other users:** on localhost there is only you — your own workspace. Unlike the
+  live site, every visitor does not get a separate empty workspace here.
 
 ## If something doesn't work
 
