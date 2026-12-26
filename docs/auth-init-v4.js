@@ -160,6 +160,7 @@
   render(stored);
   var returningFromGoogle = /[#&](access_token|error)=/.test(location.hash || "");
   if (!stored && !guest && !returningFromGoogle) login.open();
+  document.body.classList.remove('techx-booting'); var _b=document.getElementById('techx-boot'); if(_b)_b.remove(); // techxBootDone
 
   var googleReturnHandled = false;
   auth.consumeOAuthReturn().then(function (result) {
