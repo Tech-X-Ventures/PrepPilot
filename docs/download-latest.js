@@ -1,4 +1,4 @@
-/* Tech-X-Ventures "Download latest version" button.
+/* Tech-X-Ventures "Download for Android" button.
    The button starts as a link to the newest release page, then this
    script points it straight at the newest Android package and shows
    its version, so the button never goes stale when a new version is
@@ -25,7 +25,7 @@
   style.textContent =
     ".techx-download-latest{display:inline-flex;align-items:center;gap:6px;" +
     "padding:6px 11px;border-radius:999px;border:1px solid transparent;" +
-    "background:var(--techx-download-bg,#111827);color:var(--techx-download-fg,#fff);" +
+    "background:var(--techx-download-bg,#0d4dc8);color:var(--techx-download-fg,#fff);" +
     "font:600 12.5px/1.2 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;" +
     "text-decoration:none;white-space:nowrap;cursor:pointer}" +
     ".techx-download-latest:hover{filter:brightness(1.12)}" +
@@ -62,11 +62,11 @@
         byRepo[repo].forEach(function (button) {
           button.href = apk.browser_download_url;
           var label = button.querySelector(".techx-download-version");
-          if (label && version) label.textContent = "Android · " + version;
+          if (label && version) label.textContent = version;
           if (version) {
             button.setAttribute(
               "aria-label",
-              "Download latest version " + version + " for Android"
+              "Download for Android, latest version " + version
             );
           }
         });
