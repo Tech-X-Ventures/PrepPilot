@@ -85,7 +85,7 @@ a{color:var(--accent)}
 .countdown{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .cd-cell{background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 45%,transparent);border-radius:16px;padding:10px 14px;min-width:74px}
 .cd-cell .v{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1}
-.cd-cell .l{font-size:11px;color:var(--dim);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.cd-cell .l{font-size:12px;color:var(--dim);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;cursor:pointer;border-radius:999px;padding:9px 22px;min-height:44px;font-size:14px;font-weight:500;text-decoration:none;background:var(--surface-alt);color:var(--text);transition:background-color .2s ease,filter .2s ease}
 .btn:hover{filter:brightness(1.05)}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -102,8 +102,26 @@ a{color:var(--accent)}
 .icon-btn:hover{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red)}
 .icon-btn.ok:hover{background:color-mix(in srgb,var(--go) 12%,transparent);color:var(--go)}
 </style>
-<link rel="stylesheet" href="auth-v4.css" />
-<style id="techx-boot-css">body.techx-booting>*:not(#techx-boot){display:none!important}#techx-boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:#111;font-family:system-ui,sans-serif;z-index:99999}#techx-boot img{width:72px;height:72px;border-radius:18px}#techx-boot h1{font-size:24px;margin:0}#techx-boot p{margin:0;color:#555}#techx-boot .spin{width:28px;height:28px;border:3px solid #ddd;border-top-color:#2563eb;border-radius:50%;animation:txspin .8s linear infinite}@keyframes txspin{to{transform:rotate(360deg)}}</style></head>
+<link rel="stylesheet" href="auth-v4.css?v=20261227a" />
+<style id="techx-boot-css">body.techx-booting>*:not(#techx-boot){display:none!important}#techx-boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;color:#111;font-family:system-ui,sans-serif;z-index:99999}#techx-boot img{width:72px;height:72px;border-radius:18px}#techx-boot h1{font-size:24px;margin:0}#techx-boot p{margin:0;color:#555}#techx-boot .spin{width:28px;height:28px;border:3px solid #ddd;border-top-color:#2563eb;border-radius:50%;animation:txspin .8s linear infinite}@keyframes txspin{to{transform:rotate(360deg)}}</style><style>/* Design audit fix 27 Dec 2026 */
+html, body { overflow-x: clip; }
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid currentColor; outline-offset: 2px;
+}
+blockquote, q { hanging-punctuation: first last; }
+code, pre, kbd, samp, .mono {
+  font-variant-numeric: slashed-zero; font-feature-settings: "zero" 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style></head>
 <body class="techx-booting"><div id="techx-boot" role="status"><img src="icon-192.png" alt=""><h1>PrepPilot</h1><div class="spin"></div><p>Loading…</p></div>
 <style>
 h2.sec{font-size:20px;font-weight:600;letter-spacing:-.015em;margin:0}
@@ -138,7 +156,7 @@ textarea{min-height:90px;resize:vertical;line-height:1.55}
 .toggle-btn{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:transparent;cursor:pointer;font-size:15px;color:transparent;display:flex;align-items:center;justify-content:center;min-height:36px}
 .toggle-btn:hover{border-color:var(--go)}
 .toggle-btn.on{background:var(--go);border-color:var(--go);color:#fff}
-.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle}
 .badge.red{background:color-mix(in srgb,var(--red) 10%,var(--surface));color:var(--red)}
 .badge.amber{background:color-mix(in srgb,var(--amber) 12%,var(--surface));color:var(--amber)}
 .badge.green{background:color-mix(in srgb,var(--go) 12%,var(--surface));color:var(--go)}
@@ -189,7 +207,7 @@ input[type="file"]{display:none}
 .week-bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:14px}
 .week-bars .wb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 .week-bars .wb .col{width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:var(--accent);min-height:3px}
-.week-bars .wb .d{font-size:11px;color:var(--dim)}
+.week-bars .wb .d{font-size:12px;color:var(--dim)}
 .checkline{display:flex;align-items:center;gap:9px;font-size:14.5px;padding:6px 0;cursor:pointer}
 .checkline input{width:18px;height:18px;accent-color:var(--accent)}
 footer{margin:0 auto;max-width:980px;padding:48px 20px;text-align:center;color:var(--dim);font-size:12px;line-height:1.6}
@@ -2145,7 +2163,7 @@ document.addEventListener("keydown",function(e){
 
 </script>
 <script src="auth-v4.js"></script>
-<script src="auth-ui-v4.js"></script>
+<script src="auth-ui-v4.js?v=20261227a"></script>
 <script src="auth-init-v4.js?v=4"></script>
 <script src="download-latest.js?v=3" defer></script>
 </body>

@@ -153,10 +153,7 @@
             (googleRedirectUrl
               ? '<div class="txa-divider" aria-hidden="true"><span>or</span></div>' +
                 '<button type="button" class="txa-btn txa-google">' +
-                  GOOGLE_SVG + '<span>Continue with Google</span></button>' +
-                '<button type="button" class="txa-btn txa-github">' +
-                  GITHUB_SVG + '<span>Continue with GitHub</span></button>' +
-                '<p class="txa-social-note">GitHub sign-in is coming soon.</p>'
+                  GOOGLE_SVG + '<span>Continue with Google</span></button>'
               : "") +
             (allowGuest
               ? '<button type="button" class="txa-link-btn txa-guest">Continue as guest</button>'

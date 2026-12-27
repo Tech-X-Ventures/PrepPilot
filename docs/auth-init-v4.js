@@ -1,7 +1,7 @@
 /* Tech-X-Ventures account sign-in for PrepPilot.
    One account works in PrepPilot, Pocket, Family Health, CodeVault
    and DevDeck: continue with Google, or sign in with the 6-digit
-   code we email you. GitHub sign-in is coming soon. A phone
+   code we email you. A phone
    number is required for an account: the email form asks for it
    before sending the code, and a Google sign-in with no phone
    saved on the account asks for it before the workspace opens.
