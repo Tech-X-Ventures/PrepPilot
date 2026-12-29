@@ -31,10 +31,10 @@
       currentSession.user.name;
     if (statusEl) {
       statusEl.textContent = statusEl.getAttribute("data-account-short")
-        ? (email || "Guest")
+        ? (email || "Not signed in")
         : email
         ? "Signed in as " + (name ? name + " (" + email + ")" : email)
-        : "You are using PrepPilot as a guest. Your study space is private to you.";
+        : "Sign in to continue. Your data stays private to your account.";
     }
     if (buttonEl) {
       buttonEl.textContent = email ? "Sign out" : "Sign in";
@@ -51,7 +51,7 @@
     appName: "PrepPilot",
     logoText: "P",
     tagline: "Your AI Study Copilot",
-    allowGuest: true,
+    allowGuest: false,
     googleRedirectUrl: PREPPILOT_URL,
     onSuccess: function (session) {
       try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
@@ -155,11 +155,10 @@
   // a sign-in that is already complete.
   var stored = null;
   try { stored = auth.getSession(); } catch (e) {}
-  var guest = false;
-  try { guest = !!sessionStorage.getItem(GUEST_KEY); } catch (e) {}
+  try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
   render(stored);
   var returningFromGoogle = /[#&](access_token|error)=/.test(location.hash || "");
-  if (!stored && !guest && !returningFromGoogle) login.open();
+  if (!stored && !returningFromGoogle) login.open();
   document.body.classList.remove('techx-booting'); var _b=document.getElementById('techx-boot'); if(_b)_b.remove(); // techxBootDone
 
   var googleReturnHandled = false;

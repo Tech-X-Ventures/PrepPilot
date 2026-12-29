@@ -236,7 +236,7 @@ details.src-body pre{white-space:pre-wrap;font:inherit;font-size:13.5px;color:va
   <nav class="mobile-nav" aria-label="Mobile sections" id="mobileNav"></nav>
 </header>
 <div class="wrap">
-  <div class="privacy"><span aria-hidden="true">🔒</span><p style="margin:0"><b>Your private study space.</b> Everything here — your subjects, exam dates, topics and progress — belongs only to you. Continue as a guest, or sign in with Google or the 6-digit code we email you to sync it to your account and restore it on any device. A phone number is required for your account; guest mode needs no phone number. GitHub sign-in is coming soon. Nobody else can see your study space, and it never mixes with anyone else's.</p></div>
+  <div class="privacy"><span aria-hidden="true">🔒</span><p style="margin:0"><b>Your private study space.</b> Everything here — your subjects, exam dates, topics and progress — belongs only to you. Sign in with Google or the 6-digit code we email you to sync it to your account and restore it on any device. A phone number is required for your account. GitHub sign-in is coming soon. Nobody else can see your study space, and it never mixes with anyone else's.</p></div>
   <main id="appMain"></main>
   <div id="globalCards"></div>
 </div>
@@ -825,7 +825,7 @@ function onboardingHTML(){
   var doneCount=steps.filter(function(s){return s.done}).length,allDone=doneCount===steps.length;
   var h='<section class="card mt4" style="padding:24px 28px" aria-label="Getting started checklist">'
     +'<div style="display:flex;align-items:flex-start;gap:8px"><div style="flex:1;min-width:0"><h2 class="sec">Getting started</h2>'
-    +'<p class="dim small" style="margin:6px 0 0;line-height:1.6">'+(allDone?"All four steps done — your study space is set up. Dismiss this card whenever you're ready.":doneCount+" of "+steps.length+" steps done. Each step ticks itself off as you do it.")+' You can continue as a guest, or sign in with Google or a 6-digit email code so your study space syncs to your account. A phone number is required for your account; guest mode needs no phone number. GitHub sign-in is coming soon.</p></div>'
+    +'<p class="dim small" style="margin:6px 0 0;line-height:1.6">'+(allDone?"All four steps done — your study space is set up. Dismiss this card whenever you're ready.":doneCount+" of "+steps.length+" steps done. Each step ticks itself off as you do it.")+' Sign in with Google or a 6-digit email code so your study space syncs to your account. A phone number is required for your account. GitHub sign-in is coming soon.</p></div>'
     +'<button class="btn small ghost" type="button" data-action="dismiss-onboarding" aria-label="Dismiss the getting started checklist" style="flex:none">'+(allDone?"Done":"Dismiss")+'</button></div>'
     +'<div style="margin-top:16px;display:grid;gap:8px">';
   steps.forEach(function(s){
@@ -2162,9 +2162,9 @@ document.addEventListener("keydown",function(e){
 });
 
 </script>
-<script src="auth-v4.js?v=1.3.17.1"></script>
-<script src="auth-ui-v4.js?v=logo2"></script>
-<script src="auth-init-v4.js?v=1.3.17.1"></script>
+<script src="auth-v4.js?v=noguest1"></script>
+<script src="auth-ui-v4.js?v=noguest1"></script>
+<script src="auth-init-v4.js?v=noguest1"></script>
 <script src="download-latest.js?v=3" defer></script>
 </body>
 </html>

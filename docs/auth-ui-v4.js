@@ -196,7 +196,7 @@
               '<p class="txa-form-error txa-phone-error" role="alert"></p>' +
             '</form>' +
             '<button type="button" class="txa-link-btn txa-phone-cancel" hidden>' +
-              'Sign out and continue as guest</button>' +
+              'Sign out</button>' +
           '</section>' +
           '<p class="txa-visually-hidden txa-live" aria-live="polite"></p>' +
         '</div>' +
