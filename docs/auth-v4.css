@@ -421,3 +421,29 @@ blockquote, q { hanging-punctuation: first last; }
   .txa-divider { margin: 14px 0; }
   .txa-account-note { margin-top: 16px; }
 }
+
+/* DevDeck-style login (29 Dec 2026): white card, logo+wordmark, promise,
+   Log in heading, labelled boxed fields, big radius-12 buttons. */
+.txa{--txa-accent:#5b21b6;--txa-accent-2:#7c3aed;--txa-btn-background:#5b21b6;align-items:center;padding:20px 16px;box-sizing:border-box}
+.txa-card{width:min(440px,100%);background:var(--txa-surface);border:1px solid var(--txa-border);border-radius:20px;box-shadow:0 18px 50px rgba(16,24,40,.14);padding:34px 32px 28px;text-align:left;margin:auto}
+.txa-wordmark{display:flex;align-items:center;justify-content:center;gap:12px;font-size:40px;font-weight:800;font-style:italic;letter-spacing:-.03em;color:var(--txa-accent);line-height:1;text-align:center;flex-wrap:wrap}
+.txa-wordmark .txa-logo{width:72px;height:72px;margin:0;border-radius:18px;flex:none}
+.txa-promise{text-align:center;color:var(--txa-muted);font-size:15px;line-height:1.55;margin:12px auto 22px;max-width:320px}
+.txa-title{font-size:21px;font-weight:800;letter-spacing:-.015em;margin:0 0 4px;text-align:left}
+.txa-subtitle{color:var(--txa-muted);font-size:13.5px;line-height:1.6;margin:0 0 18px;text-align:left}
+.txa-view-code .txa-title,.txa-view-code .txa-subtitle{text-align:center}
+.txa-field{display:flex;flex-direction:column-reverse;gap:6px;margin:0 0 14px}
+.txa-field label{position:static;font-size:13px;font-weight:700;color:var(--txa-text);pointer-events:none;transition:none}
+.txa-field input{height:50px;border:1.5px solid var(--txa-border);border-radius:12px;background:var(--txa-surface);padding:0 14px;font-size:15px;box-sizing:border-box}
+.txa-field input:focus{border-color:var(--txa-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--txa-accent) 18%,transparent)}
+.txa-field input:focus+label{font-size:13px;color:var(--txa-text)}
+.txa-btn{height:52px;border-radius:12px;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box}
+.txa-divider{margin:20px 0;font-size:12.5px;font-weight:700}
+.txa-google,.txa-github,.txa-github-btn{margin-top:10px}
+.txa-account-note,.txa-social-note{text-align:center;font-size:12.5px;line-height:1.65;margin:16px 0 0}
+.txa-form-error{text-align:left}
+.txa-box{border-radius:12px}
+@media(max-width:720px){.txa{padding:14px 16px;align-items:flex-start}.txa-card{padding:28px 20px 24px;border-radius:18px;margin:10px auto}.txa-wordmark{font-size:34px}.txa-wordmark .txa-logo{width:60px;height:60px;border-radius:15px}}
+
+.txa[data-mode="dark"] .txa-wordmark{color:var(--txa-text)}
+.txa[data-mode="dark"] .txa-card{box-shadow:0 18px 50px rgba(0,0,0,.45)}
