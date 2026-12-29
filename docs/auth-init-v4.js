@@ -100,7 +100,7 @@
   // be completed and saved to the account first. Signing out from
   // that step continues as a guest, with no phone asked.
   function startAfterPhoneCheck(session, prefillPhone) {
-    auth.getProfile().then(function (profile) {
+    auth.getProfile("preppilot").then(function (profile) {
       var decision = TechXAuthUI.phoneGateDecision(
         profile && profile.phone);
       if (!decision.needsPhone) {

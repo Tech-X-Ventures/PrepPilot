@@ -380,6 +380,59 @@
     // throws, resolves true/false. first_app/login_count/created_at
     // are deliberately not sent, so table defaults apply on first
     // insert and later logins only update the fields sent here.
+    // Per-app profile row (public.app_profiles, one row per
+    // user+app): login in this app updates only this app's
+    // name/phone/last_login, never another app's row. The legacy
+    // shared profiles row is still written for backward
+    // compatibility and phone prefill; per-app truth is here.
+    // login_count is left at its default (no safe increment
+    // without a server function; a client read-modify-write
+    // would race across devices).
+    function upsertAppProfile(session, appName, fields) {
+      if (!appName || !session || !session.accessToken ||
+          !session.user || !session.user.id || !fetchImpl) {
+        return Promise.resolve(false);
+      }
+      var payload = {
+        user_id: session.user.id,
+        app: appName,
+        email: fields.email || session.user.email || "",
+        last_login_at: fields.last_login_at ||
+          new Date().toISOString()
+      };
+      if (fields.name) payload.name = fields.name;
+      if (fields.phone) payload.phone = fields.phone;
+      return fetchImpl(
+        baseUrl + "/rest/v1/app_profiles?on_conflict=user_id,app", {
+          method: "POST",
+          headers: {
+            "apikey": publishableKey,
+            "Authorization": "Bearer " + session.accessToken,
+            "Content-Type": "application/json",
+            "Prefer": "resolution=merge-duplicates,return=representation"
+          },
+          body: JSON.stringify(payload)
+        }).then(function (res) { return !!(res && res.ok); },
+          function () { return false; });
+    }
+    function fetchProfileRow(session, path) {
+      return fetchImpl(baseUrl + path, {
+        method: "GET",
+        headers: {
+          "apikey": publishableKey,
+          "Authorization": "Bearer " + session.accessToken
+        }
+      }).then(function (res) {
+        if (!res || !res.ok) return null;
+        return res.text().then(function (text) {
+          try {
+            var rows = text ? JSON.parse(text) : null;
+            return (rows && rows.length) ? rows[0] : null;
+          } catch (e) { return null; }
+        }, function () { return null; });
+      }, function () { return null; });
+    }
+
     function syncProfile(appName, options) {
       var requirePhone = !!(options && options.requirePhone);
       var session = readStoredSession();
@@ -436,7 +489,7 @@
           body: JSON.stringify(payload)
         });
       }
-      return post(body).then(function (res) {
+      return Promise.all([post(body).then(function (res) {
         if (res && res.ok) {
           if (!requirePhone) return true;
           // The phone gate may only open once the phone is really
@@ -463,39 +516,47 @@
         }, function () { return false; });
       }, function () {
         return false;
-      });
+      }), upsertAppProfile(session, appName, body)]).then(function (results) { return results[0] || results[1]; });
     }
 
     // Read this user's profile row (own row only, enforced by RLS).
     // Resolves the row object or null; never throws.
-    function getProfile() {
+    // Read this user's profile for THIS app first
+    // (app_profiles row for appName); fall back to the legacy
+    // shared profiles row only to prefill name/phone, then save
+    // those into this app's own row so the phone step is not
+    // asked again. Resolves row or null; never throws.
+    function getProfile(appName) {
       var session = readStoredSession();
       if (!session || !session.accessToken || !session.user ||
           !session.user.id || !fetchImpl) {
         return Promise.resolve(null);
       }
-      return fetchImpl(
-        baseUrl + "/rest/v1/profiles?id=eq." +
-          encodeURIComponent(session.user.id) + "&select=*",
-        {
-          method: "GET",
-          headers: {
-            "apikey": publishableKey,
-            "Authorization": "Bearer " + session.accessToken
+      var uid = encodeURIComponent(session.user.id);
+      var legacy = function () {
+        return fetchProfileRow(session,
+          "/rest/v1/profiles?id=eq." + uid + "&select=*");
+      };
+      if (!appName) return legacy();
+      return fetchProfileRow(session,
+        "/rest/v1/app_profiles?user_id=eq." + uid +
+          "&app=eq." + encodeURIComponent(appName) + "&select=*"
+      ).then(function (row) {
+        if (row && row.phone) { row.id = row.user_id; return row; }
+        return legacy().then(function (old) {
+          if (!old) { if (row) row.id = row.user_id; return row; }
+          var merged = row || {};
+          merged.id = session.user.id;
+          merged.user_id = session.user.id;
+          merged.app = appName;
+          merged.email = merged.email || old.email;
+          merged.name = merged.name || old.name;
+          merged.phone = merged.phone || old.phone;
+          if (merged.name || merged.phone) {
+            upsertAppProfile(session, appName, merged);
           }
-        }
-      ).then(function (res) {
-        if (!res || !res.ok) return null;
-        return res.text().then(function (text) {
-          try {
-            var rows = text ? JSON.parse(text) : null;
-            return (rows && rows.length) ? rows[0] : null;
-          } catch (e) {
-            return null;
-          }
+          return merged;
         });
-      }, function () {
-        return null;
       });
     }
 
