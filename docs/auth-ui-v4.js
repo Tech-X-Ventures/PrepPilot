@@ -159,8 +159,6 @@
             (allowGuest
               ? '<button type="button" class="txa-link-btn txa-guest">Continue as guest</button>'
               : "") +
-            '<p class="txa-account-note">One Tech-X-Ventures account works in ' +
-            'PrepPilot, Pocket, Family Health, CodeVault and DevDeck.</p>' +
           '</section>' +
           // Code view (code / checking / error / success share the stage)
           '<section class="txa-view txa-view-code" hidden>' +

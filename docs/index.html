@@ -121,7 +121,17 @@ code, pre, kbd, samp, .mono {
     scroll-behavior: auto !important;
   }
 }
-</style></head>
+</style><style>/* Find bars 29 Dec 2026 */
+.findbar-wrap{margin:16px 0 6px;max-width:100%}
+.findbar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:999px;padding:5px 6px 5px 15px;color:var(--dim);box-sizing:border-box;max-width:100%}
+.findbar:focus-within{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:1px}
+.findbar svg{flex:none}
+.findbar input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:inherit;font-size:15px;color:var(--text);min-height:36px;padding:0}
+.findbar input::placeholder{color:var(--dim)}
+.findbar-clear{flex:none;border:0;cursor:pointer;background:var(--surface-alt);color:var(--text);border-radius:999px;padding:7px 14px;font:inherit;font-size:13.5px;font-weight:600;min-height:36px}
+.findbar-status{margin:8px 4px 0;font-size:13.5px;color:var(--dim)}
+</style>
+</head>
 <body class="techx-booting"><div id="techx-boot" role="status"><img src="icon-192.png?v=logo2" alt=""><h1>PrepPilot</h1><div class="spin"></div><p>Loading…</p></div>
 <style>
 h2.sec{font-size:20px;font-weight:600;letter-spacing:-.015em;margin:0}
@@ -2163,8 +2173,9 @@ document.addEventListener("keydown",function(e){
 
 </script>
 <script src="auth-v4.js?v=devdecklogin1"></script>
-<script src="auth-ui-v4.js?v=devdecklogin1"></script>
+<script src="auth-ui-v4.js?v=findbar1"></script>
 <script src="auth-init-v4.js?v=noguest1"></script>
+<script src="find-bar.js?v=findbar1"></script>
 <script src="download-latest.js?v=3" defer></script>
 </body>
 </html>
