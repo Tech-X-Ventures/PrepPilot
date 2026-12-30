@@ -103,6 +103,4 @@ document.addEventListener("change",function(e){
 document.addEventListener("keydown",function(e){
   if(e.key==="Enter"&&e.target&&e.target.id==="askInput"){e.preventDefault();handleAction("ask-notes",e.target)}
 });
-  }catch(e){}
-})();
 renderAll();
