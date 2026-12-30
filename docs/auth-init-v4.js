@@ -16,6 +16,10 @@
   try {
     localStorage.removeItem("techx.profile.phone");
     localStorage.removeItem("techx.profile.pendingPhone");
+    localStorage.removeItem("techx.profile.name");
+    localStorage.removeItem("techx.profile.email");
+    localStorage.removeItem("techx.profile.pendingName");
+    localStorage.removeItem("techx.profile.pendingEmail");
   } catch (e) {}
   try { localStorage.removeItem("techx.guest.preppilot.v2"); localStorage.removeItem("techx.guest.preppilot"); } catch (e) {}
   // Google returns to this exact address after sign-in.
@@ -192,9 +196,10 @@
       var prefillPhone = ""; // phone privacy: gate never prefilled
       try {
         localStorage.removeItem("techx.profile.phone");
-        var googleName = user.name ||
-          String(user.email || "").split("@")[0];
-        if (googleName) localStorage.setItem("techx.profile.name", googleName);
+        // Name privacy: the Google name stays on the account
+        // session only; it is never saved on this device.
+        localStorage.removeItem("techx.profile.name");
+        localStorage.removeItem("techx.profile.email");
         sessionStorage.removeItem(GUEST_KEY);
       } catch (e) {}
       googleReturnHandled = true;

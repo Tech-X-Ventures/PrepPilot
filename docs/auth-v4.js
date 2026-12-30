@@ -63,14 +63,25 @@
     // profile sync that saves it to the account. Any number an
     // older version saved on this device is deleted on load.
     var pendingPhone = "";
+    var pendingName = "";
     try {
       if (storage) {
         storage.removeItem("techx.profile.phone");
         storage.removeItem("techx.profile.pendingPhone");
+        storage.removeItem("techx.profile.name");
+        storage.removeItem("techx.profile.email");
+        storage.removeItem("techx.profile.pendingName");
+        storage.removeItem("techx.profile.pendingEmail");
       }
     } catch (e) {}
     function setPendingPhone(phone) {
       pendingPhone = phone ? String(phone).trim() : "";
+    }
+    // Name privacy (30 Dec 2026): like the phone, the typed name
+    // lives only in memory until profile sync; it is never saved
+    // on this device or prefilled before sign-in.
+    function setPendingName(name) {
+      pendingName = name ? String(name).trim() : "";
     }
 
     function readStoredSession() {
@@ -371,6 +382,7 @@
         try { dataSyncs[app].stop(); } catch (e) {}
       });
       pendingPhone = "";
+      pendingName = "";
       storeSession(null); // local sign-out always succeeds
       if (!session || !session.accessToken) {
         return Promise.resolve({ remoteOk: false });
@@ -488,7 +500,7 @@
       // for this sign-in, so they belong to this account.
       var profileOwner = storedProfile("techx.profile.owner");
       var profileIsOwn = !profileOwner || profileOwner === session.user.id;
-      var storedName = profileIsOwn ? storedProfile("techx.profile.name") : "";
+      var storedName = pendingName; // memory only, never device storage
       var googleName = (session.user.name || "").trim();
       if (googleName) body.name = googleName;
       else if (storedName) body.name = storedName;
@@ -982,6 +994,7 @@
       onAuthChange: onAuthChange,
       syncProfile: syncProfile,
       setPendingPhone: setPendingPhone,
+      setPendingName: setPendingName,
       getProfile: getProfile,
       startDataSync: startDataSync,
       isExpired: function (session) { return isExpired(session || readStoredSession(), 0); }
