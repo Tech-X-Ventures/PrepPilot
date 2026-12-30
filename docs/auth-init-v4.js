@@ -11,6 +11,12 @@
   "use strict";
   // Session-only guest: sign-in shows first on every fresh open; guest choice lasts only this session.
   var GUEST_KEY = "techx.guest.preppilot.session";
+  // Phone privacy: delete any account phone number an older
+  // version saved on this device; it is never stored or shown.
+  try {
+    localStorage.removeItem("techx.profile.phone");
+    localStorage.removeItem("techx.profile.pendingPhone");
+  } catch (e) {}
   try { localStorage.removeItem("techx.guest.preppilot.v2"); localStorage.removeItem("techx.guest.preppilot"); } catch (e) {}
   // Google returns to this exact address after sign-in.
   var PREPPILOT_URL = "https://tech-x-ventures.github.io/PrepPilot/";
@@ -22,9 +28,11 @@
   var statusEl = document.getElementById("techxAccountStatus");
   var buttonEl = document.getElementById("techxAccountBtn");
   var currentSession = null;
+  var phoneSaved = false; // account status shows words, never digits
 
   function render(session) {
     currentSession = session || null;
+    if (!currentSession) phoneSaved = false;
     var email = currentSession && currentSession.user &&
       currentSession.user.email;
     var name = currentSession && currentSession.user &&
@@ -33,7 +41,8 @@
       statusEl.textContent = statusEl.getAttribute("data-account-short")
         ? (email || "Not signed in")
         : email
-        ? "Signed in as " + (name ? name + " (" + email + ")" : email)
+        ? "Signed in as " + (name ? name + " (" + email + ")" : email) +
+          (phoneSaved ? " · Phone saved" : "")
         : "Sign in to continue. Your data stays private to your account.";
     }
     if (buttonEl) {
@@ -54,6 +63,7 @@
     allowGuest: false,
     googleRedirectUrl: PREPPILOT_URL,
     onSuccess: function (session) {
+      phoneSaved = true; // phone was typed in the sign-in form
       try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
       rememberProfileOwner(session);
       render(session);
@@ -104,17 +114,15 @@
       var decision = TechXAuthUI.phoneGateDecision(
         profile && profile.phone);
       if (!decision.needsPhone) {
-        try {
-          localStorage.setItem("techx.profile.phone", decision.phone);
-        } catch (e) {}
+        if (auth.setPendingPhone) auth.setPendingPhone(decision.phone);
         startSignedIn(session);
         return;
       }
       login.requirePhone({
         prefill: prefillPhone || "",
         onSubmit: function (phone) {
+          if (auth.setPendingPhone) auth.setPendingPhone(phone);
           try {
-            localStorage.setItem("techx.profile.phone", phone);
             if (session.user && session.user.id) {
               localStorage.setItem("techx.profile.owner", session.user.id);
             }
@@ -137,6 +145,7 @@
   }
 
   function startSignedIn(session) {
+    phoneSaved = true;
     rememberProfileOwner(session);
     render(session);
     auth.syncProfile("preppilot"); // profile row, fire-and-forget
@@ -180,18 +189,9 @@
       // isolation guard likewise starts this user from their own
       // account data (fresh if they are new), never the previous
       // user's study space.
-      var prefillPhone = "";
+      var prefillPhone = ""; // phone privacy: gate never prefilled
       try {
-        var previousOwner = localStorage.getItem("techx.profile.owner");
-        if (previousOwner && user.id && previousOwner !== user.id) {
-          localStorage.removeItem("techx.profile.phone");
-        } else {
-          // Same account (or none recorded): a phone already on
-          // this device may prefill the gate, never skip it — only
-          // a phone saved on the account skips the step.
-          prefillPhone = TechXAuthUI.normalizePhone(
-            localStorage.getItem("techx.profile.phone")) || "";
-        }
+        localStorage.removeItem("techx.profile.phone");
         var googleName = user.name ||
           String(user.email || "").split("@")[0];
         if (googleName) localStorage.setItem("techx.profile.name", googleName);

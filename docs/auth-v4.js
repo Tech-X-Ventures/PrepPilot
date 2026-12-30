@@ -57,6 +57,22 @@
 
     var memorySession = null;
 
+    // Phone privacy (30 Dec 2026): the account phone number is
+    // never stored on this device and never shown. It lives only
+    // in memory between the sign-in form / phone step and the
+    // profile sync that saves it to the account. Any number an
+    // older version saved on this device is deleted on load.
+    var pendingPhone = "";
+    try {
+      if (storage) {
+        storage.removeItem("techx.profile.phone");
+        storage.removeItem("techx.profile.pendingPhone");
+      }
+    } catch (e) {}
+    function setPendingPhone(phone) {
+      pendingPhone = phone ? String(phone).trim() : "";
+    }
+
     function readStoredSession() {
       if (memorySession) return memorySession;
       if (!storage) return null;
@@ -354,6 +370,7 @@
       Object.keys(dataSyncs).forEach(function (app) {
         try { dataSyncs[app].stop(); } catch (e) {}
       });
+      pendingPhone = "";
       storeSession(null); // local sign-out always succeeds
       if (!session || !session.accessToken) {
         return Promise.resolve({ remoteOk: false });
@@ -475,8 +492,9 @@
       var googleName = (session.user.name || "").trim();
       if (googleName) body.name = googleName;
       else if (storedName) body.name = storedName;
-      var storedPhone = profileIsOwn ? storedProfile("techx.profile.phone") : "";
-      if (storedPhone) body.phone = storedPhone;
+      // Phone comes only from memory (just typed / just
+      // confirmed on the account), never from device storage.
+      if (pendingPhone) body.phone = pendingPhone;
       function post(payload) {
         return fetchImpl(baseUrl + "/rest/v1/profiles", {
           method: "POST",
@@ -963,6 +981,7 @@
       signOut: signOut,
       onAuthChange: onAuthChange,
       syncProfile: syncProfile,
+      setPendingPhone: setPendingPhone,
       getProfile: getProfile,
       startDataSync: startDataSync,
       isExpired: function (session) { return isExpired(session || readStoredSession(), 0); }

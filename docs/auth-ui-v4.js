@@ -257,7 +257,6 @@
     // return, when the account has none saved yet. Returning users
     // get the fields prefilled from this device.
     var NAME_KEY = "techx.profile.name";
-    var PHONE_KEY = "techx.profile.phone";
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     function profileStore(key, value) {
@@ -271,10 +270,12 @@
     }
 
     function prefillProfile() {
+      // Phone privacy: the phone field always opens empty. The
+      // number is never saved on this device or shown back.
+      try { profileStore("techx.profile.phone", ""); } catch (e) {}
       var savedName = profileStore(NAME_KEY);
-      var savedPhone = profileStore(PHONE_KEY);
       if (savedName && !nameInput.value) nameInput.value = savedName;
-      if (savedPhone && !phoneInput.value) phoneInput.value = savedPhone;
+      phoneInput.value = "";
     }
 
     function validPhone(phone) {
@@ -507,7 +508,7 @@
         return;
       }
       profileStore(NAME_KEY, name);
-      profileStore(PHONE_KEY, phone);
+      if (auth.setPendingPhone) auth.setPendingPhone(phone);
       setState("sending");
       continueBtn.disabled = true;
       continueBtn.textContent = "Sending code...";
@@ -690,7 +691,7 @@
       setState("phone");
       phoneError.textContent = "";
       gatePhoneInput.removeAttribute("aria-invalid");
-      gatePhoneInput.value = options.prefill || "";
+      gatePhoneInput.value = ""; // never prefilled: phone privacy
       phoneContinueBtn.disabled = false;
       phoneContinueBtn.textContent = "Continue";
       phoneCancelBtn.hidden = !phoneGate.onCancel;
