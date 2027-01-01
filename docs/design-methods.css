@@ -1,0 +1,19 @@
+/* PrepPilot — 7 design methods layer, 1 Jan 2027. Existing template kept. */
+/* 1 Design system + 4 60-30-10: 60 base, 30 neutral, 10 accent */
+:root{--dm-1:4px;--dm-2:8px;--dm-3:16px;--dm-4:24px;--dm-5:32px;--dm-6:40px;--dm-7:48px;--dm-8:64px;
+--dm-accent:#0071e3;--dm-ease:cubic-bezier(.22,.61,.36,1);--dm-dur:220ms;--dm-radius:16px}
+/* 2 Eight-point grid + 3 Type scale */
+body{line-height:1.55}
+h1{letter-spacing:-.02em;line-height:1.12}h2{letter-spacing:-.015em;line-height:1.2}h3{letter-spacing:-.01em}
+button,input,select,textarea{font:inherit}
+input,select,textarea{min-height:44px}
+/* 5 Hero 3D tilt + 6 reveal: login card only (JS adds classes) */
+.login-card,.auth-card,.login-panel{transform:perspective(900px) rotateX(var(--dm-rx,0deg)) rotateY(var(--dm-ry,0deg));
+transition:transform var(--dm-dur) var(--dm-ease),box-shadow var(--dm-dur) var(--dm-ease)}
+.dm-reveal{opacity:.25;transform:translateY(16px);transition:opacity 480ms var(--dm-ease),transform 480ms var(--dm-ease)}
+.dm-reveal.dm-in{opacity:1;transform:none}
+/* 7 Micro-interactions */
+button,a{transition:transform var(--dm-dur) var(--dm-ease),box-shadow var(--dm-dur) var(--dm-ease),background-color var(--dm-dur) var(--dm-ease)}
+button:hover{transform:translateY(-1px)}button:active{transform:scale(.98)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--dm-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.dm-reveal{opacity:1;transform:none}}
