@@ -151,3 +151,12 @@ the runnable package and belong in the repo; `server/actions.js` is built from
 `source/server/src/actions.ts`, so rebuild it whenever you change the server
 source. The live site at <a href="https://tech-x-ventures.github.io/PrepPilot/" target="_blank" rel="noopener noreferrer">https://tech-x-ventures.github.io/PrepPilot/</a> is
 served from `docs/index.html` (the standalone app file), not from this package.
+
+## License
+Copyright (c) 2026-2027 Tech-X-Ventures.
+The source code of PrepPilot is released under the [MIT License](LICENSE).
+The Tech-X-Ventures name, logo, branding and product content are not covered by the MIT License. All rights reserved.
+
+
+
+
