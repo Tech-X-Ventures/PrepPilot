@@ -308,7 +308,7 @@ export function App() {
           <p className="text-xs leading-relaxed text-[var(--dim)]">PrepPilot — AI study copilot for BTech students. A Tech-X-Ventures product.</p>
           <p className="mt-1.5 text-xs text-[var(--dim)]">Your subjects, your exam dates, your plan — private to your workspace.</p>
         </div>
-      <p className="-mt-10 pb-12 text-center text-xs text-[var(--dim)]">© 2026–2027 Tech-X-Ventures. All rights reserved.</p>      </footer>
+      <p className="-mt-10 pb-12 text-center text-xs text-[var(--dim)]">© 2027 Tech-X-Ventures. All rights reserved.</p>      </footer>
     </div>
   );
 }
