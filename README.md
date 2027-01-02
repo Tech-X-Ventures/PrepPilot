@@ -153,7 +153,7 @@ source. The live site at <a href="https://tech-x-ventures.github.io/PrepPilot/" 
 served from `docs/index.html` (the standalone app file), not from this package.
 
 ## License
-Copyright (c) 2026-2027 Tech-X-Ventures.
+Copyright (c) 2027 Tech-X-Ventures.
 The source code of PrepPilot is released under the [MIT License](LICENSE).
 The Tech-X-Ventures name, logo, branding and product content are not covered by the MIT License. All rights reserved.
 
